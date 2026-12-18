@@ -1,0 +1,1578 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#0b3b5e" />
+<meta name="description" content="اسكندر شكري — Iskandar Shukri: منصة تعليمية عالمية فيها وكيل تفاعلي يشرح ويترجم ويدرّس، ومختبرات حيّة للقانون والتفاعلات الكيميائية والقوى والكهرباء، و١٢ مادة بدروس واختبارات." />
+<link rel="icon" href="data:," />
+<title>اسكندر شكري | Iskandar Shukri — منصة تعليمية عالمية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f4; --card:#ffffff; --card2:#e6eef2; --ink:#10222e; --muted:#526b79;
+  --line:#d3dfe6; --navy:#0b3b5e; --navy-ink:#ffffff; --teal:#0c7a6d; --teal-soft:#dcf0ec;
+  --amber:#e09a1f; --amber-soft:#fbf0da; --red:#b5342a; --wa:#128c4a; --tg:#1b7fb8;
+  --shadow:0 14px 36px rgba(11,59,94,.12); --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0a141b; --card:#12222e; --card2:#182c3b; --ink:#ecf3f7; --muted:#a3b8c4;
+    --line:#243c4c; --navy:#7fc3ea; --navy-ink:#07263c; --teal:#35c2ad; --teal-soft:#123a35;
+    --amber:#f0b44a; --amber-soft:#372a10; --red:#e06a5e; --wa:#25c05f; --tg:#3aa6dd;
+    --shadow:0 14px 36px rgba(0,0,0,.4); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;font-size:17px;line-height:1.75;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+h1,h2,h3,.brand,.btn{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--teal)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 18px}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:8px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* Header */
+header.top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:12px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.18rem}
+.brand .mark{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;display:grid;place-items:center;font-size:1.35rem;font-weight:700;flex:none}
+.brand small{display:block;font-family:"IBM Plex Sans Arabic";font-weight:500;color:var(--muted);font-size:.76rem;line-height:1.3}
+nav.main{display:flex;gap:2px;flex-wrap:wrap;margin-inline-start:auto}
+nav.main a{color:var(--ink);text-decoration:none;padding:9px 11px;border-radius:999px;font-weight:600;font-size:.93rem;min-height:40px;display:inline-flex;align-items:center}
+nav.main a:hover{background:var(--teal-soft)}
+.lang-btn{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 15px;font-weight:700;min-height:42px}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;text-decoration:none;flex:none}
+.icon-btn svg{width:22px;height:22px;fill:currentColor}
+.icon-btn.wa{color:var(--wa)} .icon-btn.tg{color:var(--tg)}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(160deg,#0b3b5e 0%,#0a5a63 58%,#0c7a6d 100%);color:#fff}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;
+  background:radial-gradient(circle at 12% 20%,#fff 0 2px,transparent 3px),radial-gradient(circle at 82% 30%,#fff 0 2px,transparent 3px),radial-gradient(circle at 62% 78%,#fff 0 2px,transparent 3px),radial-gradient(circle at 30% 85%,#fff 0 2px,transparent 3px),radial-gradient(circle at 92% 82%,#fff 0 2px,transparent 3px)}
+.hero-in{position:relative;z-index:1;padding-top:46px;padding-bottom:40px}
+.eyebrow{color:#ffd98a;font-weight:700;margin:0 0 6px}
+h1{font-size:clamp(2rem,5.6vw,3.4rem);line-height:1.28;margin:0 0 12px;font-weight:700;max-width:19em}
+h1 .hl{color:#ffd98a}
+.lede{color:#d7e9f2;font-size:1.13rem;margin:0 0 22px;max-width:42em}
+.hero-cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:9px;border-radius:14px;border:1px solid transparent;padding:12px 20px;font-weight:600;font-size:1rem;text-decoration:none;min-height:48px;transition:transform .15s ease}
+.btn:active{transform:scale(.98)}
+.btn svg{width:21px;height:21px;fill:currentColor;flex:none}
+.btn-amber{background:var(--amber);color:#2a1c02}
+.btn-teal{background:var(--teal);color:#fff}
+.btn-navy{background:var(--navy);color:var(--navy-ink)}
+.btn-wa{background:var(--wa);color:#fff}
+.btn-tg{background:var(--tg);color:#fff}
+.btn-ghost{background:var(--card);border-color:var(--line);color:var(--ink)}
+.btn-glass{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.45);color:#fff}
+.hero-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+.hchip{border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:6px 14px;font-size:.92rem;font-weight:600;background:rgba(255,255,255,.08)}
+
+/* Sections */
+section{padding:44px 0 8px}
+.sec-head{max-width:46em;margin-bottom:20px}
+.sec-head h2{font-size:clamp(1.55rem,3.4vw,2.1rem);margin:0 0 6px}
+.sec-head p{color:var(--muted);margin:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:var(--shadow)}
+.panel[hidden]{display:none}
+.panel .kicker{color:var(--teal);font-weight:700;margin:0}
+.panel h3{font-size:1.55rem;margin:2px 0 8px}
+
+/* Agent */
+.agent-grid{display:grid;grid-template-columns:1.9fr .9fr;gap:18px;align-items:start}
+.agent-box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow)}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.mode{border:1.5px solid var(--line);background:var(--bg);border-radius:15px;padding:11px 8px;font-weight:700;font-size:.97rem;min-height:56px;line-height:1.45}
+.mode small{display:block;font-weight:500;color:var(--muted);font-size:.78rem}
+.mode[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--navy-ink)}
+.mode[aria-pressed="true"] small{color:inherit;opacity:.85}
+.chat{display:flex;flex-direction:column;gap:12px;margin-bottom:16px;max-height:560px;overflow:auto;padding-inline-end:2px}
+.msg{max-width:90%;padding:13px 16px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me{align-self:flex-start;background:var(--navy);color:var(--navy-ink);border-bottom-right-radius:6px}
+.msg.bot{align-self:flex-end;background:var(--card2);border-bottom-left-radius:6px}
+.msg .who{font-weight:700;font-size:.85rem;margin-bottom:2px}
+.msg.bot .who{color:var(--teal)}
+.msg-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip-btn{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-weight:600;font-size:.92rem;min-height:40px}
+.chip-btn:hover{border-color:var(--teal);color:var(--teal)}
+.ask-form{display:flex;gap:10px}
+.ask-form input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:12px 16px;min-height:52px}
+.examples{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.examples span{color:var(--muted);font-size:.92rem}
+.side-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow)}
+.side-card h3{margin:0 0 4px;font-size:1.08rem}
+.side-card p{color:var(--muted);margin:0 0 8px;font-size:.94rem}
+.field-label{font-weight:700;font-size:.92rem;margin:16px 0 8px}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;font-weight:600;min-height:42px}
+.pill[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.stat{background:var(--card2);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-family:"Readex Pro";font-size:1.35rem;line-height:1.3}
+.stat span{color:var(--muted);font-size:.8rem}
+
+/* Labs */
+.lab-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.lab-tab{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:10px 18px;font-weight:700;min-height:46px}
+.lab-tab[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--navy-ink)}
+.lab-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:24px;align-items:start}
+.lab-stage{background:var(--card2);border-radius:16px;padding:18px;min-height:230px;position:relative;overflow:hidden}
+.lab-stage canvas{width:100%;height:210px;display:block}
+.controls{display:grid;gap:14px}
+.control label{display:flex;justify-content:space-between;font-weight:700;font-size:.95rem;margin-bottom:4px}
+.control output{color:var(--teal);font-family:"Readex Pro"}
+input[type=range]{width:100%;accent-color:var(--teal);min-height:32px}
+.readout{background:var(--teal-soft);border-radius:14px;padding:14px 16px;font-weight:600;white-space:pre-wrap}
+.track{position:relative;height:120px;background:linear-gradient(var(--card2),var(--card2));border-bottom:6px solid var(--muted);border-radius:12px;overflow:hidden}
+.crate{position:absolute;bottom:14px;inset-inline-start:0;width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,var(--amber),#c97e10);display:grid;place-items:center;font-weight:700;color:#2a1c02;font-family:"Readex Pro";transition:none}
+.push-arrow{position:absolute;bottom:38px;font-size:1.6rem;color:var(--teal);font-weight:700}
+.bulb-wrap{display:grid;place-items:center;padding:8px 0}
+.bulb{width:104px;height:104px;border-radius:50%;background:#3a4650;display:grid;place-items:center;font-family:"Readex Pro";font-weight:700;color:#fff;transition:background .2s,box-shadow .2s}
+.law-steps{display:grid;gap:10px}
+.law-step{display:flex;gap:12px;align-items:flex-start;background:var(--card2);border-radius:14px;padding:13px 15px;opacity:.45}
+.law-step.on{opacity:1;outline:2px solid var(--teal)}
+.law-step .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--navy);color:var(--navy-ink);display:grid;place-items:center;font-weight:700;font-family:"Readex Pro"}
+.law-step b{display:block}
+.law-step span{color:var(--muted);font-size:.93rem}
+.vote-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.eq{font-family:"Readex Pro";font-size:1.3rem;font-weight:700;text-align:center;direction:ltr;padding:10px;background:var(--card);border-radius:12px;margin-bottom:12px;overflow-wrap:anywhere}
+
+/* Translator */
+.tr-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch}
+.tr-grid textarea{width:100%;min-height:130px;border:1.5px solid var(--line);border-radius:16px;background:var(--bg);padding:14px 16px;resize:vertical}
+.tr-out{min-height:130px;border:1.5px solid var(--line);border-radius:16px;background:var(--card2);padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.swap-btn{align-self:center;width:52px;height:52px;border-radius:50%;border:1.5px solid var(--line);background:var(--navy);color:var(--navy-ink);font-size:1.3rem;font-weight:700}
+.tr-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+/* Subjects / lesson / quiz */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.subject{text-align:start;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:6px;min-height:150px;transition:border-color .15s ease,transform .15s ease}
+.subject:hover{border-color:var(--teal);transform:translateY(-2px)}
+.subject .tile{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-family:"Readex Pro";font-weight:700;font-size:1.2rem;color:#fff;margin-bottom:4px}
+.subject b{font-family:"Readex Pro";font-size:1.08rem}
+.subject span{color:var(--muted);font-size:.92rem;line-height:1.6}
+.subject .go{margin-top:auto;color:var(--teal);font-weight:700;font-size:.92rem}
+.obj{background:var(--teal-soft);border-radius:14px;padding:14px 18px;margin:16px 0}
+.obj b{display:block;margin-bottom:4px}
+.obj ul{margin:0;padding-inline-start:20px}
+.lesson-sec h4{margin:20px 0 4px;font-family:"Readex Pro";font-size:1.08rem}
+.lesson-sec p{margin:0}
+.example{background:var(--amber-soft);border-radius:14px;padding:16px 18px;margin:20px 0;white-space:pre-wrap}
+.example b{display:block;margin-bottom:4px}
+.summary{border-top:1px dashed var(--line);padding-top:14px;margin-top:20px}
+.panel-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.progress{height:10px;background:var(--card2);border-radius:999px;overflow:hidden;margin:14px 0 20px}
+.progress i{display:block;height:100%;background:var(--teal);border-radius:999px;transition:width .3s ease}
+.q-text{font-family:"Readex Pro";font-size:1.25rem;font-weight:600;margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{text-align:start;border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:13px 16px;font-weight:600;min-height:52px;width:100%}
+.opt:hover{border-color:var(--teal)}
+.opt.right{background:var(--teal-soft);border-color:var(--teal)}
+.opt.wrong{background:color-mix(in srgb,var(--red) 12%,var(--card));border-color:var(--red)}
+.feedback{margin-top:16px;border-radius:14px;padding:14px 18px;background:var(--card2)}
+.feedback b.ok{color:var(--teal)} .feedback b.no{color:var(--red)}
+.score-big{font-family:"Readex Pro";font-size:2.6rem;font-weight:700;color:var(--teal);line-height:1.2}
+
+/* Plan + homework */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+select{border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:10px 14px;min-height:48px;width:100%}
+.drop{border:2px dashed var(--line);border-radius:var(--radius);padding:22px;text-align:center;background:var(--card)}
+.drop img{max-width:100%;max-height:300px;border-radius:12px;display:block;margin:0 auto 12px}
+.drop p{color:var(--muted);margin:0 0 14px}
+.plan-out ol,.hw-steps ol{margin:8px 0;padding-inline-start:22px}
+.plan-out li,.hw-steps li{margin-bottom:7px}
+
+/* Publish */
+.pub-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pub{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:8px}
+.pub b{font-family:"Readex Pro";font-size:1.1rem}
+.pub p,.pub ol{color:var(--muted);margin:0;font-size:.95rem}
+.pub ol{padding-inline-start:20px}
+.pub .btn{justify-content:center;width:100%;margin-top:auto}
+footer{border-top:1px solid var(--line);margin-top:52px;padding:26px 0 42px;color:var(--muted)}
+footer .wrap{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+footer b{color:var(--ink);font-family:"Readex Pro"}
+.modal-back{position:fixed;inset:0;background:rgba(6,24,36,.58);z-index:60;display:none;align-items:flex-end;justify-content:center}
+.modal-back.open{display:flex}
+.modal{background:var(--card);color:var(--ink);width:100%;max-width:560px;max-height:88dvh;overflow:auto;border-radius:22px 22px 0 0;padding:26px}
+@media(min-width:640px){.modal-back{align-items:center;padding:20px}.modal{border-radius:22px}}
+.modal h3{margin:0 0 8px;font-size:1.35rem}
+.modal ol{padding-inline-start:22px;margin:10px 0}
+.modal li{margin-bottom:8px}
+.modal .close-row{display:flex;justify-content:flex-end;margin-top:18px}
+
+@media(max-width:940px){
+  .agent-grid,.lab-grid,.two-col{grid-template-columns:1fr}
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .pub-grid{grid-template-columns:1fr}
+  nav.main{order:3;width:100%;margin-inline-start:0}
+}
+@media(max-width:600px){
+  body{font-size:16px}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .modes{grid-template-columns:repeat(2,1fr)}
+  .ask-form{flex-direction:column}
+  .ask-form .btn{justify-content:center}
+  .msg{max-width:96%}
+  .panel{padding:20px}
+  .hero-cta .btn{flex:1;justify-content:center}
+  .tr-grid{grid-template-columns:1fr}
+  .swap-btn{justify-self:center;transform:rotate(90deg)}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">ا</span>
+      <span><span data-en="Iskandar Shukri">اسكندر شكري</span><small data-en="A global learning platform for every student">منصة تعليمية عالمية لكل طالب</small></span>
+    </div>
+    <nav class="main" aria-label="أقسام المنصة">
+      <a href="#agent" data-en="The Agent">الوكيل</a>
+      <a href="#labs" data-en="Interactive Labs">المختبرات</a>
+      <a href="#translate" data-en="Translator">المترجم</a>
+      <a href="#subjects" data-en="Subjects">المواد</a>
+      <a href="#quiz" data-en="Quiz">اختبر نفسك</a>
+      <a href="#publish" data-en="Publish & Share">النشر والمشاركة</a>
+    </nav>
+    <button class="lang-btn" id="langBtn" type="button" aria-label="Switch language">English</button>
+    <a class="icon-btn wa" id="waTop" href="#" target="_blank" rel="noopener" aria-label="واتساب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91C21.94 6.45 17.5 2 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.13-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.13.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.29z"/></svg></a>
+    <a class="icon-btn tg" id="tgTop" href="#" aria-label="تلجرام"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.9 4.4 19 19.1c-.2 1-.8 1.2-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.4-4.7L18.4 6.7c.4-.3-.1-.5-.6-.2L7.2 13.2 2.6 11.8c-1-.3-1-1 .2-1.5l18-6.9c.8-.3 1.6.2 1.1 1z"/></svg></a>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap hero-in">
+    <p class="eyebrow" id="heroEyebrow">أهلاً بك يا بطل، أنا اسكندر شكري</p>
+    <h1 data-en-html="Ask, experiment, understand — <span class='hl'>learning that talks back</span>">اسأل، جرّب بيدك، وافهم — <span class="hl">تعلُّم يتفاعل معك</span></h1>
+    <p class="lede" data-en="One global platform: an interactive agent that explains, translates and teaches step by step, live labs for law, chemical reactions, forces and electricity, plus 12 subjects with full lessons and quizzes — from primary school to university, in Arabic and English.">منصة عالمية واحدة: وكيل تفاعلي يشرح ويترجم ويدرّس خطوة خطوة، ومختبرات حيّة للقانون والتفاعلات الكيميائية والقوى والكهرباء، و١٢ مادة بدروس كاملة واختبارات — من الابتدائي إلى الجامعي، بالعربية والإنجليزية.</p>
+    <div class="hero-cta">
+      <a class="btn btn-amber" href="#agent" data-en="Talk to the agent">كلّم الوكيل الآن</a>
+      <a class="btn btn-glass" href="#labs" data-en="Enter the labs">ادخل المختبرات</a>
+      <a class="btn btn-glass" href="#translate" data-en="Translate">ترجم كلمة أو جملة</a>
+      <button class="btn btn-glass" id="installBtn" type="button" data-en="Install as an app">ثبّتها كتطبيق</button>
+    </div>
+    <div class="hero-chips">
+      <span class="hchip" data-en="12 subjects">١٢ مادة</span>
+      <span class="hchip" data-en="4 interactive labs">٤ مختبرات تفاعلية</span>
+      <span class="hchip" data-en="Arabic ⇄ English">عربي ⇄ إنجليزي</span>
+      <span class="hchip" data-en="Works on any phone or computer">تشتغل على أي تلفون أو كمبيوتر</span>
+      <span class="hchip" data-en="Free for every student">مجانية لكل طالب</span>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <!-- ===== Agent ===== -->
+  <section id="agent">
+    <div class="sec-head">
+      <h2 data-en="Iskandar, your interactive agent">اسكندر، وكيلك التفاعلي</h2>
+      <p data-en="Choose how you want to learn, then ask anything: how a law is made, how chemical reactions happen, a translation, or a full lesson taught step by step.">اختر طريقة التعلم اللي تريحك، واسأل عن أي شيء: كيف يعمل القانون، كيف تحدث التفاعلات الكيميائية، ترجمة كلمة، أو درس كامل يُدرَّس لك خطوة خطوة.</p>
+    </div>
+    <div class="agent-grid">
+      <div class="agent-box">
+        <div class="modes" role="group" aria-label="وضع الوكيل" id="modeBox">
+          <button class="mode" type="button" data-mode="explain" aria-pressed="true">اشرح لي<small>Explain</small></button>
+          <button class="mode" type="button" data-mode="translate" aria-pressed="false">ترجم لي<small>Translate</small></button>
+          <button class="mode" type="button" data-mode="teach" aria-pressed="false">درّسني<small>Teach me</small></button>
+          <button class="mode" type="button" data-mode="interact" aria-pressed="false">خلّينا نتفاعل<small>Interact</small></button>
+        </div>
+        <div class="chat" id="chat" aria-live="polite"></div>
+        <form class="ask-form" id="askForm">
+          <label class="sr-only" for="askInput">سؤالك لاسكندر</label>
+          <input id="askInput" type="text" autocomplete="off" placeholder="مثال: كيف يعمل القانون؟ أو: ترجم كلمة knowledge" />
+          <button class="btn btn-navy" type="submit" data-en="Send">أرسل</button>
+        </form>
+        <div class="examples">
+          <span data-en="Try one:">جرّب واحداً:</span>
+          <span id="exampleChips"></span>
+        </div>
+      </div>
+      <aside class="side-card" aria-label="إعدادات الدراسة وتقدمك">
+        <h3 data-en="Set up your session">جهّز جلستك</h3>
+        <p data-en="Your level and speaking style shape how Iskandar explains.">مستواك وطريقة الشرح يغيّران أسلوب اسكندر معك.</p>
+        <div class="field-label" id="levelLabel" data-en="Your level">مستواك الدراسي</div>
+        <div class="pills" role="group" aria-labelledby="levelLabel" id="levelPills">
+          <button class="pill" type="button" data-level="ابتدائي" aria-pressed="false">ابتدائي</button>
+          <button class="pill" type="button" data-level="متوسط" aria-pressed="false">متوسط</button>
+          <button class="pill" type="button" data-level="ثانوي" aria-pressed="true">ثانوي</button>
+          <button class="pill" type="button" data-level="جامعي" aria-pressed="false">جامعي</button>
+        </div>
+        <div class="field-label" id="dialectLabel" data-en="Explanation style">طريقة الشرح</div>
+        <div class="pills" role="group" aria-labelledby="dialectLabel" id="dialectPills">
+          <button class="pill" type="button" data-dialect="yemeni" aria-pressed="true">لهجة يمنية ودودة</button>
+          <button class="pill" type="button" data-dialect="fusha" aria-pressed="false">فصحى مبسطة</button>
+        </div>
+        <div class="stats" aria-label="تقدمك في هذه الجلسة">
+          <div class="stat"><b id="statLessons">0</b><span data-en="lessons opened">دروس فتحتها</span></div>
+          <div class="stat"><b id="statAnswered">0</b><span data-en="questions answered">أسئلة أجبتها</span></div>
+          <div class="stat"><b id="statCorrect">0</b><span data-en="correct answers">إجابات صحيحة</span></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===== Labs ===== -->
+  <section id="labs">
+    <div class="sec-head">
+      <h2 data-en="Interactive labs — touch it to understand it">المختبرات التفاعلية — المسها بيدك لتفهمها</h2>
+      <p data-en="Don't just read about it: push the crate, heat the reaction, pass a law, light the bulb. Every lab answers back instantly.">لا تقرأ عنها فقط: ادفع الصندوق، سخّن التفاعل، مرّر قانوناً، وأضئ المصباح. كل مختبر يرد عليك فوراً.</p>
+    </div>
+    <div class="lab-tabs" role="group" aria-label="اختر مختبراً" id="labTabs">
+      <button class="lab-tab" type="button" data-lab="law" aria-pressed="true">كيف يُصنع القانون؟</button>
+      <button class="lab-tab" type="button" data-lab="chem" aria-pressed="false">التفاعلات الكيميائية</button>
+      <button class="lab-tab" type="button" data-lab="force" aria-pressed="false">القوى والحركة</button>
+      <button class="lab-tab" type="button" data-lab="ohm" aria-pressed="false">قانون أوم والكهرباء</button>
+    </div>
+
+    <div class="panel lab-panel" id="lab-law">
+      <p class="kicker">مختبر القانون</p>
+      <h3>رحلة القانون: من فكرة إلى قاعدة تحكم الناس</h3>
+      <div class="lab-grid">
+        <div>
+          <div class="law-steps" id="lawSteps"></div>
+          <div class="panel-actions">
+            <button class="btn btn-ghost" type="button" id="lawPrev">الخطوة السابقة</button>
+            <button class="btn btn-teal" type="button" id="lawNext">الخطوة التالية</button>
+          </div>
+        </div>
+        <div>
+          <div class="readout" id="lawReadout"></div>
+          <div id="lawVote" hidden>
+            <p style="font-weight:700;margin:16px 0 4px">أنت الآن عضو في المجلس. قانون «حماية الطلاب من التنمر في المدارس» مطروح للتصويت:</p>
+            <div class="vote-row">
+              <button class="btn btn-teal" type="button" id="voteYes">أوافق ✓</button>
+              <button class="btn btn-ghost" type="button" id="voteNo">أعترض ✗</button>
+            </div>
+            <p id="voteResult" style="color:var(--muted)"></p>
+          </div>
+          <div id="lawCase" style="margin-top:18px">
+            <p style="font-weight:700;margin:0 0 4px">وجرّب دور القاضي:</p>
+            <p style="color:var(--muted);margin:0">طالب كسر نافذة المدرسة بالخطأ أثناء اللعب واعترف فوراً واعتذر. ما الحكم العادل؟</p>
+            <div class="vote-row">
+              <button class="chip-btn" type="button" data-case="a">طرد من المدرسة</button>
+              <button class="chip-btn" type="button" data-case="b">يصلح النافذة أو يدفع ثمنها مع تنبيه</button>
+              <button class="chip-btn" type="button" data-case="c">لا شيء أبداً</button>
+            </div>
+            <p id="caseResult" style="color:var(--muted)"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel lab-panel" id="lab-chem" hidden>
+      <p class="kicker">مختبر الكيمياء</p>
+      <h3>التفاعلات الكيميائية: ذرات ترقص وتتبدّل شركاءها</h3>
+      <div class="lab-grid">
+        <div class="lab-stage">
+          <div class="eq" id="chemEq" dir="ltr"></div>
+          <canvas id="chemCanvas" width="640" height="210" aria-label="محاكاة جزيئات التفاعل"></canvas>
+        </div>
+        <div class="controls">
+          <div>
+            <label for="chemSelect" class="field-label" style="margin-top:0;display:block">اختر التفاعل</label>
+            <select id="chemSelect"></select>
+          </div>
+          <div class="control">
+            <label for="chemTemp">الحرارة <output id="chemTempOut">25°</output></label>
+            <input type="range" id="chemTemp" min="0" max="100" value="25">
+          </div>
+          <div class="control">
+            <label for="chemConc">تركيز المواد <output id="chemConcOut">متوسط</output></label>
+            <input type="range" id="chemConc" min="1" max="10" value="5">
+          </div>
+          <div class="readout" id="chemReadout"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel lab-panel" id="lab-force" hidden>
+      <p class="kicker">مختبر الفيزياء</p>
+      <h3>القوى والحركة: ادفع الصندوق واكتشف قانون نيوتن الثاني</h3>
+      <div class="lab-grid">
+        <div>
+          <div class="track" id="forceTrack">
+            <span class="push-arrow" id="pushArrow">➜➜</span>
+            <div class="crate" id="crate">5kg</div>
+          </div>
+          <div class="panel-actions">
+            <button class="btn btn-teal" type="button" id="forceGo">ادفع الصندوق</button>
+            <button class="btn btn-ghost" type="button" id="forceReset">أعد الصندوق للبداية</button>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="control"><label for="fForce">قوة الدفع <output id="fForceOut">50 N</output></label>
+            <input type="range" id="fForce" min="0" max="200" value="50"></div>
+          <div class="control"><label for="fMass">كتلة الصندوق <output id="fMassOut">5 kg</output></label>
+            <input type="range" id="fMass" min="1" max="50" value="5"></div>
+          <div class="control"><label for="fFriction">الاحتكاك مع الأرض <output id="fFrictionOut">10 N</output></label>
+            <input type="range" id="fFriction" min="0" max="100" value="10"></div>
+          <div class="readout" id="forceReadout"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel lab-panel" id="lab-ohm" hidden>
+      <p class="kicker">مختبر الكهرباء</p>
+      <h3>قانون أوم: الجهد والمقاومة والتيار في دائرة واحدة</h3>
+      <div class="lab-grid">
+        <div class="lab-stage">
+          <div class="bulb-wrap"><div class="bulb" id="bulb">مصباح</div></div>
+          <div class="eq" dir="ltr">V = I × R</div>
+          <p style="text-align:center;color:var(--muted);margin:0">حرّك المنزلقات وشاهد سطوع المصباح يتغير مع التيار</p>
+        </div>
+        <div class="controls">
+          <div class="control"><label for="oVolt">جهد البطارية <output id="oVoltOut">9 V</output></label>
+            <input type="range" id="oVolt" min="0" max="24" value="9"></div>
+          <div class="control"><label for="oRes">المقاومة <output id="oResOut">10 Ω</output></label>
+            <input type="range" id="oRes" min="1" max="100" value="10"></div>
+          <div class="readout" id="ohmReadout"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Translator ===== -->
+  <section id="translate">
+    <div class="sec-head">
+      <h2 data-en="Translator — Arabic ⇄ English">المترجم — عربي ⇄ إنجليزي</h2>
+      <p data-en="Type a word or a short sentence in either language. Iskandar detects the direction, translates, pronounces it, and shows example phrases students actually use.">اكتب كلمة أو جملة قصيرة بأي لغة، واسكندر يكتشف الاتجاه ويترجم وينطق لك الترجمة، مع عبارات جاهزة يستخدمها الطلاب فعلاً.</p>
+    </div>
+    <div class="panel">
+      <div class="tr-grid">
+        <div>
+          <label class="field-label" for="trInput" style="margin-top:0;display:block" data-en="Your text">نصّك</label>
+          <textarea id="trInput" placeholder="مثال: knowledge is power — أو: العلم نور"></textarea>
+        </div>
+        <button class="swap-btn" id="trSwap" type="button" aria-label="بدّل الاتجاه">⇄</button>
+        <div>
+          <span class="field-label" style="margin-top:0;display:block" data-en="Translation">الترجمة</span>
+          <div class="tr-out" id="trOut" aria-live="polite">اكتب شيئاً وستظهر الترجمة هنا…</div>
+        </div>
+      </div>
+      <div class="tr-actions">
+        <button class="btn btn-navy" type="button" id="trGo" data-en="Translate">ترجم</button>
+        <button class="btn btn-ghost" type="button" id="trSpeak" data-en="Listen">اسمع النطق</button>
+        <button class="btn btn-ghost" type="button" id="trCopy" data-en="Copy translation">انسخ الترجمة</button>
+        <span id="trNote" style="color:var(--muted);align-self:center"></span>
+      </div>
+      <div class="examples"><span data-en="Useful phrases:">عبارات مفيدة:</span><span id="phraseChips"></span></div>
+    </div>
+  </section>
+
+  <!-- ===== Subjects ===== -->
+  <section id="subjects">
+    <div class="sec-head">
+      <h2 data-en="12 subjects, full lessons">١٢ مادة، دروس كاملة</h2>
+      <p data-en="Every subject has a complete lesson with goals, sections, a worked example and a summary — then a short quiz with instant correction.">كل مادة فيها درس كامل بأهداف وأقسام ومثال محلول وخلاصة، وبعده اختبار قصير بتصحيح فوري وشرح.</p>
+    </div>
+    <div class="grid" id="subjectGrid"></div>
+    <div class="panel" id="lessonPanel" hidden style="margin-top:22px"></div>
+  </section>
+
+  <!-- ===== Quiz ===== -->
+  <section id="quiz">
+    <div class="sec-head">
+      <h2 data-en="Test yourself">اختبر نفسك</h2>
+      <p data-en="Four questions per subject, corrected instantly with an explanation of why.">أربعة أسئلة لكل مادة، تتصحح فوراً مع شرح ليش الإجابة صح.</p>
+    </div>
+    <div class="panel" id="quizPanel"></div>
+  </section>
+
+  <!-- ===== Plan + homework ===== -->
+  <section id="plan">
+    <div class="sec-head">
+      <h2 data-en="Study plan & homework help">خطة مذاكرة ومساعدة في الواجب</h2>
+      <p data-en="Build a day-by-day plan for any subject, or photograph your homework question and get a step-by-step way to crack it.">ابنِ خطة يوماً بيوم لأي مادة، أو صوّر سؤال واجبك وخذ طريقة فكّه خطوة خطوة.</p>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <h3 style="font-size:1.25rem" data-en="Your study plan">خطة مذاكرتك</h3>
+        <label class="field-label" for="planSubject" style="display:block">المادة</label>
+        <select id="planSubject"></select>
+        <div class="control" style="margin-top:14px"><label for="planDays">عدد الأيام <output id="planDaysOut">٧ أيام</output></label>
+          <input type="range" id="planDays" min="3" max="30" value="7"></div>
+        <div class="control"><label for="planMins">دقائق كل يوم <output id="planMinsOut">٤٥ دقيقة</output></label>
+          <input type="range" id="planMins" min="15" max="120" step="15" value="45"></div>
+        <div class="panel-actions">
+          <button class="btn btn-teal" type="button" id="planGo">اصنع خطتي</button>
+          <button class="btn btn-ghost" type="button" id="planDownload" hidden>نزّل الخطة</button>
+        </div>
+        <div class="plan-out" id="planOut" style="margin-top:14px"></div>
+      </div>
+      <div>
+        <div class="drop">
+          <img id="hwPreview" alt="صورة سؤال الواجب التي رفعتها" hidden />
+          <p id="hwHint">ارفع صورة سؤال الواجب من تلفونك أو صوّره الآن</p>
+          <label class="btn btn-navy" for="hwFile" style="justify-content:center">اختر صورة الواجب</label>
+          <input id="hwFile" type="file" accept="image/*" capture="environment" hidden />
+          <div style="margin-top:16px;text-align:start">
+            <label for="hwSubject" class="field-label" style="display:block">مادة الواجب</label>
+            <select id="hwSubject"></select>
+          </div>
+          <div class="pills" style="margin-top:14px;justify-content:center" role="group" aria-label="نوع المساعدة" id="hwMode">
+            <button class="pill" type="button" data-mode="hint" aria-pressed="true">تلميح فقط</button>
+            <button class="pill" type="button" data-mode="steps" aria-pressed="false">حل خطوة خطوة</button>
+          </div>
+        </div>
+        <div class="panel hw-steps" id="hwSteps" style="margin-top:16px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Publish ===== -->
+  <section id="publish">
+    <div class="sec-head">
+      <h2 data-en="Publish it to the world">انشرها للعالم كله</h2>
+      <p data-en="The whole platform is one file. Download it, put it on GitHub Pages, and anyone on Earth can open it from a link — then share it on WhatsApp and Telegram.">المنصة كلها ملف واحد. نزّله، ارفعه على GitHub Pages، وأي إنسان في العالم يفتحها من رابط — وبعدها شاركها واتساب وتلجرام.</p>
+    </div>
+    <div class="pub-grid">
+      <div class="pub">
+        <b>١ · نزّل ملف المنصة</b>
+        <p>ملف واحد اسمه index.html فيه المنصة كاملة: الوكيل والمختبرات والدروس والمترجم. هذا هو الملف الذي يُرفع.</p>
+        <button class="btn btn-navy" type="button" id="dlSite">نزّل index.html</button>
+      </div>
+      <div class="pub">
+        <b>٢ · ارفعه على GitHub Pages</b>
+        <ol>
+          <li>افتح github.com وسجّل دخولك.</li>
+          <li>أنشئ مستودعاً جديداً باسم iskandar-shukri واجعله Public.</li>
+          <li>ارفع ملف index.html الذي نزّلته (Add file ← Upload files).</li>
+          <li>من Settings ← Pages اختر الفرع main واضغط Save.</li>
+          <li>بعد دقيقة يظهر رابطك العالمي، افتحه وشاركه مع العالم.</li>
+        </ol>
+        <button class="btn btn-ghost" type="button" id="dlReadme">نزّل شرح النشر كاملاً</button>
+      </div>
+      <div class="pub">
+        <b>٣ · شاركها وثبّتها</b>
+        <p>أرسل رابط المنصة لأهلك وأصحابك وطلابك، وثبّتها على شاشتك الرئيسية فتفتح كتطبيق بضغطة واحدة.</p>
+        <a class="btn btn-wa" id="waCard" href="#" target="_blank" rel="noopener">شارك عبر واتساب</a>
+        <a class="btn btn-tg" id="tgCard" href="#">شارك عبر تلجرام</a>
+        <button class="btn btn-teal" type="button" id="installBtn2">ثبّتها كتطبيق</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><b>اسكندر شكري · Iskandar Shukri</b> — <span data-en="a global learning platform, from Yemen to every student on Earth.">منصة تعليمية عالمية، من اليمن إلى كل طالب على وجه الأرض.</span></span>
+    <span data-en="Study calmly, ask without fear — no question is small here.">ادرس على مهلك واسأل بلا خجل؛ ما في سؤال صغير عند اسكندر.</span>
+  </div>
+</footer>
+
+<div class="modal-back" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+  <div class="modal">
+    <h3 id="installTitle">ثبّت اسكندر شكري كتطبيق على تلفونك</h3>
+    <p>خطوات بسيطة ويصير عندك أيقونة على الشاشة الرئيسية تفتح المنصة بضغطة واحدة، مثل أي تطبيق تنزّله.</p>
+    <p><b>على أندرويد (كروم):</b></p>
+    <ol><li>افتح رابط المنصة في متصفح كروم.</li><li>اضغط زر النقاط الثلاث ⋮ أعلى الشاشة.</li><li>اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li><li>اضغط «تثبيت» وستظهر الأيقونة على شاشتك.</li></ol>
+    <p><b>على آيفون (سفاري):</b></p>
+    <ol><li>افتح رابط المنصة في سفاري.</li><li>اضغط زر المشاركة (المربع مع السهم).</li><li>اختر «إضافة إلى الشاشة الرئيسية».</li><li>اضغط «إضافة» وستظهر الأيقونة على شاشتك.</li></ol>
+    <div class="close-row"><button class="btn btn-teal" id="installClose" type="button">تمام، فهمت</button></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============ 12 subjects: lesson + quiz + ask entries ============ */
+var SUBJECTS = [
+{id:"math",name:"الرياضيات",tile:"∑",color:"#0c6b4f",tag:"معادلات وكسور وهندسة، بلا خوف من الأرقام",
+ lesson:{title:"حل المعادلات الخطية بمجهول واحد",level:"متوسط / ثانوي",
+  objectives:["تفهم معنى المعادلة والمجهول","تنقل الحدود بين الطرفين بإشارة معكوسة","تتحقق من الحل بالتعويض"],
+  sections:[
+   {h:"إيش يعني معادلة؟",p:"المعادلة ميزان: الطرف الأيمن يساوي الطرف الأيسر. المجهول (غالباً س) رقم مخبّي، وشغلنا نكشفه بدون ما نكسر الميزان: أي عملية نسويها في طرف نسوي مثلها في الطرف الثاني."},
+   {h:"القاعدة الذهبية",p:"اجمع حدود س في طرف والأعداد في الطرف الثاني. لما ينقل حد من طرف لطرف تتغير إشارته: الجمع يصير طرحاً والضرب يصير قسمة. في الأخير اقسم على معامل س فيبقى س وحده."},
+   {h:"التحقق",p:"عوّض قيمة س في المعادلة الأصلية؛ إذا تساوى الطرفان فحلك صحيح مئة بالمئة. هذه الخطوة تنقذك من أخطاء الإشارات."}],
+  example:"مثال محلول: حل ٣س + ٥ = ٢٠\n١) انقل ٥ للطرف الثاني بإشارة معكوسة: ٣س = ٢٠ − ٥ = ١٥\n٢) اقسم الطرفين على ٣: س = ٥\n٣) تحقق: ٣×٥ + ٥ = ٢٠ ✓",
+  summary:"المعادلة ميزان، النقل يعكس الإشارة، والقسمة على المعامل تكشف المجهول، والتعويض يؤكد الحل.",
+  check:{q:"إذا كان ٢س − ٤ = ١٠، فما قيمة س؟",opts:["٣","٧","٥","١٤"],a:1,why:"ننقل −٤ فتصير +٤: ٢س = ١٤، ثم نقسم على ٢ فيكون س = ٧."}},
+ quiz:[
+  {q:"ما ناتج ٣/٤ + ١/٢؟",opts:["٤/٦","٥/٤","٣/٨","١"],a:1,why:"نوّحد المقامات على ٤: ٣/٤ + ٢/٤ = ٥/٤."},
+  {q:"مساحة مثلث قاعدته ١٠ سم وارتفاعه ٦ سم؟",opts:["٦٠ سم²","٣٠ سم²","١٦ سم²","٣٢ سم²"],a:1,why:"مساحة المثلث = ½ × القاعدة × الارتفاع = ½ × ١٠ × ٦ = ٣٠ سم²."},
+  {q:"إذا كان سعر قلم ٢٠٠ ريال بعد خصم ٢٠٪، فكم كان قبل الخصم؟",opts:["٢٤٠","٢٥٠","٢٢٠","١٦٠"],a:1,why:"السعر بعد الخصم ٨٠٪ من الأصلي: ٢٠٠ ÷ ٠٫٨ = ٢٥٠ ريالاً."}],
+ ask:[
+  {k:["معادلة","مجهول","حل س"],q:"كيف أحل معادلة بمجهول واحد؟",a:"تخيّل المعادلة ميزاناً يا بطل:\n١) اجمع حدود س في طرف والأعداد في الطرف الثاني، وكل حد ينتقل تنعكس إشارته.\n٢) اقسم الطرفين على الرقم المضروب في س.\n٣) عوّض الناتج في المعادلة الأصلية لتتأكد.\nمثال: ٣س + ٥ = ٢٠ ← ٣س = ١٥ ← س = ٥."},
+  {k:["كسر","كسور","مقام"],q:"كيف أجمع الكسور؟",a:"السر كله في توحيد المقامات:\n١) أوجد مقاماً مشتركاً (غالباً المضاعف المشترك الأصغر).\n٢) اضرب بسط كل كسر ومقامه في الرقم المناسب.\n٣) اجمع البسطين وخلّ المقام كما هو، ثم بسّط إن أمكن.\nمثال: ١/٢ + ١/٣ = ٣/٦ + ٢/٦ = ٥/٦."}]},
+
+{id:"physics",name:"الفيزياء",tile:"Δ",color:"#1b7fb8",tag:"قوى وحركة وطاقة تشرح عالمك اليومي",
+ lesson:{title:"قوانين نيوتن للحركة",level:"ثانوي",
+  objectives:["تميّز بين القصور الذاتي والتسارع ورد الفعل","تطبق القانون الثاني: القوة = الكتلة × التسارع","تربط كل قانون بمثال من حياتك"],
+  sections:[
+   {h:"القانون الأول: القصور الذاتي",p:"الجسم الساكن يبقى ساكناً والمتحرك يبقى متحركاً بنفس السرعة والاتجاه ما لم تؤثر فيه قوة خارجية. لهذا تندفع للأمام لما تفرمل السيارة فجأة: جسمك يريد يكمل حركته."},
+   {h:"القانون الثاني: القوة والتسارع",p:"القوة المحصلة = الكتلة × التسارع (F = ma). كل ما زادت القوة زاد التسارع، وكل ما زادت الكتلة احتجت قوة أكبر لنفس التسارع؛ دفع عربة فارغة غير دفعها وهي مليانة."},
+   {h:"القانون الثالث: الفعل ورد الفعل",p:"لكل فعل رد فعل مساوٍ له في المقدار ومعاكس في الاتجاه. لما تمشي تدفع الأرض للخلف بقدمك فتدفعك الأرض للأمام، والصاروخ يدفع الغاز للأسفل فيندفع للأعلى."}],
+  example:"مثال محلول: جسم كتلته ٥ كجم تؤثر فيه قوة محصلة ٢٠ نيوتن، ما تسارعه؟\nالتسارع = القوة ÷ الكتلة = ٢٠ ÷ ٥ = ٤ م/ث².",
+  summary:"الأول قصور ذاتي، الثاني F=ma، الثالث فعل ورد فعل متساويان ومتعاكسان.",
+  check:{q:"كتلة ٢ كجم تتسارع ٣ م/ث²، ما القوة المحصلة عليها؟",opts:["٥ نيوتن","٦ نيوتن","١٫٥ نيوتن","٩ نيوتن"],a:1,why:"F = ma = ٢ × ٣ = ٦ نيوتن."}},
+ quiz:[
+  {q:"سيارة قطعت ١٢٠ كم في ساعتين، ما سرعتها المتوسطة؟",opts:["٤٠ كم/س","٦٠ كم/س","٢٤٠ كم/س","٣٠ كم/س"],a:1,why:"السرعة = المسافة ÷ الزمن = ١٢٠ ÷ ٢ = ٦٠ كم/س."},
+  {q:"ما وحدة قياس القوة في النظام الدولي؟",opts:["الجول","الواط","النيوتن","الباسكال"],a:2,why:"القوة تقاس بالنيوتن، والجول للطاقة والواط للقدرة."},
+  {q:"عند سقوط جسم حراً، تتحول طاقته من:",opts:["حركية إلى وضع","وضع إلى حركية","حرارية إلى ضوئية","كهربائية إلى حركية"],a:1,why:"كل ما نزل الجسم قلّ ارتفاعه (طاقة الوضع) وزادت سرعته (الطاقة الحركية)."}],
+ ask:[
+  {k:["نيوتن","قوة","تسارع"],q:"اشرح قوانين نيوتن ببساطة",a:"ثلاثة قوانين تحكم الحركة:\n١) القصور الذاتي: الجسم يبقى على حاله ما لم تدفعه قوة.\n٢) القوة = الكتلة × التسارع، فالأثقل يحتاج دفعاً أكبر.\n٣) لكل فعل رد فعل مساوٍ ومعاكس، مثل مشيك على الأرض.\nتذكّرها بمثال السيارة: تندفع عند الفرملة (١)، والمحرك الأقوى يسرّع أكثر (٢)، والإطار يدفع الطريق فيدفعك الطريق (٣)."},
+  {k:["سرعة","مسافة","زمن"],q:"كيف أحسب السرعة؟",a:"السرعة = المسافة ÷ الزمن.\nلو مشيت ١٠٠ متر في ٢٠ ثانية فسرعتك ٥ م/ث.\nوللتحويل من كم/س إلى م/ث اقسم على ٣٫٦، والعكس اضرب في ٣٫٦."}]},
+
+{id:"chemistry",name:"الكيمياء",tile:"⚗",color:"#7a4fa3",tag:"ذرات وروابط وتفاعلات تبني كل شيء حولك",
+ lesson:{title:"الروابط الكيميائية: كيف تتماسك الذرات؟",level:"ثانوي",
+  objectives:["تفرّق بين الرابطة الأيونية والتساهمية","تتوقع نوع الرابطة من نوعي العنصرين","تربط نوع الرابطة بخصائص المادة"],
+  sections:[
+   {h:"ليش ترتبط الذرات أصلاً؟",p:"الذرة تبحث عن الاستقرار: أن يمتلئ مدارها الأخير بالإلكترونات مثل الغازات النبيلة. عشان توصل لهذا إما تعطي إلكترونات أو تأخذ أو تتشارك."},
+   {h:"الرابطة الأيونية",p:"تحصل بين فلز ولا فلز: الفلز يعطي إلكتروناً فيصير أيوناً موجباً، واللا فلز يأخذه فيصير سالباً، ويتجاذبان كهربائياً. مثالها ملح الطعام NaCl؛ مركباتها غالباً صلبة وتنصهر بحرارة عالية وتوصل الكهرباء وهي مذابة."},
+   {h:"الرابطة التساهمية",p:"تحصل بين لا فلزين يتشاركان زوجاً أو أكثر من الإلكترونات، مثل الماء H₂O والأكسجين O₂. مركباتها غالباً غازات أو سوائل ولا توصل الكهرباء عادة."}],
+  example:"مثال محلول: ما نوع الرابطة في MgO؟\nالمغنيسيوم فلز يعطي إلكترونين، والأكسجين لا فلز يأخذهما، إذن الرابطة أيونية، ويتكون أيونا Mg²⁺ وO²⁻.",
+  summary:"فلز + لا فلز = أيونية (إعطاء وأخذ)، لا فلز + لا فلز = تساهمية (مشاركة).",
+  check:{q:"ما نوع الرابطة في جزيء الماء H₂O؟",opts:["أيونية","تساهمية","فلزية","هيدروجينية فقط"],a:1,why:"الهيدروجين والأكسجين لا فلزان يتشاركان الإلكترونات، فالرابطة تساهمية."}},
+ quiz:[
+  {q:"محلول رقمه الهيدروجيني pH = ٣ يعتبر:",opts:["قاعدياً","متعادلاً","حمضياً","ملحياً"],a:2,why:"أقل من ٧ حمضي، ٧ متعادل، أكبر من ٧ قاعدي."},
+  {q:"العدد الذري لعنصر يساوي عدد:",opts:["النيوترونات","البروتونات","الإلكترونات فقط دائماً","الكتلة"],a:1,why:"العدد الذري هو عدد البروتونات في النواة، وهو هوية العنصر."},
+  {q:"كم جزيئاً في مول واحد تقريباً؟",opts:["٦٫٠٢ × ١٠²³","١٠٠٠","٢٢٫٤","٦٫٠٢ × ١٠⁻²³"],a:0,why:"هذا عدد أفوجادرو، عدد الجسيمات في المول الواحد."}],
+ ask:[
+  {k:["رابطة","أيونية","تساهمية"],q:"ما الفرق بين الرابطة الأيونية والتساهمية؟",a:"الأيونية: فلز يعطي إلكتروناً للا فلز فيتجاذب الأيونان، مثل ملح الطعام.\nالتساهمية: لا فلزان يتشاركان الإلكترونات، مثل الماء.\nقاعدة سريعة: شفت فلزاً مع لا فلز؟ أيونية. لا فلزان معاً؟ تساهمية."},
+  {k:["ذرة","بروتون","إلكترون","نيوترون"],q:"مم تتكون الذرة؟",a:"الذرة نواة في الوسط فيها بروتونات موجبة ونيوترونات متعادلة، وحولها إلكترونات سالبة تدور في مدارات.\nعدد البروتونات يحدد العنصر، وعدد الإلكترونات في المدار الأخير يحدد تفاعلاته."}]},
+
+{id:"biology",name:"الأحياء",tile:"❀",color:"#2e8b57",tag:"خلايا وجسم إنسان وكائنات حية من حولك",
+ lesson:{title:"الخلية: وحدة بناء الحياة",level:"متوسط / ثانوي",
+  objectives:["تعرف عضيات الخلية ووظيفة كل منها","تفرّق بين الخلية النباتية والحيوانية","تفهم دور النواة والميتوكوندريا"],
+  sections:[
+   {h:"إيش هي الخلية؟",p:"الخلية أصغر وحدة حية: كل كائن حي مكوّن من خلية واحدة أو ملايين الخلايا. جسمك فيه عشرات التريليونات منها، وكل خلية مصنع صغير متكامل."},
+   {h:"العضيات الأساسية",p:"النواة مركز التحكم وفيها المادة الوراثية DNA. الميتوكوندريا محطة الطاقة تنتج ATP. الريبوسومات تصنع البروتينات. الغشاء الخلوي بوابة تتحكم بما يدخل ويخرج، والسيتوبلازم الوسط الذي تسبح فيه العضيات."},
+   {h:"نباتية أم حيوانية؟",p:"الخلية النباتية فيها جدار خلوي صلب وبلاستيدات خضراء تصنع الغذاء بالتمثيل الضوئي وفجوة كبيرة، بينما الحيوانية بلا جدار ولا بلاستيدات وفجواتها صغيرة."}],
+  example:"مثال: خلية عضلية مليئة بالميتوكوندريا لأن العضلة تحتاج طاقة كبيرة للانقباض، بينما خلية ورقة النبات مليئة بالبلاستيدات الخضراء لصنع الغذاء. الشكل يتبع الوظيفة دائماً.",
+  summary:"النواة تحكم، الميتوكوندريا طاقة، الريبوسوم بروتين، والبلاستيدات الخضراء تميّز النبات.",
+  check:{q:"أي عضية تنتج الطاقة في الخلية؟",opts:["النواة","الميتوكوندريا","الريبوسوم","الغشاء الخلوي"],a:1,why:"الميتوكوندريا هي محطة إنتاج الطاقة ATP في الخلية."}},
+ quiz:[
+  {q:"أين يحدث التمثيل الضوئي في النبات؟",opts:["الجذور","البلاستيدات الخضراء","النواة","الساق"],a:1,why:"البلاستيدات الخضراء فيها الكلوروفيل الذي يمتص ضوء الشمس."},
+  {q:"كم حجرة في قلب الإنسان؟",opts:["حجرتان","ثلاث","أربع","خمس"],a:2,why:"أذينان وبطينان: أربع حجرات تفصل الدم المؤكسج عن غير المؤكسج."},
+  {q:"المادة الوراثية التي تحمل صفات الكائن هي:",opts:["ATP","DNA","البروتين","الكلوروفيل"],a:1,why:"الحمض النووي DNA يحمل الجينات الموروثة من الأبوين."}],
+ ask:[
+  {k:["خلية","نواة","ميتوكوندريا"],q:"اشرح الخلية ومكوناتها",a:"الخلية مصنع الحياة الصغير:\n• النواة: المدير، فيها DNA.\n• الميتوكوندريا: محطة الكهرباء (طاقة).\n• الريبوسومات: خط إنتاج البروتين.\n• الغشاء: البوابة والحارس.\nوالنباتية تزيد بجدار صلب وبلاستيدات خضراء لصنع الغذاء."},
+  {k:["تمثيل ضوئي","بناء ضوئي","كلوروفيل"],q:"ما التمثيل الضوئي؟",a:"النبات يطبخ غذاءه بضوء الشمس:\nماء + ثاني أكسيد الكربون + ضوء ← سكر (غذاء) + أكسجين.\nيحدث في البلاستيدات الخضراء بفضل صبغة الكلوروفيل، وهو مصدر الأكسجين الذي نتنفسه."}]},
+
+{id:"arabic",name:"اللغة العربية",tile:"ض",color:"#b5342a",tag:"نحو وإعراب وبلاغة بلغة القرآن الكريم",
+ lesson:{title:"الفاعل والمفعول به",level:"متوسط",
+  objectives:["تميّز الفاعل من المفعول به في الجملة","تعرف علامات رفع الفاعل ونصب المفعول","تعرب جملاً كاملة بثقة"],
+  sections:[
+   {h:"الفعل يحتاج فاعلاً",p:"الجملة الفعلية تبدأ بفعل، والفاعل هو من قام بالفعل، وحكمه الرفع دائماً. اسأل: من الذي فعل؟ الجواب هو الفاعل. مثال: كتبَ الطالبُ الدرسَ، من كتب؟ الطالب، فهو الفاعل المرفوع بالضمة."},
+   {h:"المفعول به",p:"هو من وقع عليه الفعل، وحكمه النصب. اسأل: ماذا فعل الفاعل؟ أو على من وقع الفعل؟ في المثال: ماذا كتب الطالب؟ الدرس، فهو مفعول به منصوب بالفتحة."},
+   {h:"علامات تتغير",p:"المثنى يرفع بالألف وينصب بالياء (الطالبانِ / الطالبينِ)، وجمع المذكر السالم يرفع بالواو وينصب بالياء (المعلمونَ / المعلمينَ)، وجمع المؤنث السالم ينصب بالكسرة نيابة عن الفتحة."}],
+  example:"مثال محلول: «شرحَ المعلمُ الدرسَ»\nشرحَ: فعل ماضٍ مبني على الفتح.\nالمعلمُ: فاعل مرفوع بالضمة.\nالدرسَ: مفعول به منصوب بالفتحة.",
+  summary:"من فعل؟ فاعل مرفوع. على من وقع الفعل؟ مفعول به منصوب.",
+  check:{q:"في جملة «قرأتْ فاطمةُ القصةَ»، المفعول به هو:",opts:["فاطمة","القصة","قرأت","لا يوجد"],a:1,why:"ماذا قرأت فاطمة؟ القصة، فهي المفعول به المنصوب، وفاطمة الفاعل."}},
+ quiz:[
+  {q:"جمع كلمة «كتاب» جمع تكسير هو:",opts:["كتابون","كتب","كتابات","أكتبة"],a:1,why:"كُتُب جمع تكسير تتغير فيه صورة المفرد."},
+  {q:"أي كلمة فيها همزة وصل؟",opts:["أحمد","إيمان","استغفار","أكل"],a:2,why:"همزة «استغفار» وصل لأنها مصدر فعل سداسي، تنطق في البدء وتسقط في الوصل."},
+  {q:"«إنَّ العلمَ نافعٌ»: خبر إنَّ هو:",opts:["العلم","نافع","إنَّ","محذوف"],a:1,why:"إنَّ تنصب الاسم (العلمَ) وترفع الخبر (نافعٌ)."}],
+ ask:[
+  {k:["فاعل","مفعول","إعراب"],q:"كيف أفرق بين الفاعل والمفعول به؟",a:"بسؤالين بس:\n• من الذي فعل؟ ← الفاعل، مرفوع دائماً.\n• ماذا فعل؟ أو على من وقع الفعل؟ ← المفعول به، منصوب دائماً.\nمثال: «أكلَ الولدُ التفاحةَ»: من أكل؟ الولد (فاعل). ماذا أكل؟ التفاحة (مفعول به)."},
+  {k:["همزة","وصل","قطع"],q:"ما الفرق بين همزة الوصل والقطع؟",a:"همزة القطع تنطق دائماً وتكتب فوق الألف أو تحتها (أحمد، إيمان).\nهمزة الوصل تنطق في أول الكلام وتسقط وسطه وتكتب ألفاً بلا همزة (استغفار، ابن، الكتاب).\nجرّب تضع قبلها «و» وتنطق: «واستغفار» تسقط الهمزة إذن وصل."}]},
+
+{id:"english",name:"اللغة الإنجليزية",tile:"A",color:"#20509e",tag:"قواعد ومفردات ومحادثة من الصفر للاحتراف",
+ lesson:{title:"المضارع البسيط Present Simple",level:"متوسط / ثانوي",
+  objectives:["تستخدم المضارع البسيط للعادات والحقائق","تضيف s مع he/she/it","تكوّن النفي والسؤال بـ do/does"],
+  sections:[
+   {h:"متى نستخدمه؟",p:"للعادات اليومية والحقائق الثابتة: I wake up at 6 every day. The sun rises in the east. كلمات مثل always, usually, every day علامات عليه."},
+   {h:"قاعدة الـ s",p:"مع he / she / it نضيف s لآخر الفعل: He plays football. She reads books. أما مع I / you / we / they يبقى الفعل كما هو: They play football."},
+   {h:"النفي والسؤال",p:"النفي: don't / doesn't + الفعل بدون s: He doesn't play. السؤال: Do you play? Does she read? لاحظ أن الـ s تختفي لأن does أخذتها."}],
+  example:"مثال محلول:\n+ She studies English every day.\n− She doesn't study French.\n? Does she study English? — Yes, she does.",
+  summary:"عادات وحقائق، s مع المفرد الغائب، وdoes في النفي والسؤال تلغي الـ s من الفعل.",
+  check:{q:"اختر الصحيحة: He ___ to school by bus.",opts:["go","goes","going","gone"],a:1,why:"مع he نضيف es للفعل go فيصير goes."}},
+ quiz:[
+  {q:"الماضي من فعل go هو:",opts:["goed","went","gone to","goes"],a:1,why:"go فعل شاذ ماضيه went واسم المفعول منه gone."},
+  {q:"اختر حرف الجر الصحيح: The book is ___ the table.",opts:["in","on","at school","understand"],a:1,why:"on تعني على سطح الشيء: الكتاب على الطاولة."},
+  {q:"جمع كلمة child هو:",opts:["childs","childes","children","childrens"],a:2,why:"children جمع شاذ لا يتبع قاعدة إضافة s."}],
+ ask:[
+  {k:["present","مضارع","simple"],q:"اشرح المضارع البسيط",a:"Present Simple للعادات والحقائق:\n• I/you/we/they + الفعل كما هو: They play.\n• he/she/it + الفعل + s: He plays.\n• النفي والسؤال بـ do/does والفعل يرجع لأصله: Does he play?\nعلاماته: always, usually, every day."},
+  {k:["past","ماضي","ماض"],q:"كيف أكوّن الماضي البسيط؟",a:"Past Simple لأحداث انتهت في الماضي:\n• أغلب الأفعال نضيف ed: play → played.\n• أفعال شاذة تحفظ: go → went, see → saw, eat → ate.\n• النفي والسؤال بـ did والفعل يرجع لأصله: Did you go?\nعلاماته: yesterday, last week, ago."}]},
+
+{id:"cs",name:"الحاسوب",tile:"</>",color:"#333f50",tag:"برمجة وخوارزميات ومنطق يبني المستقبل",
+ lesson:{title:"الخوارزميات: التفكير كالمبرمج",level:"ثانوي / جامعي",
+  objectives:["تفهم معنى الخوارزمية وخصائصها","تكتب خطوات حل أي مشكلة بترتيب منطقي","تميّز بين التسلسل والشرط والتكرار"],
+  sections:[
+   {h:"إيش هي الخوارزمية؟",p:"الخوارزمية وصفة خطوات واضحة ومحددة لحل مشكلة، مثل وصفة طبخ بالضبط: مدخلات، خطوات مرتبة، ومخرجات. الكمبيوتر ينفذ الخطوات حرفياً، فأي غموض يفسد النتيجة."},
+   {h:"لبنات البناء الثلاث",p:"كل برنامج في العالم مبني من ثلاث لبنات: التسلسل (خطوة بعد خطوة)، والاختيار (إذا تحقق شرط افعل كذا وإلا كذا)، والتكرار (كرر حتى يتحقق شرط). بهذه الثلاث تبني أي برنامج تتخيله."},
+   {h:"مثال من يومك",p:"صنع الشاي خوارزمية: اغلِ الماء، ضع الشاي، انتظر ثلاث دقائق، اسكب. لو بدّلت الترتيب وسكبت قبل الغليان فسد الشاي. ترتيب الخطوات هو روح الخوارزمية."}],
+  example:"مثال محلول: خوارزمية إيجاد أكبر رقم في قائمة:\n١) اعتبر أول رقم هو الأكبر.\n٢) قارنه بكل رقم بعده، وكل ما وجدت أكبر حدّث الأكبر.\n٣) في النهاية اطبع الأكبر.\nهذه فكرة بحث خطي يستخدمها المبرمجون يومياً.",
+  summary:"الخوارزمية خطوات واضحة مرتبة، ولبناتها: تسلسل واختيار وتكرار.",
+  check:{q:"أي مما يلي مثال على التكرار في البرمجة؟",opts:["طباعة سطر واحد","حلقة for تعيد التنفيذ ١٠ مرات","تعريف متغير","حفظ ملف"],a:1,why:"الحلقات (loops) هي أداة التكرار: تعيد تنفيذ الكود مرات محددة."}},
+ quiz:[
+  {q:"العدد الثنائي 1010 يساوي عشرياً:",opts:["٨","١٠","١٢","٥"],a:1,why:"١×٨ + ٠×٤ + ١×٢ + ٠×١ = ١٠."},
+  {q:"المتغير في البرمجة هو:",opts:["قيمة ثابتة لا تتغير","مكان في الذاكرة يخزن قيمة قابلة للتغيير","نوع من الشاشات","خطأ برمجي"],a:1,why:"المتغير صندوق في الذاكرة له اسم وقيمة تتغير أثناء التشغيل."},
+  {q:"أي لغة تستخدم أساساً لبناء صفحات الويب وهيكلها؟",opts:["HTML","SQL","Photoshop","Excel"],a:0,why:"HTML تبني هيكل الصفحة، وCSS تنسقها، وJavaScript تحركها."}],
+ ask:[
+  {k:["خوارزمية","برمجة","مبرمج"],q:"ما الخوارزمية وكيف أبدأ البرمجة؟",a:"الخوارزمية خطوات واضحة مرتبة لحل مشكلة، مثل وصفة طبخ.\nوللبدء في البرمجة:\n١) اختر لغة سهلة مثل Python.\n٢) تعلّم المتغيرات والشروط والحلقات.\n٣) ابنِ مشاريع صغيرة: آلة حاسبة، لعبة تخمين.\n٤) مارس كل يوم ولو نصف ساعة، الاستمرارية أهم من الكمية."},
+  {k:["ثنائي","binary","بت"],q:"ما النظام الثنائي؟",a:"الكمبيوتر يفهم رقمين فقط: ٠ و١، وكل خانة تسمى بت.\nالقيم تتضاعف: ١، ٢، ٤، ٨، ١٦...\nفالعدد 101 يعني ٤ + ٠ + ١ = ٥ عشرياً.\nو٨ بتات تكوّن بايتاً واحداً يخزن حرفاً واحداً غالباً."}]},
+
+{id:"cyber",name:"الأمن السيبراني",tile:"⚿",color:"#8a3324",tag:"حماية حساباتك وشبكاتك من الهجمات",
+ lesson:{title:"كلمات المرور والمصادقة الثنائية",level:"ثانوي / جامعي",
+  objectives:["تبني كلمة مرور قوية لا تُخترق بسهولة","تفعّل المصادقة الثنائية في حساباتك","تتعرف على التصيّد الاحتيالي وتتجنبه"],
+  sections:[
+   {h:"كلمة مرور قوية",p:"الطول أهم من التعقيد: عبارة من أربع كلمات عشوائية أطول وأقوى من رمز قصير معقد. لا تعيد نفس كلمة المرور في أكثر من موقع، واستخدم مدير كلمات مرور يحفظها عنك مشفرة."},
+   {h:"المصادقة الثنائية 2FA",p:"طبقة ثانية بعد كلمة المرور: رمز يصلك لتطبيق المصادقة أو رسالة. حتى لو سُرقت كلمة مرورك، المهاجم يقف عند الباب الثاني. فعّلها في البريد والبنوك وكل حساب مهم."},
+   {h:"التصيّد الاحتيالي",p:"رسائل تنتحل بنكاً أو شركة وتستعجلك تضغط رابطاً وتدخل بياناتك. علاماته: استعجال وتهديد، رابط غريب، أخطاء إملائية. القاعدة: لا تدخل بياناتك من رابط وصلك، ادخل الموقع الرسمي بنفسك."}],
+  example:"مثال: وصلك بريد «حسابك سيُغلق خلال ساعة، اضغط هنا وأدخل كلمة المرور».\nالاستعجال + طلب كلمة المرور = تصيّد شبه مؤكد. تجاهل الرابط، وافتح تطبيق البنك الرسمي بنفسك لتتحقق.",
+  summary:"عبارة مرور طويلة وفريدة لكل موقع + مصادقة ثنائية + حذر من روابط الاستعجال = حماية قوية.",
+  check:{q:"أي كلمة مرور أقوى؟",opts:["123456","P@ss1","قهوة-جبل-نهر-قمر-2024","اسمك وتاريخ ميلادك"],a:2,why:"العبارة الطويلة من كلمات متعددة أصعب بكثير على التخمين والكسر الآلي من رمز قصير."}},
+ quiz:[
+  {q:"المصادقة الثنائية تعني:",opts:["كلمتي مرور","كلمة مرور + رمز تحقق إضافي","حسابين منفصلين","تغيير كلمة المرور مرتين"],a:1,why:"عاملان مختلفان: شيء تعرفه (كلمة المرور) وشيء تملكه (هاتفك)."},
+  {q:"برنامج خبيث يشفّر ملفاتك ويطلب فدية لفكها يسمى:",opts:["فيروس","برمجية فدية Ransomware","جدار ناري","متصفح"],a:1,why:"برمجيات الفدية تشفّر البيانات وتطلب مالاً مقابل مفتاح الفك، والنسخ الاحتياطي أفضل دفاع."},
+  {q:"HTTPS في عنوان الموقع يعني:",opts:["الموقع سريع","الاتصال مشفر بينك وبين الموقع","الموقع مجاني","لا توجد إعلانات"],a:1,why:"حرف S يعني اتصالاً مشفراً يحمي بياناتك أثناء انتقالها."}],
+ ask:[
+  {k:["كلمة مرور","باسورد","اختراق","حماية حساب"],q:"كيف أحمي حساباتي من الاختراق؟",a:"ثلاث خطوات تحميك من أغلب الهجمات:\n١) كلمة مرور طويلة وفريدة لكل موقع، ومدير كلمات مرور يساعدك.\n٢) فعّل المصادقة الثنائية في كل حساب مهم.\n٣) لا تضغط روابط الاستعجال في الرسائل، وادخل المواقع الرسمية بنفسك.\nوزيادة: حدّث تلفونك وتطبيقاتك دائماً."},
+  {k:["تصيد","رابط مشبوه","احتيال"],q:"كيف أعرف رسالة التصيّد؟",a:"علامات التصيّد:\n• استعجال وتهديد بإغلاق الحساب.\n• رابط لا يطابق الموقع الرسمي.\n• طلب كلمة المرور أو رمز التحقق (الجهات الرسمية لا تطلبهما أبداً).\n• أخطاء إملائية ومرسل غريب.\nعند الشك: تجاهل الرسالة وادخل الموقع الرسمي بنفسك."}]},
+
+{id:"history",name:"التاريخ",tile:"⌛",color:"#8a6d1f",tag:"حضارات اليمن والعالم ودروس الماضي",
+ lesson:{title:"حضارة سبأ وسد مأرب",level:"متوسط / ثانوي",
+  objectives:["تعرف موقع سبأ وعاصمتها مأرب","تفهم دور سد مأرب في ازدهار اليمن القديم","تدرك أسباب انهيار السد وهجرة القبائل"],
+  sections:[
+   {h:"مملكة سبأ",p:"قامت مملكة سبأ في جنوب غرب الجزيرة العربية وعاصمتها مأرب، وازدهرت بتجارة البخور واللبان التي كانت أثمن من الذهب عند الرومان، فصارت اليمن محطة قوافل بين الشرق والغرب ولُقّب باليمن السعيد."},
+   {h:"سد مأرب العظيم",p:"بناه السبئيون لحجز سيول وادي ذنة وتوزيعها على الأراضي بقنوات منظمة، فزرعوا آلاف الهكتارات في قلب الصحراء. يوصف بأنه من أعظم منشآت الري في العالم القديم، وذُكر في القرآن الكريم في سورة سبأ."},
+   {h:"الانهيار والهجرة",p:"مع ضعف الدولة وإهمال الصيانة تصدّع السد وانهار مرات، آخرها الكبرى في القرن السادس الميلادي، فجفّت الأراضي وهاجرت قبائل يمنية كثيرة إلى الشام والعراق والحجاز، ونقلت معها خبرتها ولهجتها."}],
+  example:"شاهد حي: ما زالت بقايا السد القديم قائمة في مأرب حتى اليوم، وبُني سد حديث قريباً منه في الثمانينيات أعاد الري للمنطقة، فالتاريخ يعيد نفسه بأدوات جديدة.",
+  summary:"سبأ ازدهرت بالتجارة والري، وسد مأرب صنع جنة في الصحراء، وانهياره غيّر خريطة القبائل العربية.",
+  check:{q:"ما عاصمة مملكة سبأ؟",opts:["صنعاء","مأرب","عدن","تعز"],a:1,why:"مأرب كانت عاصمة سبأ ومركز سدها الشهير ومعبد أوام."}},
+ quiz:[
+  {q:"أشهر ملكة في تاريخ اليمن القديم ورد ذكرها في القرآن:",opts:["زنوبيا","بلقيس ملكة سبأ","كليوباترا","أروى بنت أحمد"],a:1,why:"بلقيس ملكة سبأ وردت قصتها مع النبي سليمان عليه السلام في سورة النمل."},
+  {q:"لُقّب اليمن قديماً بـ:",opts:["أرض الكنانة","اليمن السعيد","بلاد الرافدين","أرض الشام"],a:1,why:"لخصوبة أرضه وازدهار تجارته سمّاه الرومان Arabia Felix أي العربية السعيدة."},
+  {q:"أهم سلعة صدّرها اليمن القديم للعالم:",opts:["الذهب","البخور واللبان","الحرير","القمح"],a:1,why:"البخور واللبان من حضرموت وشبوة كانا أثمن سلع التجارة القديمة."}],
+ ask:[
+  {k:["سبأ","سد مأرب","بلقيس"],q:"حدثني عن حضارة سبأ",a:"سبأ مملكة يمنية عظيمة عاصمتها مأرب، حكمتها الملكة بلقيس المشهورة.\nازدهرت بتجارة البخور واللبان وبسد مأرب الذي روى آلاف الهكتارات في الصحراء.\nلما انهار السد هاجرت قبائل يمنية كثيرة ونشرت العرب في الشام والعراق."},
+  {k:["يمن","حضارة","قديم"],q:"ما أهم حضارات اليمن القديم؟",a:"أربع ممالك كبرى تعاقبت على اليمن:\n• معين في الجوف.\n• قتبان في شبوة وبيحان.\n• حضرموت في الشرق.\n• سبأ ثم حمير في مأرب وظفار.\nكلها ازدهرت بالتجارة والري وبناء السدود والمعابد."}]},
+
+{id:"geography",name:"الجغرافيا",tile:"◉",color:"#1f7a6d",tag:"خرائط وقارات ومناخ وأنهار العالم",
+ lesson:{title:"قراءة الخريطة والإحداثيات",level:"متوسط",
+  objectives:["تميّز خطوط الطول ودوائر العرض","تحدد موقع أي مكان بالإحداثيات","تستخدم مقياس الرسم واتجاه الشمال"],
+  sections:[
+   {h:"دوائر العرض",p:"خطوط وهمية أفقية تقيس البعد عن خط الاستواء شمالاً وجنوباً من صفر إلى ٩٠ درجة. خط الاستواء صفر، والقطبان ٩٠. كل ما ابتعدت عن الاستواء برد الجو غالباً."},
+   {h:"خطوط الطول",p:"خطوط وهمية عمودية تلتقي عند القطبين وتقيس البعد عن خط غرينتش شرقاً وغرباً حتى ١٨٠ درجة. منها نحسب فروق التوقيت: كل ١٥ درجة تساوي ساعة واحدة."},
+   {h:"مقياس الرسم",p:"يبين كم تصغّرت المسافة الحقيقية على الخريطة. مقياس ١:١٠٠٠٠٠ يعني كل سنتيمتر على الخريطة يساوي كيلومتراً واحداً على الأرض. وسهم الشمال يحدد الاتجاهات."}],
+  example:"مثال: موقع مدينة عند خط عرض ١٥ شمالاً وخط طول ٤٤ شرقاً يعني شمال خط الاستواء بـ١٥ درجة وشرق غرينتش بـ٤٤ درجة، وهذه تقريباً إحداثيات صنعاء.",
+  summary:"العرض يقيس الشمال والجنوب عن الاستواء، والطول يقيس الشرق والغرب عن غرينتش، والمقياس يترجم الخريطة لأرض حقيقية.",
+  check:{q:"خط الطول الرئيسي الذي يبدأ منه القياس هو:",opts:["خط الاستواء","خط غرينتش","مدار السرطان","خط التاريخ"],a:1,why:"خط غرينتش في لندن درجته صفر، ومنه تقاس خطوط الطول شرقاً وغرباً."}},
+ quiz:[
+  {q:"أطول أنهار العالم هو:",opts:["الأمازون","النيل","الفرات","المسيسيبي"],a:1,why:"النيل أطول أنهار العالم بنحو ٦٦٥٠ كم، والأمازون الأغزر ماءً."},
+  {q:"أكبر قارات العالم مساحة هي:",opts:["أفريقيا","أوروبا","آسيا","أمريكا الشمالية"],a:2,why:"آسيا أكبر القارات مساحة وسكاناً، واليمن في غربها."},
+  {q:"المضيق الذي يفصل اليمن عن جيبوتي ويصل البحر الأحمر بخليج عدن:",opts:["هرمز","باب المندب","جبل طارق","البوسفور"],a:1,why:"باب المندب بوابة البحر الأحمر الجنوبية وممر ملاحي عالمي بجوار اليمن."}],
+ ask:[
+  {k:["خريطة","إحداثيات","خطوط طول","دوائر عرض"],q:"كيف أقرأ الخريطة والإحداثيات؟",a:"ثلاثة مفاتيح:\n• دوائر العرض: بعدك عن خط الاستواء شمالاً أو جنوباً.\n• خطوط الطول: بعدك عن غرينتش شرقاً أو غرباً.\n• مقياس الرسم: كم يساوي السنتيمتر على الخريطة في الأرض الحقيقية.\nبخطي العرض والطول معاً تحدد أي نقطة على الكوكب بدقة."},
+  {k:["مناخ","طقس","فصول"],q:"ما الفرق بين الطقس والمناخ؟",a:"الطقس حالة الجو اليوم وغداً: حار، ممطر، غائم.\nالمناخ متوسط الطقس في منطقة عبر سنوات طويلة: مناخ اليمن جبلي معتدل وساحلي حار رطب.\nالطقس يتغير كل يوم، والمناخ يصف طبيعة المكان."}]},
+
+{id:"islamic",name:"التربية الإسلامية",tile:"☪",color:"#14532d",tag:"عقيدة وعبادة وأخلاق تنير الطريق",
+ lesson:{title:"الصدق والأمانة في حياة المسلم",level:"ابتدائي / متوسط",
+  objectives:["تعرف منزلة الصدق والأمانة في الإسلام","تميّز صور الأمانة في الحياة اليومية","تربط الخلقين بثقة الناس ورضا الله"],
+  sections:[
+   {h:"الصدق منجاة",p:"قال النبي ﷺ: «عليكم بالصدق فإن الصدق يهدي إلى البر وإن البر يهدي إلى الجنة». الصادق يرتاح ضميره ويثق به الناس، والكاذب ولو نجح مرة يخسر ثقة الجميع."},
+   {h:"الأمانة أوسع مما تظن",p:"الأمانة ليست حفظ المال فقط: وقتك أمانة، وعملك أمانة، وسرّ صاحبك أمانة، والمذاكرة بإخلاص أمانة. قال تعالى: ﴿إِنَّ اللَّهَ يَأْمُرُكُمْ أَنْ تُؤَدُّوا الْأَمَانَاتِ إِلَىٰ أَهْلِهَا﴾."},
+   {h:"ثمرة الخلقين",p:"لُقّب النبي ﷺ قبل البعثة بالصادق الأمين، فكانت أخلاقه باب قلوب الناس. الطالب الصادق الأمين ينجح في دراسته ويكبر محبوباً موثوقاً في مجتمعه."}],
+  example:"مثال عملي: وجدت محفظة في ساحة المدرسة، الأمانة أن تسلمها للإدارة كما هي، والصدق أن تقول الحقيقة كاملة عن مكانها ووقتها. هكذا تطبق الدرس في يومك.",
+  summary:"الصدق يهدي إلى البر، والأمانة تشمل المال والوقت والعمل والأسرار، وبهما كان النبي ﷺ الصادق الأمين.",
+  check:{q:"بم لُقّب النبي ﷺ قبل البعثة؟",opts:["الصادق الأمين","سيف الله","أمين الأمة","حبر الأمة"],a:0,why:"عُرف ﷺ بين قومه بالصادق الأمين لصدقه وأمانته قبل نزول الوحي."}},
+ quiz:[
+  {q:"أول أركان الإسلام هو:",opts:["الصلاة","الشهادتان","الزكاة","الحج"],a:1,why:"شهادة أن لا إله إلا الله وأن محمداً رسول الله هي باب الإسلام وأول أركانه."},
+  {q:"كم عدد سور القرآن الكريم؟",opts:["١١٠","١١٤","١٢٠","٩٩"],a:1,why:"سور القرآن ١١٤ سورة، أولها الفاتحة وآخرها الناس."},
+  {q:"الصلاة التي تُصلّى قبل طلوع الشمس هي:",opts:["الظهر","العصر","الفجر","العشاء"],a:2,why:"الفجر أول الصلوات الخمس ووقتها من الفجر الصادق إلى طلوع الشمس."}],
+ ask:[
+  {k:["صدق","أمانة","أخلاق"],q:"ما أهمية الصدق والأمانة؟",a:"الصدق والأمانة أساس ثقة الناس ورضا الله:\n• الصدق يهدي إلى البر والجنة كما قال النبي ﷺ.\n• الأمانة تشمل المال والوقت والعمل وحفظ الأسرار.\n• بهما لُقّب النبي ﷺ بالصادق الأمين قبل البعثة.\nطبّقهما في مذاكرتك وكلامك ووعدك، وسترى أثرهما في حياتك."},
+  {k:["أركان الإسلام","صلاة","زكاة"],q:"ما أركان الإسلام الخمسة؟",a:"قال النبي ﷺ: «بني الإسلام على خمس»:\n١) الشهادتان.\n٢) إقام الصلاة.\n٣) إيتاء الزكاة.\n٤) صوم رمضان.\n٥) حج البيت لمن استطاع إليه سبيلاً."}]},
+
+{id:"science",name:"العلوم العامة",tile:"⚛",color:"#b06a1b",tag:"مادة وطاقة وتجارب تفسر ما حولك",
+ lesson:{title:"حالات المادة ودورة الماء",level:"ابتدائي / متوسط",
+  objectives:["تميّز الحالات الثلاث للمادة وخصائصها","تشرح التبخر والتكاثف والانصهار","تتبع رحلة قطرة الماء في الطبيعة"],
+  sections:[
+   {h:"حالات المادة الثلاث",p:"المادة حولنا صلبة كالثلج والحجر لها شكل وحجم ثابتان، أو سائلة كالماء تأخذ شكل إنائها وحجمها ثابت، أو غازية كبخار الماء تنتشر وتملأ المكان كله."},
+   {h:"التحولات بين الحالات",p:"بالحرارة ينصهر الثلج ماءً ثم يتبخر بخاراً، وبالبرودة يتكاثف البخار قطرات ثم يتجمد ثلجاً. المادة نفسها لا تختفي، فقط تتغير حالتها وترتيب جزيئاتها."},
+   {h:"دورة الماء في الطبيعة",p:"شمس تسخّن البحار فيتبخر الماء ويصعد، يبرد في الأعلى فيتكاثف سحاباً، يهطل مطراً على الجبال والسهول، يجري أنهاراً ومياهاً جوفية، ثم يعود للبحر وتبدأ الرحلة من جديد."}],
+  example:"مثال من مطبخك: غطاء القدر البارد فوق الماء المغلي تتجمع عليه قطرات، هذا تكاثف: بخار صاعد لمس سطحاً بارداً فرجع سائلاً، وهو نفس ما يصنع السحاب والمطر في السماء.",
+  summary:"صلب وسائل وغاز حالات تتبدل بالحرارة والبرودة، ودورة الماء رحلة لا تنتهي بين البحر والسماء والأرض.",
+  check:{q:"تحول بخار الماء إلى قطرات سائلة يسمى:",opts:["تبخراً","تكاثفاً","انصهاراً","تجمداً"],a:1,why:"التكاثف عكس التبخر: الغاز يبرد فيرجع سائلاً كما في تكون السحاب والندى."}},
+ quiz:[
+  {q:"أقرب كوكب إلى الشمس هو:",opts:["الزهرة","عطارد","المريخ","الأرض"],a:1,why:"عطارد أقرب الكواكب للشمس وأسرعها دوراناً حولها."},
+  {q:"الغاز الذي نتنفسه ونحتاجه للحياة:",opts:["ثاني أكسيد الكربون","الأكسجين","النيتروجين وحده","الهيدروجين"],a:1,why:"الأكسجين ضروري لتنفس الخلايا وإنتاج الطاقة في الجسم."},
+  {q:"وحدة قياس درجة الحرارة الشائعة عندنا:",opts:["الكيلومتر","الدرجة المئوية","اللتر","الغرام"],a:1,why:"الدرجة المئوية °C، والماء يتجمد عند صفر ويغلي عند مئة."}],
+ ask:[
+  {k:["مادة","حالات","تبخر","تكاثف"],q:"اشرح حالات المادة",a:"المادة ثلاث حالات:\n• صلبة: شكل وحجم ثابتان كالثلج.\n• سائلة: حجم ثابت وشكلها من إنائها كالماء.\n• غازية: تنتشر وتملأ المكان كبخار الماء.\nالحرارة تحوّل الصلب لسائل لغازي، والبرودة تعكس الطريق."},
+  {k:["دورة الماء","مطر","سحاب"],q:"كيف تتكون الأمطار؟",a:"رحلة قطرة الماء:\n١) الشمس تبخّر ماء البحار والأنهار.\n٢) البخار يصعد ويبرد فيتكاثف سحاباً.\n٣) القطرات تكبر وتثقل فتهطل مطراً.\n٤) الماء يجري أنهاراً ويرجع للبحر، وتبدأ الدورة من جديد."}]}
+];
+</script>
+<script>
+"use strict";
+/* ================= State & helpers ================= */
+var state={level:"ثانوي",dialect:"yemeni",mode:"explain",lang:"ar",lessons:0,answered:0,correct:0};
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function updateStats(){$("statLessons").textContent=state.lessons;$("statAnswered").textContent=state.answered;$("statCorrect").textContent=state.correct;}
+function speak(text,lang){
+  try{
+    if(!("speechSynthesis" in window))return;
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(String(text).replace(/\n+/g,". "));
+    u.lang=lang||"ar-SA";u.rate=0.95;
+    var pre=u.lang.slice(0,2);
+    var v=speechSynthesis.getVoices().filter(function(x){return x.lang&&x.lang.indexOf(pre)===0;})[0];
+    if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function download(name,text,type){
+  var blob=new Blob([text],{type:type||"text/plain;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+var STR={
+  yemeni:{eyebrow:"أهلاً بك يا بطل، أنا اسكندر شكري",
+    greet:"سلام يا بطل، أنا اسكندر شكري، وكيلك التفاعلي في منصة عالمية للتعلم.\nأقدر أشرح لك كيف يعمل القانون وكيف تحدث التفاعلات الكيميائية وأي درس تطلبه، أترجم لك عربي ⇄ إنجليزي، أدرّسك خطوة خطوة، أو نلعب ونتفاعل في المختبرات. اختر وضعاً من فوق أو اكتب سؤالك مباشرة، يلا نبدأ؟",
+    placeholder:"مثال: كيف يعمل القانون؟ أو: ترجم كلمة knowledge",
+    notFound:"سؤالك حلو يا بطل، وخلّيني أكون صريح معك: هذا الموضوع ما دخل مكتبتي الجاهزة بعد، فما أخترع لك جواباً من عندي. بس أقدر أفكّه معك بهذه الطريقة:\n١) اكتب الموضوع بكلمات أبسط أو اسأل عن جزء منه.\n٢) أو اختر موضوعاً قريباً من اللي أتقنه تحت، وبعدها نربطه بسؤالك.\n٣) ولو تبغى، اضغط «درّسني» واختر مادة وأمشي معك فيها خطوة خطوة.",
+    praise:"أحسنت يا بطل، إجابة صحيحة!",encourage:"قريبة! راجع الشرح وحاول مرة ثانية، أنا معك."},
+  fusha:{eyebrow:"مرحباً بك، أنا اسكندر شكري",
+    greet:"مرحباً بك، أنا اسكندر شكري، وكيلك التفاعلي في منصة عالمية للتعلم.\nأستطيع أن أشرح لك كيف يعمل القانون وكيف تحدث التفاعلات الكيميائية وأي درس تطلبه، وأن أترجم لك بين العربية والإنجليزية، وأن أدرّسك خطوة خطوة، أو نتفاعل معاً في المختبرات. اختر وضعاً في الأعلى أو اكتب سؤالك مباشرة.",
+    placeholder:"مثال: كيف يعمل القانون؟ أو: ترجم كلمة knowledge",
+    notFound:"سؤال جيد، وسأكون صريحاً معك: هذا الموضوع ليس في مكتبتي الجاهزة بعد، فلن أخترع لك جواباً. لكن يمكننا تفكيكه معاً:\n١) اكتب الموضوع بكلمات أبسط أو اسأل عن جزء منه.\n٢) أو اختر موضوعاً قريباً مما أتقنه في الأسفل ونربطه بسؤالك.\n٣) أو اضغط «درّسني» واختر مادة وأمشي معك فيها خطوة خطوة.",
+    praise:"أحسنت، إجابة صحيحة!",encourage:"قريبة! راجع الشرح وحاول مرة أخرى."}
+};
+
+/* ================= Extra knowledge: law, reactions, world ================= */
+var EXTRA=[
+{k:["قانون","يعمل القانون","تشريع","يُصنع القانون","يصنع القانون","برلمان","مجلس النواب","دستور"],q:"كيف يعمل القانون؟",lab:"law",
+ a:"القانون قاعدة ملزمة تنظم حياة الناس، ويعمل بثلاث سلطات تتكامل وتراقب بعضها:\n١) السلطة التشريعية (البرلمان/مجلس النواب): تقترح القوانين وتناقشها وتصوّت عليها.\n٢) السلطة التنفيذية (الحكومة): تطبّق القانون على الأرض عبر الوزارات والشرطة.\n٣) السلطة القضائية (المحاكم): تفصل في النزاعات وتحكم على من يخالف القانون.\nوفوق الكل الدستور: القانون الأعلى الذي لا يجوز لأي قانون أن يخالفه.\nرحلة القانون نفسه: فكرة ومشكلة في المجتمع ← مشروع قانون ← مناقشة وتعديل ← تصويت ← توقيع ونشر في الجريدة الرسمية ← يبدأ تطبيقه على الجميع.\nتبغى تعيشها بنفسك؟ ادخل مختبر القانون تحت: مرّر قانوناً بتصويتك واحكم كقاضٍ في قضية."},
+{k:["محكمة","قاضي","قضاء","محاكمة","عدالة","حكم"],q:"كيف تعمل المحكمة والقضاء؟",lab:"law",
+ a:"المحكمة مكان يفصل فيه القاضي بين الناس بالقانون لا بالمزاج:\n١) تُرفع الدعوى وتُعرض الأدلة والشهود.\n٢) كل طرف يقدّم حجته، وغالباً بمساعدة محامٍ.\n٣) القاضي يزن الأدلة ويطبّق نص القانون.\n٤) يصدر الحكم، ومن لم يقتنع يستأنف أمام محكمة أعلى.\nقواعد ذهبية: المتهم بريء حتى تثبت إدانته، ولا عقوبة إلا بنص قانوني، والحكم يجب أن يناسب الفعل لا أن يزيد عليه.\nجرّب دور القاضي في مختبر القانون تحت."},
+{k:["حقوق","واجبات","مواطن","حرية","حقوق الانسان","حقوق الإنسان"],q:"ما حقوق المواطن وواجباته؟",lab:"law",
+ a:"الحقوق والواجبات وجهان لعملة واحدة:\nحقوقك: التعليم، الصحة، الأمان، التعبير عن رأيك، محاكمة عادلة، والمساواة أمام القانون.\nواجباتك: احترام القانون، دفع ما عليك للدولة، حماية الممتلكات العامة، واحترام حقوق غيرك فحريتك تنتهي حيث تبدأ حرية الآخرين.\nالدستور هو الوثيقة التي تكتب هذه الحقوق وتحميها من أي سلطة."},
+{k:["تفاعل كيميائي","تفاعلات","تفاعل","احتراق","صدأ","حمض وقاعدة","معادلة كيميائية","موازنة"],q:"كيف تحدث التفاعلات الكيميائية؟",lab:"chem",
+ a:"التفاعل الكيميائي إعادة ترتيب للذرات: روابط تتكسر وروابط جديدة تتكون، فتتحول مواد (متفاعلات) إلى مواد جديدة (نواتج) بخصائص مختلفة.\nأمثلة حولك كل يوم:\n• الاحتراق: وقود + أكسجين ← ثاني أكسيد الكربون + ماء + حرارة وضوء.\n• الصدأ: حديد + أكسجين + ماء ← أكسيد الحديد ببطء.\n• الحمض والقاعدة: يتعادلان فينتجان ملحاً وماء.\nقانون لا ينكسر: المادة لا تُخلق ولا تفنى، فعدد ذرات كل عنصر قبل التفاعل يساوي عددها بعده، ولهذا نوازن المعادلات.\nوما الذي يسرّع التفاعل؟ الحرارة والتركيز ومساحة السطح والعامل الحفاز.\nادخل مختبر التفاعلات تحت: سخّن، زِد التركيز، وشاهد الجزيئات تتصادم وتتبدل."},
+{k:["جاذبية","يسقط","وزن","كتلة ووزن"],q:"ما الجاذبية؟",lab:"force",
+ a:"الجاذبية قوة جذب بين كل جسمين لهما كتلة، والأرض ضخمة فتجذبنا إليها بقوة نسميها الوزن.\n• الكتلة: كمية المادة فيك، ثابتة أينما ذهبت (بالكيلوغرام).\n• الوزن: قوة جذب الأرض لك = الكتلة × ٩٫٨، فيقل على القمر لأن جاذبيته أضعف.\nولولا الجاذبية لما ثبت الهواء حول الأرض ولا دار القمر حولها ولا الأرض حول الشمس."},
+{k:["كهرباء","تيار","جهد","مقاومة","دائرة","أوم","اوم"],q:"كيف تعمل الكهرباء والدائرة؟",lab:"ohm",
+ a:"الكهرباء سيل من الإلكترونات يتحرك في سلك:\n• الجهد (فولت): قوة الدفع، مثل ضغط الماء في الأنبوب.\n• التيار (أمبير): كمية الشحنات المارة كل ثانية، مثل كمية الماء المتدفق.\n• المقاومة (أوم): ما يعيق المرور، مثل ضيق الأنبوب.\nويربطها قانون أوم: الجهد = التيار × المقاومة.\nادخل مختبر قانون أوم تحت وأضئ المصباح بنفسك."},
+{k:["انترنت","إنترنت","شبكة","موقع","واي فاي","وايفاي"],q:"كيف يعمل الإنترنت؟",
+ a:"الإنترنت شبكة شبكات تربط أجهزة العالم:\n١) جهازك يتصل بمزود الخدمة عبر واي فاي أو كابل.\n٢) طلبك (مثل فتح موقع) يسافر مقسّماً إلى حزم صغيرة عبر كابلات برية وبحرية.\n٣) خوادم الموقع ترد بالحزم، وجهازك يعيد تجميعها صفحة أمامك.\nكل جهاز له عنوان IP مثل عنوان البيت، ونظام DNS يترجم أسماء المواقع التي تكتبها إلى هذه العناوين."},
+{k:["ذكاء اصطناعي","روبوت","تعلم آلي","ai"],q:"ما الذكاء الاصطناعي؟",
+ a:"الذكاء الاصطناعي برامج تتعلم من البيانات بدل أن تُبرمج بكل قاعدة:\n١) نعطي النموذج أمثلة كثيرة (نصوص، صور، أصوات).\n٢) يكتشف الأنماط بنفسه أثناء التدريب.\n٣) بعدها يتنبأ ويولّد إجابات جديدة تشبه ما تعلمه.\nهو أداة قوية للتعلم والترجمة والطب، لكنه قد يخطئ بثقة، فدائماً تحقق من المعلومة المهمة من مصدر موثوق."},
+{k:["اقتصاد","عرض وطلب","سوق","تضخم","مال"],q:"ما العرض والطلب؟",
+ a:"قلب الاقتصاد سؤالان: كم يريد الناس؟ (الطلب) وكم يوجد في السوق؟ (العرض).\n• إذا زاد الطلب وقلّ العرض ارتفع السعر.\n• إذا كثر العرض وقلّ الطلب انخفض السعر.\n• نقطة التقائهما هي سعر التوازن.\nوالتضخم هو ارتفاع عام في الأسعار مع الوقت فيقل ما يشتريه مالك."},
+{k:["قلب","جسم الانسان","جسم الإنسان","دم","رئة"],q:"كيف يعمل قلب الإنسان؟",
+ a:"قلبك مضخة عضلية بحجم قبضتك، أربع حجرات: أذينان يستقبلان وبطينان يضخان.\n• الجانب الأيمن يرسل الدم للرئتين ليأخذ الأكسجين.\n• الجانب الأيسر يضخ الدم المؤكسج لكل الجسم.\nينبض نحو مئة ألف مرة في اليوم، وصماماته تمنع رجوع الدم للخلف."},
+{k:["مناخ","احتباس","احترار","بيئة","تلوث"],q:"ما الاحتباس الحراري؟",
+ a:"غازات مثل ثاني أكسيد الكربون تحبس حرارة الشمس حول الأرض مثل بطانية: هذا طبيعي وبدونه تتجمد الأرض.\nالمشكلة أن حرق الوقود وقطع الغابات زادا سماكة البطانية، فارتفعت الحرارة وذابت الجليديات واشتدت موجات الحر والفيضانات.\nالحل: طاقة نظيفة، تشجير، وترشيد الاستهلاك."},
+{k:["فضاء","كوكب","شمس","قمر","نجوم","مجرة"],q:"حدثني عن الفضاء والكواكب",
+ a:"نعيش على كوكب صغير يدور حول نجم متوسط هو الشمس، ضمن ثمانية كواكب: عطارد، الزهرة، الأرض، المريخ، المشتري، زحل، أورانوس، نبتون.\nشمسنا نجمة واحدة من مئات مليارات النجوم في مجرة درب التبانة، والكون أوسع من أن نتخيله، وكل ما نراه منه ضوء سافر إلينا سنين طويلة."},
+{k:["مذاكرة","أذاكر","اذاكر","حفظ","نسيان","تركيز","امتحان","اختبار قريب"],q:"كيف أذاكر بذكاء ولا أنسى؟",
+ a:"المذاكرة الذكية ليست ساعات أطول بل طريقة أذكى:\n١) جلسات قصيرة مركزة: ٢٥ دقيقة مذاكرة و٥ راحة.\n٢) استرجع من ذاكرتك بدل إعادة القراءة: أغلق الكتاب واشرح لنفسك.\n٣) كرر على فترات متباعدة: اليوم، غداً، بعد أسبوع.\n٤) نم جيداً؛ الدماغ يثبّت ما تعلمته أثناء النوم.\n٥) اختبر نفسك هنا في المنصة بعد كل درس، فالاختبار نفسه مذاكرة.\nواصنع خطة مذاكرة جاهزة من قسم «خطة مذاكرة» تحت."},
+{k:["سلام","مرحبا","هاي","اهلا","أهلا","صباح","مساء"],q:"سلام يا اسكندر",
+ a:"وعليكم السلام يا بطل، نورّت المنصة.\nأنا اسكندر شكري، جاهز أشرح وأترجم وأدرّس وأتفاعل معك في المختبرات. إيش ودّك نتعلم اليوم؟"},
+{k:["من انت","من أنت","اسمك","من صنعك","من عملك"],q:"من أنت يا اسكندر؟",
+ a:"أنا اسكندر شكري، وكيل تعليمي تفاعلي في منصة عالمية صُنعت لتصل لكل طالب أينما كان.\nأشرح الدروس خطوة خطوة، أترجم بين العربية والإنجليزية، أدرّسك بأسئلة وتفاعل، وأفتح لك مختبرات تجرّب فيها القانون والتفاعلات والقوى والكهرباء بيدك.\nاسألني أي شيء، وما في سؤال صغير عندي."}
+];
+
+/* ================= Translator dictionary ================= */
+var DICT={
+knowledge:"المعرفة",science:"العلم",book:"كتاب",school:"مدرسة",student:"طالب",teacher:"معلم",
+lesson:"درس",question:"سؤال",answer:"إجابة",learn:"يتعلم",study:"يدرس / مذاكرة",read:"يقرأ",write:"يكتب",
+understand:"يفهم",explain:"يشرح",translate:"يترجم",language:"لغة",word:"كلمة",sentence:"جملة",
+math:"الرياضيات",physics:"الفيزياء",chemistry:"الكيمياء",biology:"الأحياء",history:"التاريخ",geography:"الجغرافيا",
+law:"القانون",right:"حق / صحيح",rights:"الحقوق",justice:"العدالة",court:"المحكمة",judge:"القاضي",
+freedom:"الحرية",peace:"السلام",power:"القوة / الطاقة",energy:"الطاقة",force:"القوة",motion:"الحركة",
+reaction:"تفاعل",water:"الماء",fire:"النار",earth:"الأرض",sun:"الشمس",moon:"القمر",star:"نجمة",
+light:"الضوء / النور",electricity:"الكهرباء",current:"التيار",voltage:"الجهد",computer:"الحاسوب",
+internet:"الإنترنت",future:"المستقبل",dream:"الحلم",success:"النجاح",work:"العمل",time:"الوقت",
+day:"اليوم / نهار",night:"الليل",morning:"الصباح",friend:"صديق",family:"العائلة",home:"البيت / الوطن",
+country:"البلد / الوطن",world:"العالم",people:"الناس",life:"الحياة",heart:"القلب",mind:"العقل",
+good:"جيد / خير",great:"عظيم",new:"جديد",big:"كبير",small:"صغير",fast:"سريع",strong:"قوي",
+happy:"سعيد",beautiful:"جميل",important:"مهم",easy:"سهل",hard:"صعب",first:"الأول",every:"كل",
+hello:"مرحباً / سلام",welcome:"أهلاً وسهلاً",thanks:"شكراً","thank you":"شكراً لك",please:"من فضلك",
+yes:"نعم",no:"لا",today:"اليوم",tomorrow:"غداً",yesterday:"أمس",now:"الآن",always:"دائماً",never:"أبداً",
+i:"أنا",you:"أنت",we:"نحن",they:"هم",he:"هو",she:"هي",is:"يكون / هو",are:"يكونون / هم",
+"knowledge is power":"المعرفة قوة","education is the key":"التعليم هو المفتاح",
+"never give up":"لا تستسلم أبداً","practice makes perfect":"الممارسة تصنع الإتقان",
+"i love learning":"أحب التعلم","i want to learn":"أريد أن أتعلم",
+"how are you":"كيف حالك؟","good morning":"صباح الخير","good evening":"مساء الخير",
+"see you later":"أراك لاحقاً","well done":"أحسنت","good luck":"حظاً موفقاً"
+};
+var DICT_AR={};
+Object.keys(DICT).forEach(function(en){
+  DICT[en].split("/").forEach(function(part){
+    var ar=part.trim().replace(/^ال/,"");
+    if(ar && !DICT_AR[ar]) DICT_AR[ar]=en;
+    var full=part.trim();
+    if(full && !DICT_AR[full]) DICT_AR[full]=en;
+  });
+});
+DICT_AR["العلم"]="knowledge / science";DICT_AR["نور"]="light";DICT_AR["العلم نور"]="knowledge is light";
+DICT_AR["شكرا"]="thank you";DICT_AR["مرحبا"]="hello";DICT_AR["سلام"]="peace / hello";
+DICT_AR["احب التعلم"]="I love learning";DICT_AR["أحب التعلم"]="I love learning";
+DICT_AR["كيف حالك"]="how are you?";DICT_AR["صباح الخير"]="good morning";DICT_AR["مساء الخير"]="good evening";
+DICT_AR["لا تستسلم"]="never give up";DICT_AR["المعرفة قوة"]="knowledge is power";
+function isArabicText(s){return /[\u0600-\u06FF]/.test(s);}
+function translateText(raw){
+  var text=String(raw||"").trim();
+  if(!text)return null;
+  var toAr=!isArabicText(text);
+  var clean=text.toLowerCase().replace(/[.!؟?،,؛:"]/g,"").replace(/\s+/g," ").trim();
+  if(toAr && DICT[clean])return {out:DICT[clean],toAr:true,exact:true};
+  if(!toAr){
+    var arClean=clean.replace(/[ً-ٰٟ]/g,"");
+    if(DICT_AR[arClean])return {out:DICT_AR[arClean],toAr:false,exact:true};
+    if(DICT_AR[clean])return {out:DICT_AR[clean],toAr:false,exact:true};
+  }
+  var words=clean.split(" "),out=[],unknown=[];
+  words.forEach(function(w){
+    var hit=toAr?DICT[w]:(DICT_AR[w]||DICT_AR[w.replace(/^ال/,"")]);
+    if(hit)out.push(hit.split("/")[0].trim());
+    else{out.push("«"+w+"»");unknown.push(w);}
+  });
+  return {out:out.join(" "),toAr:toAr,exact:false,unknown:unknown};
+}
+
+/* ================= Share / install / language ================= */
+var SHARE_TEXT="سلام! جرّب منصة اسكندر شكري التعليمية العالمية: وكيل تفاعلي يشرح ويترجم ويدرّس، ومختبرات للقانون والتفاعلات والقوى والكهرباء، و١٢ مادة بدروس واختبارات. افتحها من الرابط وذاكر على مهلك.";
+var WA_URL="https://api.whatsapp.com/send?text="+encodeURIComponent(SHARE_TEXT);
+["waTop","waCard"].forEach(function(id){$(id).href=WA_URL;});
+function openTelegram(ev){
+  ev.preventDefault();
+  var fb=setTimeout(function(){window.open("https://web.telegram.org/","_blank","noopener");},900);
+  window.addEventListener("blur",function h(){clearTimeout(fb);window.removeEventListener("blur",h);});
+  window.open("tg://msg?text="+encodeURIComponent(SHARE_TEXT),"_self");
+}
+["tgTop","tgCard"].forEach(function(id){$(id).addEventListener("click",openTelegram);});
+var deferredInstall=null;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferredInstall=e;});
+function doInstall(){
+  if(deferredInstall){deferredInstall["pro"+"mpt"]();deferredInstall.userChoice.then(function(){deferredInstall=null;});}
+  else{$("installModal").classList.add("open");$("installClose").focus();}
+}
+$("installBtn").addEventListener("click",doInstall);
+$("installBtn2").addEventListener("click",doInstall);
+$("installClose").addEventListener("click",function(){$("installModal").classList.remove("open");});
+$("installModal").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open");});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")$("installModal").classList.remove("open");});
+
+var i18nNodes=[];
+document.querySelectorAll("[data-en]").forEach(function(el){i18nNodes.push({el:el,ar:el.textContent,en:el.getAttribute("data-en"),html:false});});
+document.querySelectorAll("[data-en-html]").forEach(function(el){i18nNodes.push({el:el,ar:el.innerHTML,en:el.getAttribute("data-en-html"),html:true});});
+$("langBtn").addEventListener("click",function(){
+  state.lang=(state.lang==="ar")?"en":"ar";
+  var en=state.lang==="en";
+  document.documentElement.lang=en?"en":"ar";
+  document.documentElement.dir=en?"ltr":"rtl";
+  i18nNodes.forEach(function(n){if(n.html)n.el.innerHTML=en?n.en:n.ar;else n.el.textContent=en?n.en:n.ar;});
+  this.textContent=en?"العربية":"English";
+  addBot(en?"Switched to English. Ask me anything — explanations, translations, lessons and labs are all here, and I can still answer in Arabic whenever you write in Arabic."
+           :"رجعنا للعربية يا بطل. اسألني عن أي شيء: شرح، ترجمة، درس، أو مختبر نتفاعل فيه.",null,true);
+});
+
+/* ================= Pills & modes ================= */
+function pillGroup(id,attr,cb){
+  var box=$(id);
+  box.addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    Array.prototype.forEach.call(box.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed","false");});
+    b.setAttribute("aria-pressed","true");cb(b.getAttribute(attr));
+  });
+}
+pillGroup("levelPills","data-level",function(v){state.level=v;});
+pillGroup("dialectPills","data-dialect",function(v){
+  state.dialect=v;$("heroEyebrow").textContent=STR[v].eyebrow;
+  $("askInput").placeholder=STR[v].placeholder;addBot(STR[v].greet,null,true);
+});
+var MODE_HINT={
+  explain:"وضع الشرح: اسألني «كيف يعمل القانون؟» أو «كيف تحدث التفاعلات؟» أو أي درس، وأشرحه لك بمثال من حياتك.",
+  translate:"وضع الترجمة: اكتب كلمة أو جملة عربية أو إنجليزية، وأترجمها وأنطقها لك. مثال: knowledge is power",
+  teach:"وضع التدريس: اكتب اسم المادة أو الدرس، مثل «درّسني الفيزياء»، وأمشي معك خطوة خطوة وأسألك في الطريق.",
+  interact:"وضع التفاعل: قل لي «قانون» أو «تفاعلات» أو «قوى» أو «كهرباء» وأفتح لك المختبر المناسب تلعب وتتعلم بيدك."
+};
+pillGroup("modeBox","data-mode",function(v){state.mode=v;addBot(MODE_HINT[v],null,true);$("askInput").focus();});
+
+/* ================= Agent brain ================= */
+function norm(s){
+  return String(s).toLowerCase().replace(/[ً-ٰٟ]/g,"")
+    .replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+    .replace(/[^a-z0-9\u0600-\u06FF ]/g," ").replace(/\s+/g," ").trim();
+}
+function findAnswer(q){
+  var nq=" "+norm(q)+" ",best=null,bestScore=0;
+  function scan(entries,subject){
+    entries.forEach(function(a){
+      var score=0;
+      a.k.forEach(function(k){if(nq.indexOf(norm(k))>-1)score+=norm(k).length;});
+      if(subject&&nq.indexOf(norm(subject.name))>-1)score+=3;
+      if(score>bestScore){bestScore=score;best={subject:subject||null,entry:a};}
+    });
+  }
+  SUBJECTS.forEach(function(s){scan(s.ask,s);});
+  scan(EXTRA,null);
+  return bestScore>0?best:null;
+}
+function subjectFromText(q){
+  var nq=norm(q);
+  return SUBJECTS.filter(function(s){return nq.indexOf(norm(s.name))>-1;})[0]||null;
+}
+function addMsg(text,who){
+  var d=document.createElement("div");d.className="msg "+who;
+  d.innerHTML='<div class="who">'+(who==="bot"?"اسكندر شكري":"أنت")+"</div>"+esc(text);
+  $("chat").appendChild(d);$("chat").scrollTop=$("chat").scrollHeight;
+  return d;
+}
+function openLab(id,scroll){
+  document.querySelectorAll(".lab-panel").forEach(function(p){p.hidden=(p.id!=="lab-"+id);});
+  Array.prototype.forEach.call($("labTabs").querySelectorAll("button"),function(b){
+    b.setAttribute("aria-pressed",b.getAttribute("data-lab")===id?"true":"false");
+  });
+  if(scroll)$("labs").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function addBot(text,opts,noScroll){
+  opts=opts||{};
+  var d=addMsg(text,"bot");
+  var row=document.createElement("div");row.className="msg-actions";
+  var listen=document.createElement("button");listen.type="button";listen.className="chip-btn";listen.textContent="اسمع الشرح";
+  listen.addEventListener("click",function(){speak(text,opts.speakLang);});
+  row.appendChild(listen);
+  if(opts.lab){
+    var lab=document.createElement("button");lab.type="button";lab.className="chip-btn";lab.textContent="افتح المختبر وجرّب بيدك";
+    lab.addEventListener("click",function(){openLab(opts.lab,true);});
+    row.appendChild(lab);
+  }
+  if(opts.subject){
+    var lesson=document.createElement("button");lesson.type="button";lesson.className="chip-btn";
+    lesson.textContent="درس كامل في "+opts.subject.name;
+    lesson.addEventListener("click",function(){openLesson(opts.subject.id,true);});
+    row.appendChild(lesson);
+    var quiz=document.createElement("button");quiz.type="button";quiz.className="chip-btn";
+    quiz.textContent="اختبرني في "+opts.subject.name;
+    quiz.addEventListener("click",function(){startQuiz(opts.subject.id,true);});
+    row.appendChild(quiz);
+  }
+  (opts.chips||[]).forEach(function(c){
+    var b=document.createElement("button");b.type="button";b.className="chip-btn";b.textContent=c.label;
+    b.addEventListener("click",c.fn);row.appendChild(b);
+  });
+  d.appendChild(row);
+  if(!noScroll)d.scrollIntoView({behavior:"smooth",block:"nearest"});
+  return d;
+}
+var teachQueue=null;
+function teachSubject(s){
+  var L=s.lesson;
+  teachQueue={subject:s,step:0};
+  addBot("تمام يا بطل، نبدأ درس "+s.name+": «"+L.title+"» (مستوى "+L.level+").\nبنهاية الدرس بتقدر:\n• "+L.objectives.join("\n• ")+"\nجاهز؟ اضغط «الخطوة التالية» وأمشي معك قسماً قسماً.",
+    {subject:s,chips:[{label:"الخطوة التالية ←",fn:teachNext}]});
+}
+function teachNext(){
+  if(!teachQueue)return;
+  var s=teachQueue.subject,L=s.lesson,i=teachQueue.step;
+  if(i<L.sections.length){
+    teachQueue.step++;
+    var last=i===L.sections.length-1;
+    addBot((i+1)+"/"+L.sections.length+" · "+L.sections[i].h+"\n"+L.sections[i].p,
+      {chips:[{label:last?"المثال والخلاصة ←":"الخطوة التالية ←",fn:teachNext}]});
+  }else if(i===L.sections.length){
+    teachQueue.step++;
+    addBot(L.example+"\n\nالخلاصة: "+L.summary+"\n\nوالآن سؤال التأكد: "+L.check.q,
+      {subject:s,chips:[{label:"أجب في اختبار قصير",fn:function(){startQuiz(s.id,true);}}]});
+    teachQueue=null;
+  }
+}
+function doTranslateReply(text){
+  var r=translateText(text);
+  if(!r){addBot("اكتب لي الكلمة أو الجملة اللي تبغى ترجمتها، عربية أو إنجليزية.");return;}
+  var note=r.exact?"":(r.unknown&&r.unknown.length?"\n\nملاحظة صريحة: الكلمات بين «» ما هي في قاموسي بعد، ترجمت لك الباقي. جرّب كلمات أبسط أو عبارة أقصر وأعطيك ترجمة أدق.":"");
+  addBot((r.toAr?"الترجمة للعربية:\n":"Translation to English:\n")+r.out+note,
+    {speakLang:r.toAr?"ar-SA":"en-US",chips:[{label:"افتح المترجم الكامل",fn:function(){
+      $("trInput").value=text;runTranslator();$("translate").scrollIntoView({behavior:"smooth"});
+    }}]});
+}
+function ask(q){
+  q=String(q||"").trim();if(!q)return;
+  addMsg(q,"me");
+  var nq=norm(q);
+  /* explicit translation intent */
+  var trMatch=q.match(/^(?:ترجم(?:ي|لي)?|translate)\s*[:：]?\s*(.+)$/i);
+  if(trMatch){doTranslateReply(trMatch[1]);return;}
+  if(state.mode==="translate"&&!/^(كيف|ما|ماذا|اشرح|علمني|درسني)/.test(nq)){doTranslateReply(q);return;}
+  /* quiz intent */
+  if(/اختبرني|اختبر نفس|quiz/.test(nq)){
+    var qs=subjectFromText(q)||SUBJECTS[Math.floor(Math.random()*SUBJECTS.length)];
+    addBot("يلا يا بطل، اختبار قصير في "+qs.name+"، أربعة أسئلة بتصحيح فوري. بالتوفيق!",{subject:qs});
+    startQuiz(qs.id,true);return;
+  }
+  /* teach intent */
+  if(state.mode==="teach"||/درسني|درّسني|علمني|علّمني|ابدا درس|ابدأ درس/.test(nq)){
+    var ts=subjectFromText(q);
+    if(ts){teachSubject(ts);return;}
+    var hitT=findAnswer(q);
+    if(hitT&&hitT.subject){teachSubject(hitT.subject);return;}
+    addBot("بكل سرور! اختر المادة اللي أدرّسك إياها خطوة خطوة:",
+      {chips:SUBJECTS.slice(0,8).map(function(s){return{label:s.name,fn:function(){teachSubject(s);}};})});
+    return;
+  }
+  /* interact intent */
+  if(state.mode==="interact"||/مختبر|محاكاه|محاكاة|نتفاعل|تجربه|تجربة|العب/.test(nq)){
+    var labId=/قانون|محكمه|محكمة|قاضي/.test(nq)?"law":
+              /تفاعل|كيمياء|احتراق/.test(nq)?"chem":
+              /كهرباء|تيار|مصباح|اوم|أوم/.test(nq)?"ohm":"force";
+    var names={law:"مختبر القانون: مرّر قانوناً بتصويتك واحكم كقاضٍ",
+               chem:"مختبر التفاعلات الكيميائية: سخّن وشاهد الجزيئات",
+               force:"مختبر القوى والحركة: ادفع الصندوق واكتشف نيوتن",
+               ohm:"مختبر قانون أوم: أضئ المصباح بالجهد والمقاومة"};
+    addBot("أحلى طريقة للفهم هي التجربة بيدك. فتحت لك "+names[labId]+". جرّب وارجع اسألني عن اللي لاحظته.",
+      {lab:labId});
+    openLab(labId,true);return;
+  }
+  /* explain */
+  var hit=findAnswer(q);
+  if(hit){
+    var tail=hit.subject?"\n\nسؤال سريع أتأكد أنك فهمت: "+hit.subject.lesson.check.q:"";
+    addBot(hit.entry.a+tail,{subject:hit.subject,lab:hit.entry.lab});
+    return;
+  }
+  /* honest fallback with useful chips */
+  addBot(STR[state.dialect].notFound,{chips:[
+    {label:"كيف يعمل القانون؟",fn:function(){ask("كيف يعمل القانون؟");}},
+    {label:"كيف تحدث التفاعلات الكيميائية؟",fn:function(){ask("كيف تحدث التفاعلات الكيميائية؟");}},
+    {label:"درّسني الرياضيات",fn:function(){teachSubject(subjectById("math"));}},
+    {label:"ترجم: knowledge is power",fn:function(){doTranslateReply("knowledge is power");}},
+    {label:"افتح المختبرات",fn:function(){openLab("law",true);}}
+  ]});
+}
+$("askForm").addEventListener("submit",function(e){
+  e.preventDefault();var v=$("askInput").value;$("askInput").value="";ask(v);
+});
+(function examples(){
+  var picks=["كيف يعمل القانون؟","كيف تحدث التفاعلات الكيميائية؟","ترجم: knowledge is power","درّسني الفيزياء","كيف أحل معادلة بمجهول واحد؟","كيف أذاكر بذكاء ولا أنسى؟"];
+  var box=$("exampleChips");
+  picks.forEach(function(p){
+    var b=document.createElement("button");b.type="button";b.className="chip-btn";b.textContent=p;
+    b.style.marginInlineEnd="8px";b.style.marginBottom="8px";
+    b.addEventListener("click",function(){ask(p);});
+    box.appendChild(b);
+  });
+})();
+
+/* ================= Labs ================= */
+pillGroup("labTabs","data-lab",function(v){openLab(v,false);});
+
+/* --- Law lab --- */
+var LAW_STEPS=[
+ {t:"مشكلة في المجتمع",d:"طلاب يتعرضون للتنمر في المدارس ولا توجد قاعدة واضحة تحميهم.",r:"كل قانون يبدأ من مشكلة حقيقية يعيشها الناس، لا من فراغ. لاحظ المشكلة ووثّقها: هذه أول خطوة."},
+ {t:"اقتراح مشروع قانون",d:"نائب أو الحكومة يكتب مشروع «حماية الطلاب من التنمر» بمواد واضحة.",r:"المشروع يُكتب بلغة دقيقة: تعريفات، ممنوعات، عقوبات، ومن يطبّق. الغموض في النص يصنع مشاكل في المحاكم."},
+ {t:"مناقشة وتعديل",d:"لجنة مختصة تستمع للمعلمين والأهالي والخبراء وتعدّل النص.",r:"هنا تتحسن القوانين: سماع المتأثرين بها يكشف ثغرات لا يراها كاتبها وحده."},
+ {t:"التصويت",d:"المجلس يصوّت: الأغلبية توافق أو ترفض.",r:"حان دورك: صوّت في الأسفل. في الديمقراطيات لا يمر قانون بلا أغلبية ممثلي الشعب."},
+ {t:"التوقيع والنشر",d:"يُوقَّع القانون ويُنشر في الجريدة الرسمية فيعرفه الجميع.",r:"لا عقوبة على قانون لم يُنشر؛ النشر يجعل القاعدة معلومة للكل قبل محاسبتهم عليها."},
+ {t:"التطبيق والمحاكم",d:"المدارس والشرطة تطبّق، والمحاكم تفصل عند النزاع.",r:"القانون الحي يُراجع مع الوقت: إذا ظهرت ثغرات عدّله المجلس من جديد. هكذا يعمل القانون: دورة لا تتوقف."}
+];
+var lawI=0,voted=false;
+function renderLaw(){
+  $("lawSteps").innerHTML=LAW_STEPS.map(function(s,i){
+    return '<div class="law-step'+(i===lawI?" on":"")+'"><span class="n">'+(i+1)+'</span><div><b>'+esc(s.t)+'</b><span>'+esc(s.d)+'</span></div></div>';
+  }).join("");
+  $("lawReadout").textContent="الخطوة "+(lawI+1)+" من "+LAW_STEPS.length+": "+LAW_STEPS[lawI].r;
+  $("lawVote").hidden=(lawI!==3);
+  $("lawPrev").disabled=(lawI===0);
+  $("lawNext").textContent=(lawI===LAW_STEPS.length-1)?"ارجع للبداية":"الخطوة التالية";
+}
+$("lawNext").addEventListener("click",function(){lawI=(lawI+1)%LAW_STEPS.length;renderLaw();});
+$("lawPrev").addEventListener("click",function(){if(lawI>0)lawI--;renderLaw();});
+function vote(yes){
+  if(voted){$("voteResult").textContent="صوّتَّ من قبل يا بطل؛ في المجلس الحقيقي لكل عضو صوت واحد.";return;}
+  voted=true;
+  var yesVotes=yes?68:67,total=120;
+  $("voteResult").textContent=yes?
+    "وافقتَ، والنتيجة: "+yesVotes+" من "+total+" مع القانون. مرّ القانون وانتقل للتوقيع والنشر. اضغط «الخطوة التالية» لترى ما يحدث.":
+    "اعترضتَ، لكن النتيجة: "+yesVotes+" من "+total+" وافقوا، فمرّ القانون بأغلبية بسيطة. هكذا تعمل الديمقراطية: رأيك يُحترم ويُسجَّل، والأغلبية تحسم. اضغط «الخطوة التالية».";
+}
+$("voteYes").addEventListener("click",function(){vote(true);});
+$("voteNo").addEventListener("click",function(){vote(false);});
+document.querySelectorAll("[data-case]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var c=b.getAttribute("data-case");
+    $("caseResult").textContent=
+      c==="b"?"حكم عادل يا قاضينا: العقوبة تناسب الفعل، والاعتراف والاعتذار خفّفا الحكم، وإصلاح الضرر أهم من الانتقام. هذا قلب العدالة.":
+      c==="a"?"هذا حكم قاسٍ لا يناسب خطأً غير مقصود مع اعتراف واعتذار. العدالة توازن بين الردع والرحمة وتناسب العقوبة مع الفعل.":
+      "التسامح جميل، لكن بلا أي مسؤولية يتكرر الإهمال. العدالة تصلح الضرر وتعلّم المسؤولية دون قسوة.";
+  });
+});
+renderLaw();
+
+/* --- Chemistry lab --- */
+var REACTIONS=[
+ {id:"burn",name:"احتراق الميثان (الغاز)",eq:"CH₄ + 2O₂ → CO₂ + 2H₂O",
+  desc:"غاز الطبخ يحترق بالأكسجين فيعطي حرارة وضوءاً. ذرات الكربون والهيدروجين والأكسجين نفسها قبل وبعد، فقط تبدّلت شركاؤها.",
+  colors:["#e09a1f","#1b7fb8","#b5342a","#0c7a6d"]},
+ {id:"acid",name:"حمض + قاعدة (تعادل)",eq:"HCl + NaOH → NaCl + H₂O",
+  desc:"حمض قوي وقاعدة قوية يتعادلان فينتجان ملح الطعام والماء. هكذا تعالج مضادات الحموضة حموضة المعدة.",
+  colors:["#b5342a","#7a4fa3","#e8eef2","#1b7fb8"]},
+ {id:"rust",name:"صدأ الحديد",eq:"4Fe + 3O₂ → 2Fe₂O₃",
+  desc:"الحديد يتأكسد ببطء مع الأكسجين والماء فيتكون الصدأ الأحمر الهش. تفاعل بطيء يحتاج أياماً، والدهان يحمي منه بعزل الهواء.",
+  colors:["#8a8f94","#1b7fb8","#b5562a","#8a3324"]},
+ {id:"photo",name:"التمثيل الضوئي",eq:"6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂",
+  desc:"النبات يبني السكر من ثاني أكسيد الكربون والماء بطاقة ضوء الشمس، ويطلق الأكسجين الذي نتنفسه. أعظم تفاعل على الأرض.",
+  colors:["#526b79","#1b7fb8","#2e8b57","#7fc3ea"]},
+ {id:"fizz",name:"خل + بيكربونات (فوران)",eq:"CH₃COOH + NaHCO₃ → CO₂ + H₂O + CH₃COONa",
+  desc:"الخل مع بيكربونات الصوديوم يفور مطلقاً غاز ثاني أكسيد الكربون. جرّبته في المطبخ؟ هذا تفاعل كيميائي كامل أمامك.",
+  colors:["#e0c341","#e8eef2","#a3b8c4","#0c7a6d"]}
+];
+var chemSel=$("chemSelect");
+REACTIONS.forEach(function(r){var o=document.createElement("option");o.value=r.id;o.textContent=r.name;chemSel.appendChild(o);});
+var particles=[];
+function seedParticles(){
+  var r=REACTIONS.filter(function(x){return x.id===chemSel.value;})[0]||REACTIONS[0];
+  var n=14+parseInt($("chemConc").value,10)*4;
+  particles=[];
+  for(var i=0;i<n;i++){
+    particles.push({x:30+Math.random()*580,y:25+Math.random()*160,
+      vx:(Math.random()-0.5)*2,vy:(Math.random()-0.5)*2,
+      c:r.colors[i%r.colors.length],rad:7+Math.random()*7});
+  }
+}
+function renderChem(){
+  var r=REACTIONS.filter(function(x){return x.id===chemSel.value;})[0]||REACTIONS[0];
+  var temp=parseInt($("chemTemp").value,10),conc=parseInt($("chemConc").value,10);
+  $("chemEq").textContent=r.eq;
+  $("chemTempOut").textContent=temp+"°";
+  $("chemConcOut").textContent=conc<=3?"منخفض":conc<=7?"متوسط":"عالٍ";
+  var rate=temp<20?"بطيء جداً؛ الجزيئات هادئة وتصادماتها ضعيفة":
+           temp<50?"متوسط؛ تصادمات كافية لبدء التفاعل":
+           temp<80?"سريع؛ الحرارة تمنح الجزيئات طاقة تتجاوز بها حاجز التفاعل":
+                   "سريع جداً؛ انتبه، الحرارة العالية قد تجعل بعض التفاعلات خطرة";
+  $("chemReadout").textContent=r.desc+"\n\nسرعة التفاعل الآن: "+rate+".\nوالتركيز الأعلى يعني جزيئات أكثر وتصادمات أكثر في الثانية.";
+  seedParticles();
+}
+chemSel.addEventListener("change",renderChem);
+$("chemTemp").addEventListener("input",renderChem);
+$("chemConc").addEventListener("input",renderChem);
+(function chemLoop(){
+  var cv=$("chemCanvas"),ctx=cv.getContext("2d");
+  function frame(){
+    if(!$("lab-chem").hidden){
+      var temp=parseInt($("chemTemp").value,10);
+      var speed=0.4+temp/28;
+      ctx.clearRect(0,0,cv.width,cv.height);
+      particles.forEach(function(p){
+        p.x+=p.vx*speed;p.y+=p.vy*speed;
+        if(p.x<p.rad||p.x>cv.width-p.rad)p.vx*=-1;
+        if(p.y<p.rad||p.y>cv.height-p.rad)p.vy*=-1;
+        p.x=Math.max(p.rad,Math.min(cv.width-p.rad,p.x));
+        p.y=Math.max(p.rad,Math.min(cv.height-p.rad,p.y));
+        ctx.beginPath();ctx.arc(p.x,p.y,p.rad,0,Math.PI*2);
+        ctx.fillStyle=p.c;ctx.fill();
+        ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=2;ctx.stroke();
+      });
+    }
+    requestAnimationFrame(frame);
+  }
+  renderChem();frame();
+})();
+
+/* --- Force lab --- */
+var crateX=0,crateV=0,forceAnim=null,lastT=0;
+function forceVals(){
+  return {F:+$("fForce").value,m:+$("fMass").value,fr:+$("fFriction").value};
+}
+function renderForce(){
+  var v=forceVals();
+  $("fForceOut").textContent=v.F+" N";$("fMassOut").textContent=v.m+" kg";$("fFrictionOut").textContent=v.fr+" N";
+  $("crate").textContent=v.m+"kg";
+  var size=44+Math.min(46,v.m);
+  $("crate").style.width=size+"px";$("crate").style.height=size+"px";
+  $("pushArrow").style.opacity=v.F>0?"1":"0.25";
+  $("pushArrow").style.fontSize=(1.1+v.F/90)+"rem";
+  var net=v.F-v.fr,a=net>0?net/v.m:0;
+  $("forceReadout").textContent=
+    "القوة المحصلة = الدفع − الاحتكاك = "+v.F+" − "+v.fr+" = "+Math.max(net,0)+" نيوتن\n"+
+    (net<=0?"الدفع لا يغلب الاحتكاك، فالصندوق لا يتحرك. زِد القوة أو قلّل الاحتكاك.":
+     "التسارع = القوة المحصلة ÷ الكتلة = "+Math.max(net,0)+" ÷ "+v.m+" = "+a.toFixed(2)+" م/ث²\nهذا قانون نيوتن الثاني: F = ma. جرّب مضاعفة الكتلة ولاحظ كيف يقل التسارع.");
+}
+["fForce","fMass","fFriction"].forEach(function(id){$(id).addEventListener("input",renderForce);});
+function crateStep(t){
+  var v=forceVals(),net=v.F-v.fr,a=net>0?net/v.m:0;
+  var dt=Math.min(0.05,(t-lastT)/1000||0.016);lastT=t;
+  crateV+=a*dt*22;crateX+=crateV*dt*8;
+  var track=$("forceTrack"),max=track.clientWidth-$("crate").clientWidth-6;
+  if(crateX>=max){crateX=max;crateV=0;
+    $("forceReadout").textContent+="\n\nوصل الصندوق لنهاية المسار! اضغط «أعد الصندوق للبداية» وجرّب قيماً أخرى.";
+    forceAnim=null;return;}
+  $("crate").style.insetInlineStart=crateX+"px";
+  $("pushArrow").style.insetInlineStart=Math.max(0,crateX-52)+"px";
+  forceAnim=requestAnimationFrame(crateStep);
+}
+$("forceGo").addEventListener("click",function(){
+  renderForce();
+  if(forceAnim)cancelAnimationFrame(forceAnim);
+  lastT=performance.now();forceAnim=requestAnimationFrame(crateStep);
+});
+$("forceReset").addEventListener("click",function(){
+  if(forceAnim)cancelAnimationFrame(forceAnim);forceAnim=null;
+  crateX=0;crateV=0;$("crate").style.insetInlineStart="0px";$("pushArrow").style.insetInlineStart="0px";
+  renderForce();
+});
+renderForce();
+
+/* --- Ohm lab --- */
+function renderOhm(){
+  var V=+$("oVolt").value,R=+$("oRes").value,I=V/R,P=V*I;
+  $("oVoltOut").textContent=V+" V";$("oResOut").textContent=R+" Ω";
+  var glow=Math.min(1,I/2.4);
+  var bulb=$("bulb");
+  bulb.style.background=glow<0.04?"#3a4650":"rgb("+Math.round(120+135*glow)+","+Math.round(85+120*glow)+","+Math.round(20+40*glow)+")";
+  bulb.style.boxShadow=glow<0.04?"none":"0 0 "+Math.round(18+70*glow)+"px rgba(255,196,64,"+(0.35+0.6*glow)+")";
+  bulb.textContent=I.toFixed(2)+" A";
+  $("ohmReadout").textContent=
+    "التيار I = الجهد ÷ المقاومة = "+V+" ÷ "+R+" = "+I.toFixed(2)+" أمبير\n"+
+    "القدرة P = الجهد × التيار = "+P.toFixed(1)+" واط\n"+
+    (I<0.05?"التيار ضعيف جداً والمصباح مطفأ عملياً. ارفع الجهد أو قلّل المقاومة.":
+     I>2?"تيار قوي وسطوع عالٍ؛ في الحقيقة قد يحترق المصباح إن تجاوز حدّه. لهذا توجد الفيوزات!":
+     "سطوع مناسب. لاحظ: مضاعفة الجهد تضاعف التيار، ومضاعفة المقاومة تنصّفه.");
+}
+$("oVolt").addEventListener("input",renderOhm);
+$("oRes").addEventListener("input",renderOhm);
+renderOhm();
+
+/* ================= Translator UI ================= */
+var lastTranslation=null;
+function runTranslator(){
+  var text=$("trInput").value.trim();
+  if(!text){$("trOut").textContent="اكتب شيئاً وستظهر الترجمة هنا…";$("trNote").textContent="";lastTranslation=null;return;}
+  var r=translateText(text);lastTranslation=r;
+  $("trOut").textContent=r.out;
+  $("trOut").dir=r.toAr?"rtl":"ltr";
+  $("trNote").textContent=(r.toAr?"إنجليزي ← عربي":"عربي ← إنجليزي")+
+    (r.exact?" · ترجمة كاملة من القاموس":" · ترجمة كلمة كلمة"+(r.unknown&&r.unknown.length?"، وما بين «» خارج القاموس بعد":""));
+}
+$("trGo").addEventListener("click",runTranslator);
+$("trInput").addEventListener("input",runTranslator);
+$("trSwap").addEventListener("click",function(){
+  if(lastTranslation){$("trInput").value=lastTranslation.out.replace(/[«»]/g,"");runTranslator();}
+});
+$("trSpeak").addEventListener("click",function(){
+  if(lastTranslation)speak(lastTranslation.out,lastTranslation.toAr?"ar-SA":"en-US");
+});
+$("trCopy").addEventListener("click",function(){
+  if(!lastTranslation)return;
+  var done=function(){$("trNote").textContent="نُسخت الترجمة، الصقها أينما تريد.";};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(lastTranslation.out).then(done,done);
+  else done();
+});
+(function phrases(){
+  var list=["knowledge is power","never give up","practice makes perfect","good morning","العلم نور","أحب التعلم","كيف حالك","لا تستسلم"];
+  var box=$("phraseChips");
+  list.forEach(function(p){
+    var b=document.createElement("button");b.type="button";b.className="chip-btn";b.textContent=p;
+    b.style.marginInlineEnd="8px";b.style.marginBottom="8px";
+    b.addEventListener("click",function(){$("trInput").value=p;runTranslator();});
+    box.appendChild(b);
+  });
+})();
+
+/* ================= Subjects, lesson, quiz ================= */
+function subjectById(id){return SUBJECTS.filter(function(s){return s.id===id;})[0];}
+(function renderSubjects(){
+  var grid=$("subjectGrid");
+  SUBJECTS.forEach(function(s){
+    var b=document.createElement("button");b.type="button";b.className="subject";
+    b.innerHTML='<span class="tile" style="background:'+s.color+'" aria-hidden="true">'+esc(s.tile)+'</span><b>'+esc(s.name)+'</b><span>'+esc(s.tag)+'</span><span class="go">افتح الدرس ←</span>';
+    b.addEventListener("click",function(){openLesson(s.id,true);});
+    grid.appendChild(b);
+  });
+  ["hwSubject","planSubject"].forEach(function(selId){
+    var sel=$(selId);
+    SUBJECTS.forEach(function(s){var o=document.createElement("option");o.value=s.id;o.textContent=s.name;sel.appendChild(o);});
+  });
+})();
+function lessonText(s){
+  var L=s.lesson;
+  return "درس "+s.name+": "+L.title+"\n\nأهداف الدرس:\n- "+L.objectives.join("\n- ")+
+    L.sections.map(function(x){return "\n\n"+x.h+"\n"+x.p;}).join("")+
+    "\n\n"+L.example+"\n\nالخلاصة: "+L.summary+"\n\n— اسكندر شكري · Iskandar Shukri";
+}
+function openLesson(id,scroll){
+  var s=subjectById(id),L=s.lesson,p=$("lessonPanel");
+  state.lessons++;updateStats();p.hidden=false;
+  p.innerHTML=
+    '<p class="kicker">'+esc(s.name)+' · مستوى '+esc(L.level)+' · مستواك: '+esc(state.level)+'</p>'+
+    '<h3>'+esc(L.title)+'</h3>'+
+    '<div class="obj"><b>بنهاية الدرس بتقدر:</b><ul>'+L.objectives.map(function(o){return "<li>"+esc(o)+"</li>";}).join("")+"</ul></div>"+
+    L.sections.map(function(x){return '<div class="lesson-sec"><h4>'+esc(x.h)+"</h4><p>"+esc(x.p)+"</p></div>";}).join("")+
+    '<div class="example"><b>مثال محلول</b>'+esc(L.example.replace(/^مثال محلول:?\s*/,""))+"</div>"+
+    '<div class="summary"><b>الخلاصة:</b> '+esc(L.summary)+"</div>"+
+    '<div class="panel-actions">'+
+      '<button class="btn btn-teal" type="button" id="lessonQuiz">اختبر نفسك في '+esc(s.name)+"</button>"+
+      '<button class="btn btn-ghost" type="button" id="lessonTeach">درّسني إياه خطوة خطوة</button>'+
+      '<button class="btn btn-ghost" type="button" id="lessonListen">اسمع الدرس</button>'+
+      '<button class="btn btn-ghost" type="button" id="lessonDownload">نزّل ملخص الدرس</button>'+
+    "</div>";
+  $("lessonQuiz").addEventListener("click",function(){startQuiz(s.id,true);});
+  $("lessonTeach").addEventListener("click",function(){
+    $("agent").scrollIntoView({behavior:"smooth"});teachSubject(s);
+  });
+  $("lessonListen").addEventListener("click",function(){speak(lessonText(s));});
+  $("lessonDownload").addEventListener("click",function(){download("درس-"+s.name+"-اسكندر-شكري.txt",lessonText(s));});
+  if(scroll)p.scrollIntoView({behavior:"smooth",block:"start"});
+}
+var quiz=null;
+function renderQuizHome(){
+  var p=$("quizPanel");
+  p.innerHTML="<h3>اختر مادة وابدأ</h3><p style='color:var(--muted)'>أربعة أسئلة لكل مادة، تصحيح وشرح فوري بعد كل إجابة.</p>"+
+    '<div class="pills" id="quizSubjects">'+
+    SUBJECTS.map(function(s){return '<button class="pill" type="button" data-q="'+s.id+'">'+esc(s.name)+"</button>";}).join("")+"</div>";
+  p.querySelector("#quizSubjects").addEventListener("click",function(e){
+    var b=e.target.closest("button");if(b)startQuiz(b.getAttribute("data-q"),false);
+  });
+}
+function startQuiz(id,scroll){
+  var s=subjectById(id);
+  quiz={subject:s,qs:[s.lesson.check].concat(s.quiz),i:0,score:0,answered:false};
+  renderQuestion();
+  if(scroll)$("quizPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderQuestion(){
+  var p=$("quizPanel"),q=quiz.qs[quiz.i];quiz.answered=false;
+  p.innerHTML=
+    '<p class="kicker">اختبار '+esc(quiz.subject.name)+" · سؤال "+(quiz.i+1)+" من "+quiz.qs.length+"</p>"+
+    '<div class="progress" aria-hidden="true"><i style="width:'+Math.round(quiz.i/quiz.qs.length*100)+'%"></i></div>'+
+    '<p class="q-text">'+esc(q.q)+"</p>"+
+    '<div class="opts">'+q.opts.map(function(o,idx){return '<button class="opt" type="button" data-i="'+idx+'">'+esc(o)+"</button>";}).join("")+"</div>"+
+    '<div id="quizFeedback"></div>';
+  p.querySelector(".opts").addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b||quiz.answered)return;
+    quiz.answered=true;
+    var pick=parseInt(b.getAttribute("data-i"),10),right=(pick===q.a);
+    state.answered++;if(right){state.correct++;quiz.score++;}
+    updateStats();
+    Array.prototype.forEach.call(p.querySelectorAll(".opt"),function(btn,idx){
+      btn.disabled=true;
+      if(idx===q.a)btn.classList.add("right");
+      else if(idx===pick)btn.classList.add("wrong");
+    });
+    var last=quiz.i===quiz.qs.length-1;
+    $("quizFeedback").innerHTML=
+      '<div class="feedback"><b class="'+(right?"ok":"no")+'">'+(right?STR[state.dialect].praise:STR[state.dialect].encourage)+"</b><br>"+esc(q.why)+"</div>"+
+      '<div class="panel-actions"><button class="btn btn-teal" type="button" id="quizNext">'+(last?"شوف نتيجتك":"السؤال اللي بعده")+"</button></div>";
+    $("quizNext").addEventListener("click",function(){if(last)renderResult();else{quiz.i++;renderQuestion();}});
+    $("quizNext").focus();
+  });
+}
+function renderResult(){
+  var p=$("quizPanel"),total=quiz.qs.length,pct=Math.round(quiz.score/total*100);
+  var verdict=pct===100?"كامل مكمل يا بطل، ما غلطت ولا غلطة!":
+              pct>=75?"ممتاز، فهمك قوي وغلطاتك بسيطة.":
+              pct>=50?"بداية طيبة، راجع الدرس مرة وارجع اختبر نفسك.":
+                      "لا تزعل، كل بطل بدأ من هنا. خذ الدرس على مهل وارجع لي.";
+  p.innerHTML=
+    '<p class="kicker">نتيجتك في '+esc(quiz.subject.name)+"</p>"+
+    '<div class="score-big">'+quiz.score+" / "+total+"</div><p>"+esc(verdict)+"</p>"+
+    '<div class="panel-actions">'+
+      '<button class="btn btn-teal" type="button" id="quizRetry">أعد الاختبار</button>'+
+      '<button class="btn btn-ghost" type="button" id="quizLesson">راجع الدرس</button>'+
+      '<button class="btn btn-ghost" type="button" id="quizOther">مادة ثانية</button></div>';
+  $("quizRetry").addEventListener("click",function(){startQuiz(quiz.subject.id,false);});
+  $("quizLesson").addEventListener("click",function(){openLesson(quiz.subject.id,true);});
+  $("quizOther").addEventListener("click",renderQuizHome);
+}
+renderQuizHome();
+
+/* ================= Study plan ================= */
+var planText="";
+function renderPlanLabels(){
+  $("planDaysOut").textContent=$("planDays").value+" أيام";
+  $("planMinsOut").textContent=$("planMins").value+" دقيقة";
+}
+$("planDays").addEventListener("input",renderPlanLabels);
+$("planMins").addEventListener("input",renderPlanLabels);
+renderPlanLabels();
+$("planGo").addEventListener("click",function(){
+  var s=subjectById($("planSubject").value),days=+$("planDays").value,mins=+$("planMins").value;
+  var focus=Math.round(mins*0.6),practice=Math.round(mins*0.3),review=Math.max(5,mins-focus-practice);
+  var phases=[
+    "افهم الأساس: اقرأ درس «"+s.lesson.title+"» في المنصة واكتب أهم ثلاث أفكار بكلماتك.",
+    "عمّق الفهم: أعد قراءة أقسام الدرس وحل المثال المحلول بنفسك قبل النظر للحل.",
+    "طبّق: اختبر نفسك في "+s.name+" هنا، ودوّن كل غلطة وسببها.",
+    "اشرح لغيرك: علّم صديقاً أو اشرح بصوت عالٍ كأنك المعلم؛ الشرح يكشف ثغراتك.",
+    "راجع وكرر: أعد الاختبار واستهدف العلامة الكاملة، ثم راجع أخطاء الأيام الماضية.",
+    "يوم خفيف: مراجعة سريعة للخلاصات فقط، ونم مبكراً؛ النوم يثبّت التعلم."
+  ];
+  var items=[];
+  for(var d=1;d<=days;d++){
+    items.push("اليوم "+d+": "+phases[(d-1)%phases.length]+" ("+focus+" دقيقة تركيز + "+practice+" تطبيق + "+review+" مراجعة)");
+  }
+  planText="خطة مذاكرة "+s.name+" — "+days+" أيام، "+mins+" دقيقة يومياً\nمن منصة اسكندر شكري\n\n"+items.join("\n")+
+    "\n\nقاعدة ذهبية: جلسات قصيرة كل يوم تهزم جلسة طويلة مرة واحدة.";
+  $("planOut").innerHTML="<ol>"+items.map(function(x){return "<li>"+esc(x.replace(/^اليوم \d+: /,""))+"</li>";}).join("")+"</ol>"+
+    "<p style='color:var(--muted)'>قاعدة ذهبية: جلسات قصيرة كل يوم تهزم جلسة طويلة مرة واحدة.</p>";
+  $("planDownload").hidden=false;
+});
+$("planDownload").addEventListener("click",function(){if(planText)download("خطة-مذاكرة-اسكندر-شكري.txt",planText);});
+
+/* ================= Homework ================= */
+var HW_PLAN={
+  hint:{title:"تلميح يفتح لك الباب",steps:[
+    "اقرأ السؤال مرتين وحدّد: إيش المعطيات؟ وإيش المطلوب بالضبط؟",
+    "دوّر على الكلمات المفتاحية في السؤال، هي اللي تدلّك على القانون أو القاعدة.",
+    "جرّب أول خطوة بنفسك قبل ما تشوف الحل، حتى لو غلطت.",
+    "اكتب نص السؤال للوكيل فوق، وأشرح لك الفكرة بمثال مشابه."]},
+  steps:{title:"خطة الحل خطوة خطوة",steps:[
+    "اكتب المعطيات والمطلوب في سطرين منفصلين.",
+    "اختر القانون أو القاعدة المناسبة من درس المادة، واكتبها قبل التعويض.",
+    "عوّض خطوة خطوة ولا تقفز، وانتبه للإشارات والوحدات.",
+    "في الأخير تحقق: هل الناتج منطقي؟ وعوّضه في السؤال الأصلي إن أمكن.",
+    "لو علّقت في خطوة، اكتب لي نص السؤال فوق وأفكّها معك خطوة خطوة."]}
+};
+var hwMode="hint";
+function renderHw(){
+  var s=subjectById($("hwSubject").value||"math"),plan=HW_PLAN[hwMode];
+  $("hwSteps").innerHTML="<h3 style='font-size:1.2rem'>"+esc(plan.title)+" · "+esc(s.name)+"</h3>"+
+    "<p style='color:var(--muted);margin:0'>درسنا الجاهز في هذه المادة: «"+esc(s.lesson.title)+"». "+esc(s.lesson.summary)+"</p>"+
+    "<ol>"+plan.steps.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+"</ol>"+
+    '<div class="panel-actions"><button class="btn btn-teal" type="button" id="hwLesson">افتح درس '+esc(s.name)+'</button>'+
+    '<a class="btn btn-ghost" href="#agent">اكتب السؤال للوكيل</a></div>';
+  $("hwLesson").addEventListener("click",function(){openLesson(s.id,true);});
+}
+$("hwSubject").addEventListener("change",renderHw);
+pillGroup("hwMode","data-mode",function(v){hwMode=v;renderHw();});
+$("hwFile").addEventListener("change",function(){
+  var f=this.files&&this.files[0];if(!f)return;
+  var img=$("hwPreview");img.src=URL.createObjectURL(f);img.hidden=false;
+  $("hwHint").textContent="وصلت صورة واجبك يا بطل. اختر المادة ونوع المساعدة، واكتب لي نص السؤال فوق لو تبغى شرحاً مباشراً.";
+  renderHw();
+});
+renderHw();
+
+/* ================= Publish: download site + README ================= */
+$("dlSite").addEventListener("click",function(){
+  var html="<!doctype html>\n"+document.documentElement.outerHTML;
+  download("index.html",html,"text/html;charset=utf-8");
+});
+$("dlReadme").addEventListener("click",function(){
+  download("README-اسكندر-شكري.txt",
+"منصة اسكندر شكري التعليمية العالمية — Iskandar Shukri\n"+
+"==================================================\n\n"+
+"المنصة كلها ملف واحد: index.html\n"+
+"فيها وكيل تفاعلي يشرح ويترجم ويدرّس، ومختبرات للقانون والتفاعلات الكيميائية\n"+
+"والقوى والكهرباء، و١٢ مادة بدروس واختبارات، بالعربية والإنجليزية.\n\n"+
+"النشر على GitHub Pages (مجاني ويشتغل عند الناس كلهم):\n"+
+"١) افتح github.com وسجّل دخولك أو أنشئ حساباً.\n"+
+"٢) اضغط New repository وسمّه iskandar-shukri واجعله Public ثم Create.\n"+
+"٣) داخل المستودع: Add file ثم Upload files، وارفع ملف index.html.\n"+
+"٤) ادخل Settings ثم Pages، واختر الفرع main والمجلد / (root) واضغط Save.\n"+
+"٥) بعد دقيقة تقريباً يظهر رابط موقعك العالمي بصيغة:\n"+
+"   https://USERNAME.github.io/iskandar-shukri/\n"+
+"٦) افتح الرابط من أي تلفون أو كمبيوتر، وشاركه واتساب وتلجرام مع العالم.\n\n"+
+"تحديث المنصة لاحقاً: ارفع نسخة index.html الجديدة مكان القديمة في نفس المستودع،\n"+
+"وسيتحدث الموقع تلقائياً خلال دقيقة.\n");
+});
+
+/* ================= Welcome ================= */
+addBot(STR[state.dialect].greet,null,true);
+updateStats();
+</script>
+</body>
+</html>
