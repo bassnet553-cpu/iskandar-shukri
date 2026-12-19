@@ -397,7 +397,7 @@ footer b{color:var(--ink)}
       <h1 data-en-html="Upload your lectures, and I will <span class='hl'>walk the whole road with you</span>">ارفع محاضراتك، وأنا <span class="hl">أمشي معك الطريق كله</span></h1>
       <p class="lede" data-en="Whatever you study, at any level, in any country: give me your own material and I will explain it step by step, summarise it, test you on it, play it with you, and build your study plan — in Arabic or English, online or offline.">مهما كانت مادتك أو مرحلتك أو بلدك: أعطني منهجك أنت، فأشرحه لك خطوة خطوة، وألخصه، وأختبرك فيه، وألعبه معك، وأبني جدول مذاكرتك — بالعربية أو الإنجليزية، بنت أو بدون نت.</p>
       <ul class="hero-points">
-        <li><span class="tick">✓</span><span data-en="Processing is local by default, in your browser. Only when you ask the model does the text your request needs go out — to the platform's secure proxy if the shared model is switched on, or to Google or Groq if you chose to use your own key.">المعالجة محلية افتراضياً في متصفحك، ولا يخرج النص اللازم لطلبك إلا حين تطلب النموذج: إلى وسيط المنصة الآمن إن كان النموذج المشترك مفعّلاً، أو إلى Google أو Groq إن اخترت مفتاحك الشخصي.</span></li>
+        <li><span class="tick">✓</span><span data-en="Processing is local by default, in your browser. Only when you ask the model does the text your request needs go out — to the platform's secure proxy by default, because the shared model is built in for everyone, or to Google or Groq if you chose to use your own key.">المعالجة محلية افتراضياً في متصفحك، ولا يخرج النص اللازم لطلبك إلا حين تطلب النموذج: إلى وسيط المنصة الآمن افتراضياً، لأن النموذج المشترك مدمج للجميع، أو إلى Google أو Groq إن اخترت مفتاحك الشخصي.</span></li>
         <li><span class="tick">✓</span><span data-en="One light file: download it once and it opens with no internet at all.">ملف واحد خفيف: نزّله مرة واحدة ويفتح بعدها بدون نت نهائياً.</span></li>
         <li><span class="tick">✓</span><span data-en="A 3D lab inside it: planets, a cell, molecules, DNA, gases, waves and a pendulum, all moving by their real equations.">وفيها مختبر ثلاثي الأبعاد: كواكب وخلية وجزيئات وحمض نووي وغازات وموجات وبندول، تتحرك كلها بمعادلاتها الحقيقية.</span></li>
         <li><span class="tick">✓</span><span data-en="Free, with no account and no sign-up, on any phone or computer.">مجاني، بلا حساب وبلا تسجيل، على أي تلفون أو كمبيوتر.</span></li>
@@ -431,7 +431,7 @@ footer b{color:var(--ink)}
 <section class="view" id="view-home">
   <div id="pastePanel" class="panel" hidden style="margin-bottom:22px">
     <h3 data-en="Paste text, a transcript, or a video link">الصق نصاً أو تفريغ محاضرة أو رابط فيديو</h3>
-    <p class="hint" style="margin-bottom:16px" data-en="A YouTube video has two roads. Summarising it straight from its link needs a personal Gemini key for now, because the shared model handles text and cannot watch the video itself. Without a key, paste the link to watch it here and paste its transcript beside it, and the shared or built-in engine will explain it and test you on it. On YouTube the transcript is under the video: the three dots, then Open transcript. You can also upload the .srt subtitle file directly.">لفيديو يوتيوب طريقان: تلخيصه من رابطه مباشرة يحتاج حالياً مفتاح Gemini شخصياً، لأن النموذج المشترك يعالج النصوص ولا يشاهد الفيديو نفسه. وبدون مفتاح، الصق رابطه لتشاهده هنا والصق تفريغه النصي بجانبه، فيشرحه لك النموذج المشترك إن كان مفعّلاً أو المحرك المدمج ويختبرك فيه. في يوتيوب تجد التفريغ تحت الفيديو: النقاط الثلاث ثم «فتح النص». أو ارفع ملف الترجمة .srt مباشرة من خانة الرفع.</p>
+    <p class="hint" style="margin-bottom:16px" data-en="A YouTube video has two roads. Summarising it straight from its link needs a personal Gemini key for now, because the shared model handles text and cannot watch the video itself. Without a key, paste the link to watch it here and paste its transcript beside it, and the shared model built into the platform will explain it and test you on it; if the connection drops, the built-in engine on your device takes over. On YouTube the transcript is under the video: the three dots, then Open transcript. You can also upload the .srt subtitle file directly.">لفيديو يوتيوب طريقان: تلخيصه من رابطه مباشرة يحتاج حالياً مفتاح Gemini شخصياً، لأن النموذج المشترك يعالج النصوص ولا يشاهد الفيديو نفسه. وبدون مفتاح، الصق رابطه لتشاهده هنا والصق تفريغه النصي بجانبه، فيشرحه لك النموذج المشترك المدمج في المنصة ويختبرك فيه، وإن انقطع النت تولّى المحرك المدمج على جهازك. في يوتيوب تجد التفريغ تحت الفيديو: النقاط الثلاث ثم «فتح النص». أو ارفع ملف الترجمة .srt مباشرة من خانة الرفع.</p>
     <div class="grid2">
       <div>
         <label class="fl" for="pasteTitle" data-en="Title">عنوان المادة</label>
@@ -573,7 +573,7 @@ footer b{color:var(--ink)}
       <h3 style="margin:0" data-en="AI settings — the shared model first">إعدادات الذكاء الاصطناعي — النموذج المشترك أولاً</h3>
       <span class="chip" id="aiStatus" aria-live="polite"></span>
     </div>
-    <p class="hint" style="margin:10px 0 18px" data-en="The model is meant to live inside the platform for everyone, through a secure proxy whose key stays secret on the server, so no student needs an account or a key of their own. Until the owner puts that proxy's link in once, the platform says so plainly and works with a student's own key if they add one, or with its built-in engine on the device. No real key is ever written into this page.">النموذج مقصود أن يعيش داخل المنصة للجميع، عبر وسيط آمن يبقى مفتاحه سرّاً في الخادم، فلا يحتاج طالب حساباً ولا مفتاحاً من عنده. وإلى أن يضع صاحب المنصة رابط ذلك الوسيط مرة واحدة، تصرّح المنصة بذلك بوضوح وتعمل بمفتاح الطالب إن أضافه، أو بمحركها المدمج على الجهاز. ولا يُكتب أي مفتاح حقيقي في هذه الصفحة أبداً.</p>
+    <p class="hint" style="margin:10px 0 18px" data-en="The model now lives inside the platform for everyone, through a secure proxy whose key stays secret on the server, so no student needs an account, a key, or any setup. A personal key is optional: it lets Gemini watch a YouTube video from its link and transcribe recordings, and it serves as a fallback if the proxy cannot be reached. No real key is ever written into this page.">النموذج صار يعيش داخل المنصة للجميع، عبر وسيط آمن يبقى مفتاحه سرّاً في الخادم، فلا يحتاج طالب حساباً ولا مفتاحاً ولا أي إعداد من عنده. والمفتاح الشخصي اختياري: فائدته أن يشاهد Gemini فيديو يوتيوب من رابطه ويفرّغ التسجيلات، وأن يكون بديلاً إن تعذّر الوصول إلى الوسيط. ولا يُكتب أي مفتاح حقيقي في هذه الصفحة أبداً.</p>
     <div class="wiz ai-shared" id="aiShared">
       <div id="aiSharedBody"></div>
     </div>
@@ -796,7 +796,7 @@ footer b{color:var(--ink)}
    والرابط وحده ليس سرّاً. الوسيط بهذا العقد نصّي، لذلك يبقى تلخيص
    فيديو يوتيوب من رابطه وتفريغ التسجيلات محتاجين مفتاح Gemini شخصياً.
    ===================================================================== */
-const AI_PROXY_URL = "";
+const AI_PROXY_URL = "https://iskandar-ai.bassnet553.workers.dev/";
 
 var $ = function(id){ return document.getElementById(id); };
 var lang = "ar";
@@ -4288,8 +4288,8 @@ var FEATURES = [
   "Planets with their real periods, a cell you pull apart, molecules at their true angles, DNA you unzip to copy, gases, waves and a pendulum — real equations, no internet needed."],
  ["assistant","t-violet",'<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',
   "مساعد يجيب من منهجك","An assistant that answers from your syllabus",
-  "النموذج المشترك يشرح للجميع عبر وسيط آمن متى فعّله صاحب المنصة، وقبلها مفتاحك الشخصي أو محركي المدمج بدون نت. وفي كل حال أريك من أين جاء الجواب.",
-  "The shared model explains things for everyone through a secure proxy once the owner switches it on; until then, your own key or my built-in engine offline. Either way I show you where the answer came from."],
+  "النموذج المشترك مدمج في المنصة ويشرح للجميع عبر وسيط آمن افتراضياً، بلا حساب وبلا مفتاح. ومفتاحك الشخصي اختياري، ومحركي المدمج جاهز بدون نت. وفي كل حال أريك من أين جاء الجواب.",
+  "The shared model is built into the platform and explains things for everyone through a secure proxy by default, with no account and no key. Your own key is optional, and my built-in engine is ready offline. Either way I show you where the answer came from."],
  ["quiz","t-amber",'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.5V14"/><path d="M12 17.5h.01"/>',
   "اختبارات من كتابك أنت","Tests from your own book",
   "اختيار من متعدد وصح وخطأ وتعريفات، بتصحيح فوري وشرح، وإعادة لأخطائك وحدها، وورقة جاهزة للطباعة.",
