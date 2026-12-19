@@ -328,6 +328,11 @@ footer b{color:var(--ink)}
 .wiz-list{margin:0 0 18px;padding-inline-start:24px;display:grid;gap:11px}
 .wiz-key{display:inline-block;background:var(--deep);color:#ffd98a;border-radius:8px;
   padding:1px 10px;font-weight:800;font-size:.9rem;white-space:nowrap}
+.ai-code{direction:ltr;text-align:left;background:var(--deep);color:#ffd98a;border-radius:12px;
+  padding:12px 15px;margin:12px 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.88rem;line-height:1.6;overflow-wrap:anywhere}
+.ai-shared{border-color:var(--amber);background:var(--amber-soft)}
+.ai-shared .idea{background:var(--card)}
 @media(max-width:960px){.lab-layout{grid-template-columns:1fr}.lab-picker{grid-template-columns:1fr 1fr}}
 @media(max-width:620px){.lab-reads{grid-template-columns:1fr 1fr}.lab-pick{min-height:84px;padding:11px 12px}
   .wiz{padding:16px}.lab-stage-head .hint{margin-inline-start:0;width:100%}}
@@ -392,7 +397,7 @@ footer b{color:var(--ink)}
       <h1 data-en-html="Upload your lectures, and I will <span class='hl'>walk the whole road with you</span>">ارفع محاضراتك، وأنا <span class="hl">أمشي معك الطريق كله</span></h1>
       <p class="lede" data-en="Whatever you study, at any level, in any country: give me your own material and I will explain it step by step, summarise it, test you on it, play it with you, and build your study plan — in Arabic or English, online or offline.">مهما كانت مادتك أو مرحلتك أو بلدك: أعطني منهجك أنت، فأشرحه لك خطوة خطوة، وألخصه، وأختبرك فيه، وألعبه معك، وأبني جدول مذاكرتك — بالعربية أو الإنجليزية، بنت أو بدون نت.</p>
       <ul class="hero-points">
-        <li><span class="tick">✓</span><span data-en="Processing is local by default, in your browser. Text goes out only if you connect your own key and ask the model, and then only to the provider you chose yourself, Google or Groq.">المعالجة محلية افتراضياً في متصفحك، ولا يخرج نص إلا إذا ربطت مفتاحك أنت وطلبت شرح النموذج، وحينها إلى المزوّد الذي اخترته بنفسك وحده، Google أو Groq.</span></li>
+        <li><span class="tick">✓</span><span data-en="Processing is local by default, in your browser. Only when you ask the model does the text your request needs go out — to the platform's secure proxy if the shared model is switched on, or to Google or Groq if you chose to use your own key.">المعالجة محلية افتراضياً في متصفحك، ولا يخرج النص اللازم لطلبك إلا حين تطلب النموذج: إلى وسيط المنصة الآمن إن كان النموذج المشترك مفعّلاً، أو إلى Google أو Groq إن اخترت مفتاحك الشخصي.</span></li>
         <li><span class="tick">✓</span><span data-en="One light file: download it once and it opens with no internet at all.">ملف واحد خفيف: نزّله مرة واحدة ويفتح بعدها بدون نت نهائياً.</span></li>
         <li><span class="tick">✓</span><span data-en="A 3D lab inside it: planets, a cell, molecules, DNA, gases, waves and a pendulum, all moving by their real equations.">وفيها مختبر ثلاثي الأبعاد: كواكب وخلية وجزيئات وحمض نووي وغازات وموجات وبندول، تتحرك كلها بمعادلاتها الحقيقية.</span></li>
         <li><span class="tick">✓</span><span data-en="Free, with no account and no sign-up, on any phone or computer.">مجاني، بلا حساب وبلا تسجيل، على أي تلفون أو كمبيوتر.</span></li>
@@ -426,7 +431,7 @@ footer b{color:var(--ink)}
 <section class="view" id="view-home">
   <div id="pastePanel" class="panel" hidden style="margin-bottom:22px">
     <h3 data-en="Paste text, a transcript, or a video link">الصق نصاً أو تفريغ محاضرة أو رابط فيديو</h3>
-    <p class="hint" style="margin-bottom:16px" data-en="For a YouTube or lecture video: paste its link to watch it here, and paste its transcript or captions below so I can explain it, summarise it and test you on it. On YouTube you will find the transcript under the video: the three dots, then Open transcript.">لفيديو يوتيوب طريقان: إن ربطت مفتاح Gemini فاضغط «لخّص الفيديو من رابطه» فيشاهده النموذج نفسه ويحوّله درساً كاملاً بلا أي عمل منك. وبدون مفتاح، الصق رابطه لتشاهده هنا والصق تفريغه النصي بجانبه فأشرحه وأختبرك فيه. في يوتيوب تجد التفريغ تحت الفيديو: النقاط الثلاث ثم «فتح النص». أو ارفع ملف الترجمة .srt مباشرة من خانة الرفع.</p>
+    <p class="hint" style="margin-bottom:16px" data-en="A YouTube video has two roads. Summarising it straight from its link needs a personal Gemini key for now, because the shared model handles text and cannot watch the video itself. Without a key, paste the link to watch it here and paste its transcript beside it, and the shared or built-in engine will explain it and test you on it. On YouTube the transcript is under the video: the three dots, then Open transcript. You can also upload the .srt subtitle file directly.">لفيديو يوتيوب طريقان: تلخيصه من رابطه مباشرة يحتاج حالياً مفتاح Gemini شخصياً، لأن النموذج المشترك يعالج النصوص ولا يشاهد الفيديو نفسه. وبدون مفتاح، الصق رابطه لتشاهده هنا والصق تفريغه النصي بجانبه، فيشرحه لك النموذج المشترك إن كان مفعّلاً أو المحرك المدمج ويختبرك فيه. في يوتيوب تجد التفريغ تحت الفيديو: النقاط الثلاث ثم «فتح النص». أو ارفع ملف الترجمة .srt مباشرة من خانة الرفع.</p>
     <div class="grid2">
       <div>
         <label class="fl" for="pasteTitle" data-en="Title">عنوان المادة</label>
@@ -565,10 +570,13 @@ footer b{color:var(--ink)}
 
   <div class="panel" id="aiPanel" style="margin-top:18px">
     <div class="row" style="justify-content:space-between">
-      <h3 style="margin:0" data-en="AI settings — connect a real model">إعدادات الذكاء الاصطناعي — اربط نموذجاً حقيقياً</h3>
+      <h3 style="margin:0" data-en="AI settings — the shared model first">إعدادات الذكاء الاصطناعي — النموذج المشترك أولاً</h3>
       <span class="chip" id="aiStatus" aria-live="polite"></span>
     </div>
-    <p class="hint" style="margin:10px 0 18px" data-en="With your own key, Sikandar uses the model itself to explain and summarise what you uploaded, write your tests, and answer your questions. Without a key, everything still works with the built-in analysis engine on your device. Your key is kept in this browser only and is sent only to the provider you chose yourself, Google or Groq — it is never written into the platform's code or sent anywhere else.">بمفتاحك أنت، يستخدم سكندر النموذج نفسه ليشرح ما رفعته ويلخصه، ويكتب اختباراتك، ويجيب عن أسئلتك. وبدون مفتاح يشتغل كل شيء كما هو بمحرك التحليل المدمج على جهازك. مفتاحك يبقى في هذا المتصفح فقط ويُرسل إلى المزوّد الذي اخترته بنفسك وحده، Google أو Groq — لا يُكتب في كود المنصة ولا يذهب لأي جهة أخرى.</p>
+    <p class="hint" style="margin:10px 0 18px" data-en="The model is meant to live inside the platform for everyone, through a secure proxy whose key stays secret on the server, so no student needs an account or a key of their own. Until the owner puts that proxy's link in once, the platform says so plainly and works with a student's own key if they add one, or with its built-in engine on the device. No real key is ever written into this page.">النموذج مقصود أن يعيش داخل المنصة للجميع، عبر وسيط آمن يبقى مفتاحه سرّاً في الخادم، فلا يحتاج طالب حساباً ولا مفتاحاً من عنده. وإلى أن يضع صاحب المنصة رابط ذلك الوسيط مرة واحدة، تصرّح المنصة بذلك بوضوح وتعمل بمفتاح الطالب إن أضافه، أو بمحركها المدمج على الجهاز. ولا يُكتب أي مفتاح حقيقي في هذه الصفحة أبداً.</p>
+    <div class="wiz ai-shared" id="aiShared">
+      <div id="aiSharedBody"></div>
+    </div>
     <div class="wiz" id="aiWizard">
       <div id="aiWizardBody"></div>
       <details class="fold" style="margin:18px 0 0;background:var(--card)">
@@ -581,7 +589,7 @@ footer b{color:var(--ink)}
         </div>
       </details>
     </div>
-    <h3 style="margin-bottom:12px" data-en="Settings, for whoever wants them">الإعدادات، لمن يريدها</h3>
+    <h3 style="margin-bottom:12px" data-en="Your personal key, if you want one">مفتاحك الشخصي، إن أردته</h3>
     <div class="grid2" style="gap:14px">
       <div>
         <label class="fl" for="aiProvider" data-en="Where the model comes from">من أين يأتي النموذج</label>
@@ -756,7 +764,7 @@ footer b{color:var(--ink)}
 <footer>
   <div class="wrap">
     <span><b data-en="Sikandar, your study companion">سكندر رفيقك التعليمي</b> — <span data-en="made to make every student's road a little lighter.">صُنع ليجعل طريق كل طالب أخف قليلاً.</span></span>
-    <span data-en="Free, private, and yours: local by default, with the model optional on your own key.">مجاني وخاص وملكك: معالجة محلية افتراضياً، والنموذج اختياري بمفتاحك أنت.</span>
+    <span data-en="Free and yours: local by default, with the model through a secure proxy or your own key.">مجاني وملكك: معالجة محلية افتراضياً، والنموذج عبر وسيط آمن أو بمفتاحك الشخصي.</span>
   </div>
 </footer>
 
@@ -768,8 +776,28 @@ footer b{color:var(--ink)}
    سكندر رفيقك التعليمي — منصة من ملف واحد.
    كل شيء يشتغل داخل المتصفح: قراءة PDF وWord والعروض والترجمات،
    تحليل النص، الشرح، الملخصات، الاختبارات، الألعاب، الجدول، والتصدير.
-   لا خادم، لا خطوط خارجية، لا مكتبات — فيفتح على أضعف نت وبدون نت.
+   لا خادم للصفحة نفسها، لا خطوط خارجية، لا مكتبات — فيفتح على أضعف نت وبدون نت.
    ===================================================================== */
+
+/* =====================================================================
+   النموذج المشترك لكل المستخدمين — لصاحب المنصة
+   ---------------------------------------------------------------------
+   ضع هنا رابط Cloudflare Worker بعد نشره، مرة واحدة فقط، مثال:
+     const AI_PROXY_URL = "https://sikandar-ai.example.workers.dev";
+   متى امتلأ هذا الثابت برابط https صالح، نادته المنصة افتراضياً لكل
+   زائر في الشرح والملخصات والاختبارات والأسئلة وشرح المختبر، بلا حساب
+   وبلا مفتاح عند الطالب. العقد مع الوسيط: POST JSON {prompt} ويُقرأ
+   من جوابه {text}. وإن بقي فارغاً صرّحت المنصة أن النموذج المشترك غير
+   مفعّل بعد، وعملت بمفتاح الطالب الشخصي إن وضعه أو بمحركها المدمج.
+
+   لا تضع مفتاح Gemini أو Groq هنا أبداً، ولا في أي مكان من هذه الصفحة:
+   كل ما فيها يصل إلى متصفح كل زائر ويستطيع أي شخص قراءته وسرقته
+   واستنزاف حصته. المفتاح يعيش سرّاً (Secret) في إعدادات Worker وحده،
+   والرابط وحده ليس سرّاً. الوسيط بهذا العقد نصّي، لذلك يبقى تلخيص
+   فيديو يوتيوب من رابطه وتفريغ التسجيلات محتاجين مفتاح Gemini شخصياً.
+   ===================================================================== */
+const AI_PROXY_URL = "";
+
 var $ = function(id){ return document.getElementById(id); };
 var lang = "ar";
 function L(ar, en){ return lang === "en" ? en : ar; }
@@ -1269,7 +1297,7 @@ function setActive(id){
 }
 
 /* =====================================================================
-   الذكاء الاصطناعي — مفتاح الطالب نفسه، لا مفتاح داخل الكود أبداً
+   الذكاء الاصطناعي — وسيط مشترك للجميع أولاً، ولا مفتاح داخل الكود أبداً
    ===================================================================== */
 var AI = { key: "", model: "gemini-2.5-flash", custom: "", verified: false, provider: "gemini" };
 try {
@@ -1279,20 +1307,85 @@ try {
                      provider: savedAI.provider||"gemini"};
 } catch(e){}
 function aiModelName(){ return AI.model === "custom" ? (AI.custom || "gemini-2.5-flash") : AI.model; }
-function aiOn(){ return !!AI.key; }
+function aiProxyUrl(){ return String(AI_PROXY_URL || "").trim(); }
+function aiProxyOn(){
+  var u = aiProxyUrl();
+  return /^https:\/\/[^\s]+$/i.test(u) ||
+         /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/\S*)?$/i.test(u);
+}
+function personalAiOn(){ return !!AI.key; }
+function aiOn(){ return aiProxyOn() || personalAiOn(); }
+function mediaAiOn(){ return !!AI.key && AI.provider === "gemini"; }
+var AI_LAST_SOURCE = "";
+function aiSourceName(){
+  if (AI_LAST_SOURCE === "proxy" || (!AI_LAST_SOURCE && aiProxyOn()))
+    return L("نموذج سكندر المشترك", "Sikandar's shared model");
+  return L("النموذج ", "the model ") + (AI_LAST_SOURCE || aiModelName());
+}
 function saveAI(){
   try { localStorage.setItem("sikandar-ai", JSON.stringify(AI)); } catch(e){}
   paintAI();
 }
 function paintAI(){
-  $("aiStatus").textContent = !aiOn() ? L("المحرك المدمج يعمل","Built-in engine")
-    : AI.verified ? "✓ " + aiModelName() : L("مفتاح محفوظ — اختبر الاتصال","Key saved — test it");
-  $("aiStatus").setAttribute("aria-pressed", aiOn() && AI.verified ? "true" : "false");
-  $("engineNote").textContent = aiOn()
-    ? L("النموذج " + aiModelName() + " مربوط الآن بمفتاحك، فالشرح والملخصات والاختبارات والإجابات تأتي منه، مقيدة بمادتك التي رفعتها. وإذا تعذّر الاتصال رجعت المنصة وحدها إلى محركها المدمج.",
-        aiModelName() + " is connected with your key, so explanations, summaries, tests and answers come from the model, grounded in what you uploaded. If the connection fails, the platform falls back to its built-in engine by itself.")
-    : L("أنت الآن على محرك التحليل المدمج: يشتغل كلياً على جهازك ويقرأ ما رفعته فقط، فلا يخترع شيئاً، لكنه يختار ويعيد ترتيب كلام أستاذك بدل أن يشرح بكلمات جديدة. اربط مفتاح Gemini مجاني في الأسفل فتحصل على شرح حقيقي من النموذج.",
-        "You are on the built-in analysis engine: it runs entirely on your device and reads only what you uploaded, so it never invents anything, but it selects and rearranges your lecturer's words rather than explaining in new ones. Connect a free Gemini key below for real explanations from the model.");
+  $("aiStatus").textContent = aiProxyOn()
+    ? "✓ " + L("النموذج المشترك للجميع", "Shared model for everyone")
+    : aiProxyUrl() ? L("رابط الوسيط غير صالح", "The proxy link is not valid")
+    : !AI.key ? L("المحرك المدمج يعمل", "Built-in engine")
+    : AI.verified ? "✓ " + aiModelName() : L("مفتاح محفوظ — اختبر الاتصال", "Key saved — test it");
+  $("aiStatus").setAttribute("aria-pressed",
+    aiProxyOn() || (AI.key && AI.verified) ? "true" : "false");
+  $("engineNote").textContent = aiProxyOn()
+    ? L("النموذج المشترك مفعّل لكل المستخدمين عبر وسيط المنصة الآمن، فلا تحتاج حساباً ولا مفتاحاً للشرح والملخصات والاختبارات والأسئلة وشرح المختبر. النص اللازم لطلبك وحده يذهب إلى الوسيط ثم إلى النموذج، والمفتاح يبقى سرّاً في الخادم. وإن تعذّر الوصول إلى الوسيط جرّبت المنصة مفتاحك الشخصي إن كان عندك واحد، ويبقى محركها المدمج جاهزاً على جهازك في كل حال.",
+        "The shared model is on for every user through the platform's secure proxy, so you need no account and no key for explanations, summaries, tests, questions and the lab. Only the text your request needs goes to the proxy and then the model, and the key stays secret on the server. If the proxy cannot be reached, the platform tries your personal key if you have one, and its built-in engine stays ready on your device either way.")
+    : AI.key
+    ? L("النموذج المشترك غير مفعّل بعد، لأن رابط وسيطه لم يوضع في المنصة. أنت تستخدم الآن " + aiModelName() + " بمفتاحك الشخصي، فالشرح والملخصات والاختبارات والإجابات تأتي منه مقيّدة بمادتك. وإذا تعذّر الاتصال بقي المحرك المدمج جاهزاً على جهازك.",
+        "The shared model is not switched on yet, because its proxy link has not been put into the platform. You are using " + aiModelName() + " with your personal key, so explanations, summaries, tests and answers come from it, grounded in what you uploaded. If the connection fails, the built-in engine stays ready on your device.")
+    : L("النموذج المشترك غير مفعّل بعد، لأن رابط وسيطه لم يوضع في المنصة، فأنت الآن على محرك التحليل المدمج: يشتغل كلياً على جهازك ويقرأ ما رفعته فقط، فلا يخترع شيئاً، لكنه يختار ويعيد ترتيب كلام أستاذك بدل أن يشرح بكلمات جديدة. تستطيع ربط مفتاحك الشخصي في الأسفل إن أردت النموذج الآن، ومتى فعّل صاحب المنصة الوسيط وصل النموذج إلى الجميع بلا مفاتيح.",
+        "The shared model is not switched on yet, because its proxy link has not been put into the platform, so you are on the built-in analysis engine: it runs entirely on your device and reads only what you uploaded, so it never invents anything, but it selects and rearranges your lecturer's words rather than explaining in new ones. You can connect your own key below if you want the model now, and once the owner switches the proxy on, the model reaches everyone with no keys at all.");
+  renderSharedAI();
+}
+function renderSharedAI(){
+  var box = $("aiSharedBody");
+  if (!box) return;
+  var url = aiProxyUrl();
+  if (aiProxyOn()){
+    box.innerHTML =
+      '<h3>✓ ' + L("النموذج مدمج ومفعّل لكل المستخدمين", "The model is built in and on for every user") + '</h3>' +
+      '<p>' + L("كل زائر يستعمل الشرح والملخصات والاختبارات والأسئلة وشرح المختبر مباشرة، بلا حساب وبلا مفتاح وبلا أي إعداد من عنده. المنصة تنادي وسيطها الآمن افتراضياً، والمفتاح يعيش سرّاً في الخادم فلا يراه متصفح أحد.",
+                "Every visitor can use explanations, summaries, tests, questions and lab explanations straight away, with no account, no key and no setup. The platform calls its secure proxy by default, and the key lives secret on the server where no browser can see it.") + '</p>' +
+      '<div class="ai-code">' + esc(url) + '</div>' +
+      '<div class="row"><button class="btn btn-teal btn-sm" type="button" id="aiProxyTest">' +
+        L("اختبر النموذج المشترك", "Test the shared model") + '</button></div>' +
+      '<p class="hint" id="aiProxyNote" style="margin-top:12px" aria-live="polite"></p>' +
+      '<p class="hint" style="margin-top:12px">' +
+        L("لصاحب المنصة: حصة النموذج الآن مشتركة بين كل المستخدمين، فأبقِ حدود الاستخدام في الوسيط وراقب الحصة، ولا تنقل المفتاح إلى هذه الصفحة أبداً. والوسيط نصّي، فمشاهدة فيديو يوتيوب من رابطه وتفريغ التسجيلات ما زالا يحتاجان مفتاح Gemini شخصياً في الأسفل.",
+          "For the platform owner: the model's quota is now shared by every user, so keep the rate limits in the proxy and watch the quota, and never move the key into this page. The proxy handles text, so watching a YouTube video from its link and transcribing recordings still need a personal Gemini key below.") + '</p>';
+    $("aiProxyTest").onclick = testSharedAI;
+    return;
+  }
+  box.innerHTML =
+    '<h3>' + (url
+      ? L("رابط الوسيط موجود، لكنه غير صالح بعد", "A proxy link is there, but it is not valid yet")
+      : L("النموذج المشترك جاهز في الكود، وينتظر رابط الوسيط", "The shared model is ready in the code, waiting for its proxy link")) + '</h3>' +
+    '<p>' + (url
+      ? L("الرابط في AI_PROXY_URL ليس رابط https كاملاً، فلم أفعّله حتى لا تذهب نصوص الطلاب إلى مكان غير آمن أو خاطئ. إلى أن يُصحَّح، تعمل المنصة بمفتاح الطالب الشخصي إن وضعه، أو بمحركها المدمج على الجهاز.",
+          "The link in AI_PROXY_URL is not a complete https address, so I have not switched it on rather than send students' text somewhere unsafe or wrong. Until it is corrected, the platform works with a student's own key if they add one, or with its built-in engine.")
+      : L("أقولها بصراحة: AI_PROXY_URL فارغ الآن، فالنموذج لا يعمل للجميع بعد. المنصة تعمل حالياً بمفتاح الطالب الشخصي إن وضعه في الأسفل، أو بمحركها المدمج على الجهاز. الكود الذي ينادي الوسيط لكل زائر مكتوب وجاهز، ولا ينقصه إلا الرابط.",
+          "Plainly: AI_PROXY_URL is empty right now, so the model does not work for everyone yet. The platform currently works with a student's own key if they add one below, or with its built-in engine. The code that calls the proxy for every visitor is written and ready; only the link is missing.")) + '</p>' +
+    '<div class="idea"><b>' + L("لصاحب المنصة — التفعيل للجميع مرة واحدة", "For the platform owner — switching it on for everyone, once") + '</b>' +
+      '<ol class="wiz-list" style="margin:10px 0 0">' +
+      '<li>' + L("انشر Cloudflare Worker الجاهز، وضع مفتاح Gemini سرّاً في إعداداته (Secret). هذا هو المكان الوحيد الذي يعيش فيه المفتاح.",
+                 "Deploy the ready Cloudflare Worker, and put the Gemini key in its settings as a Secret. That is the only place the key lives.") + '</li>' +
+      '<li>' + L("اسمح في الوسيط لنطاق المنصة وحده في CORS، وضع حدوداً معقولة لعدد الطلبات وحجمها، لأن حصتك ستصير مشتركة بين كل المستخدمين.",
+                 "In the proxy, allow only the platform's own domain in CORS, and set sensible limits on how many requests and how large, because your quota becomes shared by every user.") + '</li>' +
+      '<li>' + L("انسخ رابط Worker العام والصقه مرة واحدة في AI_PROXY_URL أعلى كود الصفحة، ثم انشر index.html المحدّث. من تلك اللحظة يحصل كل زائر على النموذج مباشرة، بلا حساب وبلا مفتاح.",
+                 "Copy the Worker's public link and paste it once into AI_PROXY_URL at the top of the page's code, then publish the updated index.html. From that moment every visitor gets the model directly, with no account and no key.") + '</li></ol>' +
+      '<div class="ai-code">const AI_PROXY_URL = "https://…workers.dev";</div>' +
+      L("ولا تضع المفتاح نفسه في هذه الصفحة أبداً: كل ما فيها يصل إلى متصفح كل زائر، فأي شخص يستطيع قراءته وسرقته واستنزاف حصتك. الرابط وحده ليس سرّاً، والسرّ يبقى في الخادم.",
+        "And never put the key itself in this page: everything in it reaches every visitor's browser, so anyone could read it, steal it and drain your quota. The link alone is not a secret; the secret stays on the server.") + '</div>' +
+    '<p class="hint">' +
+      L("عقد الوسيط بسيط: المنصة ترسل POST JSON فيه {prompt} وتقرأ {text} من الجواب. وهو نصّي، فيغطي الشرح والملخصات والاختبارات والأسئلة وشرح المختبر للجميع، أما مشاهدة فيديو يوتيوب من رابطه وتفريغ التسجيلات فيبقيان على مفتاح Gemini شخصي، لأن الملف لا يمرّ في طلب نصّي.",
+        "The proxy's contract is simple: the platform sends POST JSON with {prompt} and reads {text} back. It handles text, so it covers explanations, summaries, tests, questions and lab explanations for everyone, while watching a YouTube video from its link and transcribing recordings stay on a personal Gemini key, because a file cannot travel in a text request.") + '</p>';
 }
 function aiSystem(){
   return "أنت سكندر، رفيق تعليمي ودود وصبور يشرح للطلاب في كل العالم. " +
@@ -1300,6 +1393,30 @@ function aiSystem(){
     "التزم بالمادة التي يعطيك الطالب ولا تضف حقائق من خارجها إلا إذا طلب صراحة، وإن أضفت فنبّه أنه من خارج منهجه. " +
     "اشرح بعمق ولا تختصر اختصاراً يضيع المعنى: الفكرة أولاً، ثم التفاصيل، ثم مثال من الحياة، ثم ما ينتبه له الطالب في الاختبار. " +
     "استخدم عناوين قصيرة ونقاطاً عند الحاجة، وبلا مقدمات طويلة ولا كلام عن نفسك.";
+}
+async function proxyAI(prompt, opts){
+  var full = aiSystem() + "\n\n" + prompt;
+  if (opts.json) full += "\n\nمهم جداً: أعد JSON صالحاً فقط، بلا Markdown وبلا أي كلام قبله أو بعده.";
+  var res;
+  try {
+    res = await fetch(aiProxyUrl(), {method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({prompt: full})});
+  } catch(e){
+    throw new Error(L("لم أصل إلى وسيط المنصة. قد يكون النت انقطع، أو الوسيط غير منشور، أو CORS لا يسمح لهذا النطاق.",
+      "I could not reach the platform's proxy. The connection may have dropped, the proxy may not be deployed, or its CORS may not allow this domain."));
+  }
+  var data = await res.json().catch(function(){ return {}; });
+  if (!res.ok){
+    var msg = typeof data.error === "string" ? data.error
+      : ((data.error && data.error.message) || data.message || "");
+    throw new Error(msg || ("HTTP " + res.status));
+  }
+  var text = typeof data.text === "string" ? data.text.trim() : "";
+  if (!text) throw new Error(L("رجع وسيط المنصة بجواب فارغ، أو بغير الشكل المتفق عليه {text}.",
+    "The platform's proxy returned an empty answer, or not in the agreed {text} shape."));
+  AI_LAST_SOURCE = "proxy";
+  return text;
 }
 async function groqCall(prompt, opts){
   if (opts.parts && opts.parts.length)
@@ -1317,12 +1434,13 @@ async function groqCall(prompt, opts){
   if (!res.ok) throw new Error((data.error && data.error.message) || ("HTTP " + res.status));
   var text = ((((data.choices||[])[0]||{}).message||{}).content || "").trim();
   if (!text) throw new Error(L("رجع النموذج بجواب فارغ","The model returned an empty answer"));
-  AI.verified = true; saveAI();
+  AI.verified = true; AI_LAST_SOURCE = aiModelName(); saveAI();
   return text;
 }
-async function gemini(prompt, opts){
+async function personalAI(prompt, opts){
   opts = opts || {};
-  if (!AI.key) throw new Error("no-key");
+  if (!AI.key) throw new Error(L("لا مفتاح شخصي محفوظ في هذا المتصفح",
+    "No personal key is saved in this browser"));
   if (AI.provider === "groq") return groqCall(prompt, opts);
   var url = "https://generativelanguage.googleapis.com/v1beta/models/" +
             encodeURIComponent(aiModelName()) + ":generateContent";
@@ -1343,28 +1461,79 @@ async function gemini(prompt, opts){
   var parts = (((data.candidates||[])[0]||{}).content||{}).parts || [];
   var text = parts.map(function(p){ return p.text || ""; }).join("").trim();
   if (!text) throw new Error(L("رجع النموذج بجواب فارغ","The model returned an empty answer"));
-  AI.verified = true; saveAI();
+  AI.verified = true; AI_LAST_SOURCE = aiModelName(); saveAI();
   return text;
+}
+/* بوابة واحدة لكل طلبات النموذج: الوسيط المشترك افتراضياً لكل زائر،
+   فالمفتاح الشخصي إن تعذّر الوسيط أو كان الطلب ملفاً، فالمحرك المدمج
+   عند المنادي إن تعذّر كل شيء. */
+async function gemini(prompt, opts){
+  opts = opts || {};
+  var hasParts = !!(opts.parts && opts.parts.length);
+  if (!hasParts && !opts.personalOnly && aiProxyOn()){
+    try { return await proxyAI(prompt, opts); }
+    catch(e){ if (opts.proxyOnly || !AI.key) throw e; }
+  }
+  if (opts.proxyOnly) throw new Error(L("النموذج المشترك غير مفعّل بعد، لأن رابط وسيطه لم يوضع في المنصة.",
+    "The shared model is not switched on yet, because its proxy link has not been put into the platform."));
+  return personalAI(prompt, opts);
 }
 function materialForAI(maxChars){
   if (!S.A) return "";
   var t = S.A.text, cap = maxChars || 180000;
   return t.length <= cap ? t : t.slice(0, cap) + "\n\n[اقتُطع باقي النص لطوله — اطلب من الطالب تقسيم المادة إن احتاج الباقي]";
 }
+async function testSharedAI(){
+  var note = $("aiProxyNote") || $("aiNote");
+  if (!aiProxyOn()){
+    note.textContent = L("لا رابط وسيط صالح في AI_PROXY_URL بعد، فلا شيء أختبره. ضع رابط Worker مرة واحدة وانشر الصفحة، ثم ارجع هنا.",
+      "There is no valid proxy link in AI_PROXY_URL yet, so there is nothing to test. Put the Worker link in once, publish the page, then come back here.");
+    return;
+  }
+  note.textContent = L("أختبر وسيط المنصة الآن… على نت ضعيف قد يأخذ ثواني.",
+    "Testing the platform's proxy now… on a weak connection it may take a few seconds.");
+  try {
+    var r = await gemini(L("قل جملة واحدة قصيرة ترحّب فيها بطالب بدأ للتو.",
+      "Say one short sentence welcoming a student who has just started."),
+      {max: 200, temp: .7, proxyOnly: true});
+    note.textContent = "✓ " + L("النموذج المشترك يعمل لكل زائر. يقول: ",
+      "The shared model works for every visitor. It says: ") + r;
+  } catch(e){
+    note.textContent = L("لم ينجح اختبار الوسيط: ", "The proxy test failed: ") + e.message + " — " +
+      L("تأكد أن Worker منشور، وأن سرّ المفتاح مضبوط فيه، وأن CORS يسمح لهذا النطاق، وأنه يردّ بـ {text}. المحرك المدمج والمفتاح الشخصي لم يتأثرا.",
+        "Check the Worker is deployed, its key secret is set, its CORS allows this domain, and it replies with {text}. The built-in engine and any personal key are untouched.");
+  }
+}
 async function testAI(){
   var note = $("aiNote");
-  if (!AI.key){ note.textContent = L("الصق مفتاحك أولاً في الخانة فوق.","Paste your key in the box above first."); return; }
-  note.textContent = L("أختبر الاتصال بـ " + aiModelName() + " …","Testing " + aiModelName() + " …");
+  if (!AI.key){
+    if (aiProxyOn()){
+      note.textContent = L("ما تحتاج مفتاحاً شخصياً أصلاً، فالنموذج المشترك مفعّل للجميع. أختبره لك في الخانة فوق.",
+        "You do not need a personal key at all, because the shared model is on for everyone. I am testing it for you in the box above.");
+      return testSharedAI();
+    }
+    note.textContent = L("الصق مفتاحك أولاً في الخانة فوق، أو انتظر تفعيل النموذج المشترك فلا تحتاج مفتاحاً.",
+      "Paste your key in the box above first, or wait for the shared model and you will need no key.");
+    return;
+  }
+  note.textContent = L("أختبر مفتاحك الشخصي مع " + aiModelName() + " …",
+    "Testing your personal key with " + aiModelName() + " …");
   try {
     var r = await gemini(L("قل جملة واحدة قصيرة ترحّب فيها بطالب بدأ للتو.","Say one short sentence welcoming a student who has just started."),
-                         {max: 200, temp: .7});
-    note.textContent = "✓ " + L("الاتصال يعمل. النموذج يقول: ","Connected. The model says: ") + r;
+                         {max: 200, temp: .7, personalOnly: true});
+    note.textContent = "✓ " + L("مفتاحك الشخصي يعمل. النموذج يقول: ","Your personal key works. The model says: ") + r +
+      (aiProxyOn() ? L(" وسيبقى النموذج المشترك هو الافتراضي للنصوص، ومفتاحك للفيديو والتسجيلات وبديلاً إن تعذّر الوسيط.",
+        " The shared model stays the default for text, with your key for video and recordings and as a fallback if the proxy cannot be reached.") : "");
     award(20, L("ربطت نموذجاً حقيقياً","You connected a real model"));
   } catch(e){
     AI.verified = false; saveAI();
-    note.textContent = L("لم ينجح الاتصال: ","The connection failed: ") + e.message + " — " +
-      L("تأكد أن المفتاح منسوخ كاملاً، وأن النموذج متاح في حسابك، وأن عندك اتصالاً. والمنصة تعمل الآن بمحركها المدمج كما هي.",
-        "Check the key is copied in full, the model is available to your account, and you are online. The platform keeps working on its built-in engine meanwhile.");
+    note.textContent = L("لم ينجح الاتصال بمفتاحك: ","The connection with your key failed: ") + e.message + " — " +
+      L("تأكد أن المفتاح منسوخ كاملاً، وأن النموذج متاح في حسابك، وأن عندك اتصالاً.",
+        "Check the key is copied in full, the model is available to your account, and you are online.") + " " +
+      (aiProxyOn() ? L("والنموذج المشترك يعمل للجميع كما هو، فلم يفتك شيء من الشرح.",
+        "The shared model keeps working for everyone meanwhile, so you have missed no explanations.")
+                   : L("والمنصة تعمل الآن بمحركها المدمج كما هي.",
+        "The platform keeps working on its built-in engine meanwhile."));
   }
   paintAI();
 }
@@ -1752,7 +1921,7 @@ function renderLesson(){
       '<h3 style="margin-top:20px">' + L("الشرح","The explanation") + '</h3>' +
       '<div id="aiExplain">' + (S.aiCache["sec"+i]
         ? '<div class="lesson-body">' + mdToHtml(S.aiCache["sec"+i]) + '</div><p class="hint">' +
-          L("شرح من النموذج " + aiModelName() + "، مقيّد بنص منهجك.","Explained by " + aiModelName() + ", grounded in your syllabus.") + '</p>'
+          L("شرح من " + aiSourceName() + "، مقيّد بنص منهجك.","Explained by " + aiSourceName() + ", grounded in your syllabus.") + '</p>'
         : "") + '</div>' +
       '<div class="row" style="margin:14px 0">' +
         (aiOn()
@@ -1763,7 +1932,7 @@ function renderLesson(){
             '<button class="btn btn-ghost btn-sm" type="button" id="aiExamBtn">' +
             L("ماذا سيأتي منه في الاختبار؟","What will the exam ask from it?") + '</button>'
           : '<button class="btn btn-soft btn-sm" type="button" id="goAI">' +
-            L("اربط مفتاح Gemini مجانياً لتحصل على شرح النموذج","Connect a free Gemini key for real model explanations") + '</button>') +
+            L("النموذج المشترك غير مفعّل بعد — شوف خياراتك","The shared model is not on yet — see your options") + '</button>') +
         '<button class="btn btn-ghost btn-sm" type="button" id="speakBtn">' + L("اقرأه عليّ بصوتك","Read it aloud") + '</button>' +
       '</div>' +
       '<div class="lesson-body" id="sectionBody">' +
@@ -2001,8 +2170,8 @@ function renderQuizStart(){
     '<p class="hint" style="margin-bottom:18px">' +
       (aiOn() ? L("النموذج مربوط، فأستطيع أن أكتب لك اختباراً حقيقياً بأسئلة فهم وتطبيق لا حفظ فقط. واختبار المحرك المدمج متاح أيضاً ويعمل بدون نت.",
                   "The model is connected, so I can write a real test with understanding and application questions, not memory alone. The built-in test is here too, and it works offline.")
-              : L("الأسئلة من جمل منهجك نفسها، وأصحح لك فوراً مع الجملة الأصلية. اربط مفتاح Gemini في قسم المساعد فتحصل أيضاً على أسئلة فهم وتطبيق يكتبها النموذج.",
-                  "Questions come from your syllabus's own sentences, and I correct you at once with the original sentence. Connect a Gemini key in the assistant section and you also get understanding and application questions written by the model.")) + '</p>' +
+              : L("الأسئلة من جمل منهجك نفسها، وأصحح لك فوراً مع الجملة الأصلية. النموذج المشترك غير مفعّل بعد ولم تربط مفتاحاً شخصياً، ومتى وصل أحدهما حصلت أيضاً على أسئلة فهم وتطبيق يكتبها النموذج.",
+                  "Questions come from your syllabus's own sentences, and I correct you at once with the original sentence. The shared model is not on yet and you have not connected a personal key; once either arrives, you also get understanding and application questions written by the model.")) + '</p>' +
     '<div class="grid2" style="gap:14px">' +
       '<div><label class="fl" for="quizN">' + L("عدد الأسئلة","Questions") + ' — <b id="quizNOut">10</b></label>' +
       '<input type="range" id="quizN" min="5" max="30" step="5" value="10"></div>' +
@@ -2366,7 +2535,7 @@ async function ask(question){
         "\n\nإن لم تجد الجواب في المادة فقل ذلك بصراحة أولاً، ثم أجب من معرفتك العامة ونبّه أنه من خارج منهجه." +
         "\n\nالمادة: " + S.A.title + "\n\"\"\"\n" + context + "\n\"\"\"\n\nسؤال الطالب: " + question, {max:4096});
       wait.remove();
-      addMsg("bot", r, L("من النموذج " + aiModelName() + "، مقيّداً بمنهجك.","From " + aiModelName() + ", grounded in your syllabus."));
+      addMsg("bot", r, L("من " + aiSourceName() + "، مقيّداً بمنهجك.","From " + aiSourceName() + ", grounded in your syllabus."));
       award(5, L("سؤال جيد","A good question"));
       return;
     } catch(e){
@@ -2420,8 +2589,8 @@ async function ask(question){
     addMsg("bot", L("لم أجد هذا في المادة التي رفعتها، ولن أخترع لك جواباً. جرّب أن تسأل بمفاهيم منهجك مثل: ",
       "I did not find that in what you uploaded, and I will not invent an answer for you. Try asking with your syllabus's own concepts, such as: ") +
       S.A.concepts.slice(0,6).map(function(c){ return c.term; }).join("، ") +
-      L(" — أو ارفع المحاضرة التي فيها الموضوع، أو اربط مفتاح Gemini في الأسفل فيجيبك النموذج من معرفته العامة أيضاً.",
-        " — or upload the lecture that covers it, or connect a Gemini key below and the model can answer from general knowledge too."));
+      L(" — أو ارفع المحاضرة التي فيها الموضوع، أو اربط مفتاحك الشخصي في الأسفل فيجيبك النموذج من معرفته العامة أيضاً إلى أن يُفعَّل النموذج المشترك.",
+        " — or upload the lecture that covers it, or connect your personal key below and the model can answer from general knowledge too, until the shared model is switched on."));
     return;
   }
   var lead = S.mode === "simple"
@@ -2599,8 +2768,11 @@ function buildSchedule(){
 
 /* تفريغ صوت وفيديو وصور، وتلخيص فيديو من رابطه — بالنموذج وبمفتاح الطالب */
 function needKey(){
-  toast(esc(L("هذه تحتاج مفتاح Gemini المجاني. أخذك إلى إعداداته الآن.",
-              "This needs the free Gemini key. Taking you to its settings.")));
+  toast(esc(aiProxyOn()
+    ? L("النموذج المشترك يشرح النصوص للجميع، أما مشاهدة الفيديو وتفريغ التسجيل فيحتاجان حالياً مفتاح Gemini شخصياً. أخذك إلى إعداداته.",
+        "The shared model explains text for everyone, but watching a video and transcribing a recording still need a personal Gemini key. Taking you to its settings.")
+    : L("هذه تحتاج مفتاح Gemini شخصياً، لأن الملف لا يمرّ في طلب نصّي. أخذك إلى إعداداته الآن.",
+        "This needs a personal Gemini key, because a file cannot travel in a text request. Taking you to its settings.")));
   show("assistant");
   setTimeout(function(){ $("aiPanel").scrollIntoView({behavior:"smooth"}); }, 60);
 }
@@ -2613,7 +2785,7 @@ function fileToBase64(file){
   });
 }
 async function transcribeDoc(d){
-  if (!aiOn()) return needKey();
+  if (!mediaAiOn()) return needKey();
   var note = $("tr-note-" + d.id);
   if (!d.file){ return; }
   if (d.file.size > 18*1024*1024){
@@ -2641,7 +2813,7 @@ async function transcribeDoc(d){
 async function summariseVideoLink(){
   var url = $("videoUrl").value.trim();
   if (!url){ toast(esc(L("الصق رابط الفيديو أولاً","Paste the video link first"))); return; }
-  if (!aiOn()) return needKey();
+  if (!mediaAiOn()) return needKey();
   if (!/youtube\.com|youtu\.be/.test(url)){
     $("dictateNote").textContent = L("التلخيص من الرابط مباشرة يعمل مع فيديوهات يوتيوب العامة. لغيرها: ارفع ملف الفيديو نفسه وسأفرّغه، أو الصق ترجمته.",
       "Summarising straight from a link works with public YouTube videos. For anything else, upload the video file itself and I will transcribe it, or paste its subtitles.");
@@ -2663,7 +2835,7 @@ async function summariseVideoLink(){
     award(30, L("الفيديو صار درساً وملخصاً واختبارات","The video is now a lesson, a summary and tests"));
   } catch(e){
     $("dictateNote").textContent = L("تعذّر تلخيص الفيديو: ","Could not summarise the video: ") + e.message +
-      L(" — قد يكون خاصاً أو طويلاً جداً أو خارج حصة مفتاحك. جرّب لصق تفريغه من يوتيوب: النقاط الثلاث ثم «فتح النص».",
+      L(" — قد يكون خاصاً أو طويلاً جداً أو خارج حصة مفتاحك الشخصي. جرّب لصق تفريغه من يوتيوب: النقاط الثلاث ثم «فتح النص».",
         " — it may be private, very long, or beyond your key's quota. Try pasting its transcript from YouTube: the three dots, then Open transcript.");
   }
 }
@@ -3766,9 +3938,9 @@ function renderLabCheck(){
 async function labAskModel(){
   var out = $("labAIOut"), info = LAB_INFO[LAB.sim];
   if (!aiOn()){
-    out.innerHTML = '<div class="idea"><b>' + L("النموذج غير مربوط بعد","The model is not connected yet") + '</b>' +
-      L("المختبر نفسه يشتغل كاملاً بدون نموذج وبدون نت، فلا يفوتك شيء منه. وإن أردت شرحاً بكلمات جديدة يربط هذه المحاكاة بمنهجك أنت، فالربط خطوات قليلة جهّزتها لك واحدة واحدة.",
-        "The lab itself works in full with no model and no internet, so you are missing none of it. If you want an explanation in fresh words that ties this simulation to your own syllabus, connecting takes a few steps and I have laid them out one by one.") +
+    out.innerHTML = '<div class="idea"><b>' + L("النموذج المشترك غير مفعّل بعد","The shared model is not on yet") + '</b>' +
+      L("المختبر نفسه يشتغل كاملاً بدون نموذج وبدون نت، فلا يفوتك شيء منه. رابط وسيط النموذج المشترك لم يوضع بعد ولم تربط مفتاحاً شخصياً، فإما أن تنتظر تفعيله للجميع، أو تربط مفتاحك الآن بخطوات جهّزتها لك واحدة واحدة.",
+        "The lab itself works in full with no model and no internet, so you are missing none of it. The shared model's proxy link has not been put in yet and you have not connected a personal key, so you can either wait for it to be switched on for everyone, or connect your own key now in steps I have laid out one by one.") +
       '<div class="row" style="margin-top:12px"><button class="btn btn-amber btn-sm" type="button" id="labGoSetup">' +
       L("خذني إلى الربط خطوة خطوة","Take me through connecting, step by step") + '</button></div></div>';
     $("labGoSetup").onclick = goAISetup;
@@ -3969,9 +4141,16 @@ function wizDots(n){
 function renderWizard(){
   var box = $("aiWizardBody");
   if (!box) return;
-  if (aiOn() && AI.verified && WIZ.step !== 4) WIZ.step = 4;
+  if (AI.key && AI.verified && WIZ.step !== 4) WIZ.step = 4;
   var s = WIZ.step, html = "";
-  if (s === 0){
+  if (aiProxyOn() && s === 0 && !(AI.key && AI.verified)){
+    html =
+      '<h3>' + L("ما تحتاج مفتاحاً شخصياً للشرح", "You need no personal key for explanations") + '</h3>' +
+      '<p>' + L("النموذج المشترك مفعّل للجميع في هذه المنصة، فدروسك وملخصاتك واختباراتك وأسئلتك وشرح المختبر تعمل الآن بلا حساب وبلا إعداد. المفتاح الشخصي اختياري تماماً، وفائدته شيئان فقط: أن يشاهد Gemini فيديو يوتيوب من رابطه ويفرّغ تسجيلاتك، لأن وسيط المنصة نصّي، وأن يكون بديلاً إن تعذّر الوصول إلى الوسيط يوماً.",
+                "The shared model is on for everyone here, so your lessons, summaries, tests, questions and lab explanations already work with no account and no setup. A personal key is entirely optional, and it buys only two things: Gemini watching a YouTube video from its link and transcribing your recordings, because the platform's proxy handles text, and a fallback if the proxy ever cannot be reached.") + '</p>' +
+      '<div class="row" style="margin-top:14px"><button class="btn btn-ghost" type="button" id="wizPersonal">' +
+        L("أريد مفتاحي للفيديو والتسجيلات", "I want my key for video and recordings") + '</button></div>';
+  } else if (s === 0 || s === "account"){
     html = wizDots(0) +
       '<h3>' + L("أولاً، وبلا قلق: غالباً عندك الحساب أصلاً","First, and no worry: you probably already have the account") + '</h3>' +
       '<p>' + L("Google AI Studio لا يحتاج حساباً جديداً ولا بطاقة بنكية. إن كان عندك بريد Gmail — وهو نفسه حساب تلفونك الأندرويد ويوتيوب — فهذا هو الحساب بعينه، وقد قطعت نصف الطريق دون أن تدري.",
@@ -4069,7 +4248,7 @@ function renderWizard(){
   box.innerHTML = html;
   function go(id, step){ if ($(id)) $(id).onclick = function(){ WIZ.step = step; renderWizard();
     $("aiWizard").scrollIntoView({behavior:"smooth", block:"start"}); }; }
-  go("wizHave",1); go("wizNone","signup"); go("wizBack0",0); go("wizNext2",2);
+  go("wizPersonal","account"); go("wizHave",1); go("wizNone","signup"); go("wizBack0",0); go("wizNext2",2);
   go("wizBack1",1); go("wizNext3",3); go("wizBack2",2); go("wizAgain",0);
   if ($("wizGoLab")) $("wizGoLab").onclick = function(){ show("lab"); window.scrollTo(0,0); };
   if ($("wizActivate")) $("wizActivate").onclick = async function(){
@@ -4109,8 +4288,8 @@ var FEATURES = [
   "Planets with their real periods, a cell you pull apart, molecules at their true angles, DNA you unzip to copy, gases, waves and a pendulum — real equations, no internet needed."],
  ["assistant","t-violet",'<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',
   "مساعد يجيب من منهجك","An assistant that answers from your syllabus",
-  "اربط مفتاح Gemini مجانياً فيشرح لك النموذج نفسه، أو اعمل بمحركي المدمج. في الحالتين أريك من أين جاء الجواب.",
-  "Connect a free Gemini key and the model itself explains things to you, or work with my built-in engine. Either way I show you where the answer came from."],
+  "النموذج المشترك يشرح للجميع عبر وسيط آمن متى فعّله صاحب المنصة، وقبلها مفتاحك الشخصي أو محركي المدمج بدون نت. وفي كل حال أريك من أين جاء الجواب.",
+  "The shared model explains things for everyone through a secure proxy once the owner switches it on; until then, your own key or my built-in engine offline. Either way I show you where the answer came from."],
  ["quiz","t-amber",'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.5V14"/><path d="M12 17.5h.01"/>',
   "اختبارات من كتابك أنت","Tests from your own book",
   "اختيار من متعدد وصح وخطأ وتعريفات، بتصحيح فوري وشرح، وإعادة لأخطائك وحدها، وورقة جاهزة للطباعة.",
@@ -4375,8 +4554,11 @@ function greeting(){
     AI.key = ""; AI.verified = false; $("aiKey").value = "";
     try { localStorage.removeItem("sikandar-ai"); } catch(e){}
     WIZ.step = 0; paintAI(); renderWizard(); renderLesson(); renderQuizStart();
-    $("aiNote").textContent = L("مُسح المفتاح من هذا المتصفح، ورجعت المنصة تعمل كلياً على جهازك.",
-      "The key is gone from this browser, and the platform is back to working entirely on your device.");
+    $("aiNote").textContent = aiProxyOn()
+      ? L("مُسح مفتاحك الشخصي من هذا المتصفح، والنموذج المشترك ما زال يعمل لك وللجميع كما هو.",
+          "Your personal key is gone from this browser, and the shared model keeps working for you and everyone else.")
+      : L("مُسح المفتاح من هذا المتصفح. النموذج المشترك غير مفعّل بعد، فرجعت المنصة تعمل بمحركها المدمج كلياً على جهازك.",
+          "The key is gone from this browser. The shared model is not on yet, so the platform is back to its built-in engine, entirely on your device.");
   };
 
   /* المساعد */
