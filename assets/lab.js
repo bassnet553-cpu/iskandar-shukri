@@ -4,4 +4,686 @@ function tx(p){return L(p[0],p[1])}var LAB_INFO={solar:{icon:"\uD83E\uDE90",titl
 وهذه مادة الطالب نفسه، فاربط الشرح بما فيها حيث يتقاطعان، ونبّه صراحة إن كان الموضوع غير موجود فيها:
 """
 `+materialForAI(60000)+`
-"""`;try{var r=await gemini(prompt,{max:4096});out.innerHTML='<div class="lesson-body">'+mdToHtml(r)+"</div>";award(8,L("شرح حي من المختبر","A live explanation from the lab"))}catch(e){out.innerHTML='<p class="hint">'+esc(L("تعذّر الوصول إلى النموذج: ","Could not reach the model: ")+e.message+L(" — والمحاكاة وشرحها المدمج أمامك كما هما."," — the simulation and its built-in explanation are right here regardless."))+"</p>"}}function goAISetup(){show("assistant");setTimeout(function(){$("aiWizard").scrollIntoView({behavior:"smooth",block:"start"})},60)}function renderLabMatch(){var box=$("labMatch"),d=activeDoc();if(!d||!d.text){box.innerHTML="";return}var text=d.text.toLowerCase(),scored=LAB_ORDER.map(function(s){var hits=LAB_INFO[s].keys.split(" ").filter(function(k){return k.length>2&&text.indexOf(k.toLowerCase())>=0});return{sim:s,n:hits.length,hits:hits.slice(0,4)}}).filter(function(x){return x.n>=2}).sort(function(a,b){return b.n-a.n});if(!scored.length){box.innerHTML='<div class="idea" style="margin:0 0 18px"><b>'+L("منهجك لا يشبه محاكاة جاهزة بعد","Your syllabus does not match a ready simulation yet")+"</b>"+esc(L("قرأت «"+d.title+"» ولم أجد فيها موضوعاً من مواضيع المختبر السبعة. جرّب المختبر لمتعة الفهم، أو اسأل النموذج في أي محاكاة فيربطها بمادتك حيث يتقاطعان.","I read “"+d.title+"” and did not find one of the lab's seven topics in it. Enjoy the lab anyway, or ask the model inside any simulation and it will tie it to your material where they meet."))+"</div>";return}box.innerHTML='<div class="idea" style="margin:0 0 18px"><b>\uD83C\uDFAF '+L("قرأت منهجك، وهذه المحاكاة من صلبه","I read your syllabus, and this simulation is at its heart")+'</b><p style="margin-bottom:12px">'+esc(L("في «"+d.title+"» وجدت: "+scored[0].hits.join("، ")+".","In “"+d.title+"” I found: "+scored[0].hits.join(", ")+"."))+'</p><div class="row">'+scored.slice(0,3).map(function(x,i){return'<button class="btn '+(i?"btn-ghost":"btn-teal")+' btn-sm" type="button" data-sim="'+x.sim+'">'+LAB_INFO[x.sim].icon+" "+esc(tx(LAB_INFO[x.sim].title))+"</button>"}).join("")+"</div></div>";box.querySelectorAll("[data-sim]").forEach(function(b){b.onclick=function(){selectSim(b.getAttribute("data-sim"));$("labStage").scrollIntoView({behavior:"smooth",block:"center"})}})}function renderLabPicker(){$("labPicker").innerHTML=LAB_ORDER.map(function(s){var i=LAB_INFO[s];return'<button class="lab-pick" type="button" data-sim="'+s+'" aria-pressed="'+(LAB.sim===s)+'"><span class="lab-pick-icon" aria-hidden="true">'+i.icon+"</span><b>"+esc(tx(i.title))+"</b><small>"+esc(tx(i.sub))+"</small></button>"}).join("");$("labPicker").querySelectorAll("[data-sim]").forEach(function(b){b.onclick=function(){selectSim(b.getAttribute("data-sim"))}})}function selectSim(sim){LAB.sim=sim;LAB.rotX=LAB_VIEWS[sim][0];LAB.rotY=LAB_VIEWS[sim][1];LAB.zoom=1;resetLabState(sim);$("labTitle").textContent=LAB_INFO[sim].icon+"  "+tx(LAB_INFO[sim].title);$("labCanvas").setAttribute("aria-label",tx(LAB_INFO[sim].title)+". "+tx(LAB_INFO[sim].what));renderLabPicker();renderLabControls();renderLabExplain();paintLabReadouts();paintLabButtons()}function paintLabButtons(){$("labPlay").textContent=LAB.playing?L("⏸ إيقاف","⏸ Pause"):L("▶ تشغيل","▶ Play");$("labSpin").setAttribute("aria-pressed",LAB.auto?"true":"false");$("labSpin").textContent=L("دوران تلقائي","Auto-rotate");$("labLabels").setAttribute("aria-pressed",LAB.labels?"true":"false");$("labLabels").textContent=L("التسميات","Labels");$("labReset").textContent=L("من البداية","Reset");$("labHint").textContent=L("اسحب بإصبعك لتديرها، وقرّب بإصبعين أو بالزرين","Drag to turn it; pinch or use the buttons to zoom")}function sizeLabCanvas(){var cv=$("labCanvas"),box=cv.parentElement.getBoundingClientRect(),w=Math.max(280,box.width),h=clamp(w*0.72,340,560),dpr=Math.min(window.devicePixelRatio||1,1.5);cv.style.height=h+"px";cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);labCtx=cv.getContext("2d");labCtx.setTransform(dpr,0,0,dpr,0,0);labW=w;labH=h;labScale=Math.min(w/700,h/560)*1.06}function labFrame(now){if($("view-lab").hidden){LAB.raf=0;return}var dt=LAB.last?Math.min((now-LAB.last)/1000,0.06):0.016;LAB.last=now;if(LAB.auto&&LAB.playing&&!LAB.dragging)LAB.rotY+=dt*0.16;if(labCtx)LAB_DRAW[LAB.sim](dt);if(now-LAB.readoutAt>220){LAB.readoutAt=now;paintLabReadouts()}LAB.raf=requestAnimationFrame(labFrame)}function startLab(){if(!LAB.wired)wireLab();sizeLabCanvas();renderLabMatch();LAB.last=0;if(!LAB.raf)LAB.raf=requestAnimationFrame(labFrame)}function renderLab(){renderLabPicker();renderLabControls();renderLabExplain();paintLabReadouts();paintLabButtons();$("labTitle").textContent=LAB_INFO[LAB.sim].icon+"  "+tx(LAB_INFO[LAB.sim].title);renderLabMatch()}function wireLab(){LAB.wired=!0;var cv=$("labCanvas"),pointers={},pinch=0;cv.addEventListener("pointerdown",function(e){pointers[e.pointerId]={x:e.clientX,y:e.clientY};LAB.dragging=!0;cv.setPointerCapture(e.pointerId);var ids=Object.keys(pointers);if(ids.length===2)pinch=Math.hypot(pointers[ids[0]].x-pointers[ids[1]].x,pointers[ids[0]].y-pointers[ids[1]].y)});cv.addEventListener("pointermove",function(e){var p=pointers[e.pointerId];if(!p)return;var ids=Object.keys(pointers);if(ids.length===2){pointers[e.pointerId]={x:e.clientX,y:e.clientY};var d=Math.hypot(pointers[ids[0]].x-pointers[ids[1]].x,pointers[ids[0]].y-pointers[ids[1]].y);if(pinch)LAB.zoom=clamp(LAB.zoom*d/pinch,0.55,2.6);pinch=d;return}LAB.rotY+=(e.clientX-p.x)*0.009;LAB.rotX=clamp(LAB.rotX+(e.clientY-p.y)*0.007,-1.35,1.5);pointers[e.pointerId]={x:e.clientX,y:e.clientY}});["pointerup","pointercancel","pointerleave"].forEach(function(ev){cv.addEventListener(ev,function(e){delete pointers[e.pointerId];if(!Object.keys(pointers).length){LAB.dragging=!1;pinch=0}})});cv.addEventListener("wheel",function(e){if(!e.ctrlKey)return;e.preventDefault();LAB.zoom=clamp(LAB.zoom*(e.deltaY<0?1.1:0.9),0.55,2.6)},{passive:!1});cv.addEventListener("keydown",function(e){var used=!0;if(e.key==="ArrowRight")LAB.rotY+=0.14;else if(e.key==="ArrowLeft")LAB.rotY-=0.14;else if(e.key==="ArrowUp")LAB.rotX=clamp(LAB.rotX+0.1,-1.35,1.5);else if(e.key==="ArrowDown")LAB.rotX=clamp(LAB.rotX-0.1,-1.35,1.5);else if(e.key==="+"||e.key==="=")LAB.zoom=clamp(LAB.zoom*1.15,0.55,2.6);else if(e.key==="-")LAB.zoom=clamp(LAB.zoom*0.87,0.55,2.6);else if(e.key===" "){LAB.playing=!LAB.playing;paintLabButtons()}else used=!1;if(used)e.preventDefault()});$("labPlay").onclick=function(){LAB.playing=!LAB.playing;paintLabButtons()};$("labSpin").onclick=function(){LAB.auto=!LAB.auto;paintLabButtons()};$("labLabels").onclick=function(){LAB.labels=!LAB.labels;paintLabButtons()};$("labReset").onclick=function(){selectSim(LAB.sim)};$("labZoomIn").onclick=function(){LAB.zoom=clamp(LAB.zoom*1.2,0.55,2.6)};$("labZoomOut").onclick=function(){LAB.zoom=clamp(LAB.zoom*0.84,0.55,2.6)};var rt=null;window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){if(!$("view-lab").hidden)sizeLabCanvas()},160)})}renderLab();SK_LOADED.lab=1;
+"""`;try{var r=await gemini(prompt,{max:4096});out.innerHTML='<div class="lesson-body">'+mdToHtml(r)+"</div>";award(8,L("شرح حي من المختبر","A live explanation from the lab"))}catch(e){out.innerHTML='<p class="hint">'+esc(L("تعذّر الوصول إلى النموذج: ","Could not reach the model: ")+e.message+L(" — والمحاكاة وشرحها المدمج أمامك كما هما."," — the simulation and its built-in explanation are right here regardless."))+"</p>"}}function goAISetup(){show("assistant");setTimeout(function(){$("aiWizard").scrollIntoView({behavior:"smooth",block:"start"})},60)}function renderLabMatch(){var box=$("labMatch"),d=activeDoc();if(!d||!d.text){box.innerHTML="";return}var text=d.text.toLowerCase(),scored=LAB_ORDER.map(function(s){var hits=LAB_INFO[s].keys.split(" ").filter(function(k){return k.length>2&&text.indexOf(k.toLowerCase())>=0});return{sim:s,n:hits.length,hits:hits.slice(0,4)}}).filter(function(x){return x.n>=2}).sort(function(a,b){return b.n-a.n});if(!scored.length){box.innerHTML='<div class="idea" style="margin:0 0 18px"><b>'+L("منهجك لا يشبه محاكاة جاهزة بعد","Your syllabus does not match a ready simulation yet")+"</b>"+esc(L("قرأت «"+d.title+"» ولم أجد فيها موضوعاً من مواضيع المختبر السبعة. جرّب المختبر لمتعة الفهم، أو اسأل النموذج في أي محاكاة فيربطها بمادتك حيث يتقاطعان.","I read “"+d.title+"” and did not find one of the lab's seven topics in it. Enjoy the lab anyway, or ask the model inside any simulation and it will tie it to your material where they meet."))+"</div>";return}box.innerHTML='<div class="idea" style="margin:0 0 18px"><b>\uD83C\uDFAF '+L("قرأت منهجك، وهذه المحاكاة من صلبه","I read your syllabus, and this simulation is at its heart")+'</b><p style="margin-bottom:12px">'+esc(L("في «"+d.title+"» وجدت: "+scored[0].hits.join("، ")+".","In “"+d.title+"” I found: "+scored[0].hits.join(", ")+"."))+'</p><div class="row">'+scored.slice(0,3).map(function(x,i){return'<button class="btn '+(i?"btn-ghost":"btn-teal")+' btn-sm" type="button" data-sim="'+x.sim+'">'+LAB_INFO[x.sim].icon+" "+esc(tx(LAB_INFO[x.sim].title))+"</button>"}).join("")+"</div></div>";box.querySelectorAll("[data-sim]").forEach(function(b){b.onclick=function(){selectSim(b.getAttribute("data-sim"));$("labStage").scrollIntoView({behavior:"smooth",block:"center"})}})}function renderLabPicker(){$("labPicker").innerHTML=LAB_ORDER.map(function(s){var i=LAB_INFO[s];return'<button class="lab-pick" type="button" data-sim="'+s+'" aria-pressed="'+(LAB.sim===s)+'"><span class="lab-pick-icon" aria-hidden="true">'+i.icon+"</span><b>"+esc(tx(i.title))+"</b><small>"+esc(tx(i.sub))+"</small></button>"}).join("");$("labPicker").querySelectorAll("[data-sim]").forEach(function(b){b.onclick=function(){selectSim(b.getAttribute("data-sim"))}})}function selectSim(sim){LAB.sim=sim;LAB.rotX=LAB_VIEWS[sim][0];LAB.rotY=LAB_VIEWS[sim][1];LAB.zoom=1;resetLabState(sim);$("labTitle").textContent=LAB_INFO[sim].icon+"  "+tx(LAB_INFO[sim].title);$("labCanvas").setAttribute("aria-label",tx(LAB_INFO[sim].title)+". "+tx(LAB_INFO[sim].what));renderLabPicker();renderLabControls();renderLabExplain();paintLabReadouts();paintLabButtons()}function paintLabButtons(){$("labPlay").textContent=LAB.playing?L("⏸ إيقاف","⏸ Pause"):L("▶ تشغيل","▶ Play");$("labSpin").setAttribute("aria-pressed",LAB.auto?"true":"false");$("labSpin").textContent=L("دوران تلقائي","Auto-rotate");$("labLabels").setAttribute("aria-pressed",LAB.labels?"true":"false");$("labLabels").textContent=L("التسميات","Labels");$("labReset").textContent=L("من البداية","Reset");$("labHint").textContent=L("اسحب بإصبعك لتديرها، وقرّب بإصبعين أو بالزرين","Drag to turn it; pinch or use the buttons to zoom")}function sizeLabCanvas(){var cv=$("labCanvas"),box=cv.parentElement.getBoundingClientRect(),w=Math.max(280,box.width),h=clamp(w*0.72,340,560),dpr=Math.min(window.devicePixelRatio||1,1.5);cv.style.height=h+"px";cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);labCtx=cv.getContext("2d");labCtx.setTransform(dpr,0,0,dpr,0,0);labW=w;labH=h;labScale=Math.min(w/700,h/560)*1.06}function labFrame(now){if($("view-lab").hidden){LAB.raf=0;return}var dt=LAB.last?Math.min((now-LAB.last)/1000,0.06):0.016;LAB.last=now;if(LAB.auto&&LAB.playing&&!LAB.dragging)LAB.rotY+=dt*0.16;if(labCtx)LAB_DRAW[LAB.sim](dt);if(now-LAB.readoutAt>220){LAB.readoutAt=now;paintLabReadouts()}LAB.raf=requestAnimationFrame(labFrame)}function startLab(){if(!LAB.wired)wireLab();sizeLabCanvas();renderLessonLab();renderLabMatch();LAB.last=0;if(!LAB.raf)LAB.raf=requestAnimationFrame(labFrame)}function renderLab(){renderLessonLab();renderLabPicker();renderLabControls();renderLabExplain();paintLabReadouts();paintLabButtons();$("labTitle").textContent=LAB_INFO[LAB.sim].icon+"  "+tx(LAB_INFO[LAB.sim].title);renderLabMatch()}function wireLab(){LAB.wired=!0;var cv=$("labCanvas"),pointers={},pinch=0;cv.addEventListener("pointerdown",function(e){pointers[e.pointerId]={x:e.clientX,y:e.clientY};LAB.dragging=!0;cv.setPointerCapture(e.pointerId);var ids=Object.keys(pointers);if(ids.length===2)pinch=Math.hypot(pointers[ids[0]].x-pointers[ids[1]].x,pointers[ids[0]].y-pointers[ids[1]].y)});cv.addEventListener("pointermove",function(e){var p=pointers[e.pointerId];if(!p)return;var ids=Object.keys(pointers);if(ids.length===2){pointers[e.pointerId]={x:e.clientX,y:e.clientY};var d=Math.hypot(pointers[ids[0]].x-pointers[ids[1]].x,pointers[ids[0]].y-pointers[ids[1]].y);if(pinch)LAB.zoom=clamp(LAB.zoom*d/pinch,0.55,2.6);pinch=d;return}LAB.rotY+=(e.clientX-p.x)*0.009;LAB.rotX=clamp(LAB.rotX+(e.clientY-p.y)*0.007,-1.35,1.5);pointers[e.pointerId]={x:e.clientX,y:e.clientY}});["pointerup","pointercancel","pointerleave"].forEach(function(ev){cv.addEventListener(ev,function(e){delete pointers[e.pointerId];if(!Object.keys(pointers).length){LAB.dragging=!1;pinch=0}})});cv.addEventListener("wheel",function(e){if(!e.ctrlKey)return;e.preventDefault();LAB.zoom=clamp(LAB.zoom*(e.deltaY<0?1.1:0.9),0.55,2.6)},{passive:!1});cv.addEventListener("keydown",function(e){var used=!0;if(e.key==="ArrowRight")LAB.rotY+=0.14;else if(e.key==="ArrowLeft")LAB.rotY-=0.14;else if(e.key==="ArrowUp")LAB.rotX=clamp(LAB.rotX+0.1,-1.35,1.5);else if(e.key==="ArrowDown")LAB.rotX=clamp(LAB.rotX-0.1,-1.35,1.5);else if(e.key==="+"||e.key==="=")LAB.zoom=clamp(LAB.zoom*1.15,0.55,2.6);else if(e.key==="-")LAB.zoom=clamp(LAB.zoom*0.87,0.55,2.6);else if(e.key===" "){LAB.playing=!LAB.playing;paintLabButtons()}else used=!1;if(used)e.preventDefault()});$("labPlay").onclick=function(){LAB.playing=!LAB.playing;paintLabButtons()};$("labSpin").onclick=function(){LAB.auto=!LAB.auto;paintLabButtons()};$("labLabels").onclick=function(){LAB.labels=!LAB.labels;paintLabButtons()};$("labReset").onclick=function(){selectSim(LAB.sim)};$("labZoomIn").onclick=function(){LAB.zoom=clamp(LAB.zoom*1.2,0.55,2.6)};$("labZoomOut").onclick=function(){LAB.zoom=clamp(LAB.zoom*0.84,0.55,2.6)};var rt=null;window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){if(!$("view-lab").hidden)sizeLabCanvas()},160)})}
+/* ===== حوّل درسك إلى مختبر: PDF أو نص ← مشاهد تفاعلية متسلسلة =====
+   النموذج المدمج يرجع خطة JSON فقط، وهنا تُفحص كل قيمة قبل أن تلمس الشاشة:
+   لا كود ولا HTML ولا معادلات حرة من النموذج، بل أنواع مشاهد معروفة ومنزلقات
+   محدودة وعلاقة ضرب آمنة الأسس. وإن غاب النت أو فشل النموذج بُنيت المشاهد
+   على الجهاز من عناوين النص وجمله الأساسية حرفياً، بلا اختراع. */
+var LL_VISUALS=["orbit","particles","wave","flow","cycle","network","structure","forces"],
+ LL_EFFECTS=["speed","amount","distance","strength","spread","amplitude","size","progress"],
+ LL_COLORS={teal:"#2fc4a8",amber:"#f0b44a",sky:"#5db3e8",violet:"#a99ae0",rose:"#e07a63",green:"#7fc96b",slate:"#9db8b1"},
+ LL_COLOR_ORDER=["teal","amber","sky","violet","rose","green","slate"],
+ LL={mode:"pdf",title:"",text:"",file:null,busy:!1,status:"",plan:null,scene:0,values:{},answers:{},awarded:{},
+     playing:!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches),labels:!0,
+     rotX:.42,rotY:-.55,zoom:1,raf:0,last:0,time:0,dragging:!1,ctx:null,W:0,H:0,scale:1,css:!1};
+
+function llCss(){if(LL.css)return;LL.css=!0;var s=document.createElement("style");s.textContent=
+".ll-builder{border:1.5px solid var(--teal);border-radius:24px;background:var(--card);padding:24px;margin:0 0 22px}"+
+".ll-head{display:flex;gap:15px;align-items:flex-start;flex-wrap:wrap}.ll-head h3{font-size:1.35rem;font-weight:800;margin-bottom:4px}"+
+".ll-head p{color:var(--muted);max-width:44em}.ll-mark{width:56px;height:56px;border-radius:17px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;flex:none}"+
+".ll-mark svg{width:31px;height:31px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}"+
+".ll-badge{margin-inline-start:auto;background:var(--amber-soft);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:.84rem;font-weight:800}"+
+".ll-modes{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 14px}.ll-drop{display:block;border:2.5px dashed var(--line);border-radius:18px;padding:26px 18px;text-align:center;cursor:pointer;background:var(--bg);transition:border-color .15s,background .15s}"+
+".ll-drop:hover,.ll-drop.over{border-color:var(--teal);background:var(--teal-soft)}.ll-drop b{display:block;font-size:1.1rem;margin:7px 0 2px}.ll-drop p{color:var(--muted);font-size:.92rem}"+
+".ll-drop svg{width:46px;height:46px;stroke:var(--teal);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}"+
+".ll-file{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--teal-soft);border-radius:15px;padding:13px 16px;margin-top:12px}.ll-file b{overflow-wrap:anywhere}"+
+".ll-builder textarea{min-height:158px}.ll-actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:16px}.ll-actions .hint{flex:1;min-width:220px}"+
+".ll-status:empty{display:none}.ll-status{display:flex;gap:12px;align-items:center;background:var(--card2);border-radius:15px;padding:14px 17px;margin-top:16px;line-height:1.7}"+
+".ll-status.err{background:var(--rose-soft)}.ll-spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--teal);flex:none;animation:llspin .8s linear infinite}@keyframes llspin{to{transform:rotate(360deg)}}"+
+".ll-result{margin:0 0 30px}.ll-result-head{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:8px}.ll-result-head h3{font-size:1.5rem;font-weight:800}"+
+".ll-source{background:var(--sky-soft);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:.84rem;font-weight:800;white-space:nowrap}.ll-intro{color:var(--muted);max-width:52em;margin-bottom:16px}"+
+".ll-concepts{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px;margin:0 0 20px}.ll-concept{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}"+
+".ll-concept b{color:var(--teal);display:block;margin-bottom:3px}.ll-concept span{color:var(--muted);font-size:.9rem;line-height:1.65;display:block}"+
+".ll-scenes{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:9px;margin:0 0 16px}.ll-scene-btn{text-align:start;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;min-height:72px}"+
+".ll-scene-btn:hover{border-color:var(--teal)}.ll-scene-btn[aria-pressed='true']{border-color:var(--teal);background:var(--teal-soft)}.ll-scene-btn b{font-size:.95rem;line-height:1.5}.ll-scene-btn small{display:block;color:var(--muted);font-size:.78rem}"+
+".ll-num{width:29px;height:29px;border-radius:50%;background:var(--card2);color:var(--muted);display:grid;place-items:center;font-weight:800;flex:none}.ll-scene-btn[aria-pressed='true'] .ll-num{background:var(--teal);color:var(--teal-ink)}.ll-num.done{background:var(--amber);color:#2a1c02}"+
+".ll-layout{display:grid;grid-template-columns:1.68fr .88fr;gap:18px;align-items:start}.ll-stage canvas{display:block;width:100%;touch-action:none;cursor:grab}.ll-stage canvas:active{cursor:grabbing}"+
+".ll-legend{display:flex;gap:7px 14px;flex-wrap:wrap;padding:10px 15px;background:#0a2422;color:#cfe8e0;font-size:.86rem;font-weight:700}.ll-legend span{display:inline-flex;gap:7px;align-items:center}.ll-legend i{width:13px;height:13px;border-radius:50%;flex:none}"+
+".ll-controls{padding:20px}.ll-controls h4{margin:0 0 14px;font-size:1.05rem}.ll-readout{background:var(--deep);color:#eafff8;border-radius:18px;padding:16px 18px;margin:16px 0}.ll-readout span{display:block;color:#a9d3c9;font-size:.86rem}"+
+".ll-readout b{font-size:1.65rem;line-height:1.35;color:#ffd98a}.ll-readout small{display:block;color:#cfe8e0;margin-top:3px;line-height:1.6}"+
+".ll-explain{margin-top:18px}.ll-explain h3{margin-bottom:6px}.ll-goal{color:var(--teal);font-weight:800;margin-bottom:10px}"+
+".ll-evidence{background:var(--amber-soft);border-radius:15px;padding:14px 18px;margin:16px 0;line-height:1.8}.ll-evidence b{display:block;font-size:.86rem;margin-bottom:3px}"+
+".ll-nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}.ll-nav .hint{margin-inline:auto}"+
+".ll-ready{border-top:1px solid var(--line);padding-top:26px;margin:6px 0 16px}.ll-ready h3{font-size:1.3rem;font-weight:800;margin-bottom:4px}.ll-ready p{color:var(--muted)}"+
+"@media(max-width:860px){.ll-layout{grid-template-columns:1fr}.ll-builder{padding:18px}.ll-badge{margin-inline-start:0}}";
+ document.head.appendChild(s)}
+
+function llText(v,max){return String(v==null?"":v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g," ").replace(/\s+/g," ").trim().slice(0,max||400)}
+function llNum(v,lo,hi,fb){v=+v;return isFinite(v)?clamp(v,lo,hi):fb}
+function llScene(){return LL.plan?LL.plan.scenes[LL.scene]:null}
+function llSetCamera(){var s=llScene();if(!s)return;
+ var c={orbit:[.85,-.4],particles:[.34,-.5],wave:[.92,-.42],flow:[.26,-.2],cycle:[.55,-.34],network:[.34,-.5],structure:[.3,-.5],forces:[.16,-.3]}[s.visual]||[.42,-.55];
+ LL.rotX=c[0];LL.rotY=c[1];LL.zoom=1}
+function llVisualName(v){return {orbit:L("مدارات","Orbits"),particles:L("جسيمات","Particles"),wave:L("موجات","Waves"),flow:L("تدفق وخطوات","Flow"),cycle:L("دورة","Cycle"),network:L("شبكة علاقات","Network"),structure:L("بنية تُفكَّك","Structure"),forces:L("قوى وأسهم","Forces")}[v]||v}
+
+function renderLessonLab(){llCss();renderLabBuilder();renderLessonResult();
+ var r=$("labReadyHead");if(r)r.innerHTML='<div class="ll-ready"><h3>'+esc(L("المحاكاة السبع الجاهزة","The seven ready-made simulations"))+"</h3><p>"+
+ esc(L("هذه تبقى كما هي دائماً: معادلاتها حقيقية، وتشتغل على جهازك بعد أول فتح حتى بلا نت.","These stay exactly as they are: real equations, running on your device after the first open, even with no internet."))+"</p></div>"}
+
+function renderLabBuilder(){var box=$("labBuilder");if(!box)return;var d=activeDoc(),hasCurrent=!!(d&&d.text);
+ if(LL.mode==="current"&&!hasCurrent)LL.mode="pdf";
+ var modes=[["pdf",L("ملف PDF","A PDF file")],["text",L("نص ألصقه","Text I paste")]];
+ if(hasCurrent)modes.push(["current",L("مادتي المفتوحة","My open material")]);
+ var input="";
+ if(LL.mode==="pdf"){
+  input='<label class="ll-drop" id="llDrop" for="llFile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-7M9.5 13.5 12 11l2.5 2.5"/></svg><b>'+
+   esc(L("اختر ملف PDF من جهازك، أو اسحبه إلى هنا","Choose a PDF from your device, or drag it here"))+"</b><p>"+
+   esc(L("محاضرة، فصل من كتاب، ملخص أستاذك — أقرأ نصه على جهازك أولاً، ثم أصمم منه المشاهد.","A lecture, a book chapter, your teacher's notes — I read its text on your device first, then design the scenes from it."))+
+   '</p></label><input class="sr-only" type="file" id="llFile" accept=".pdf,application/pdf" aria-label="'+esc(L("ملف PDF","PDF file"))+'">'+
+   (LL.file?'<div class="ll-file"><b>'+esc(LL.file.name)+'</b><span class="hint">'+esc((LL.file.size/1048576).toFixed(1)+" MB")+
+    '</span><button class="btn btn-ghost btn-sm" type="button" id="llClearFile" style="margin-inline-start:auto">'+esc(L("إزالة","Remove"))+"</button></div>":"");
+ }else if(LL.mode==="text"){
+  input='<div style="margin-bottom:12px"><label class="fl" for="llTitleIn">'+esc(L("عنوان الدرس (اختياري)","Lesson title (optional)"))+
+   '</label><input type="text" id="llTitleIn" value="'+esc(LL.title)+'" placeholder="'+esc(L("مثال: قانون أوم والدوائر الكهربائية","For example: Ohm's law and electric circuits"))+'"></div>'+
+   '<label class="fl" for="llTextIn">'+esc(L("الصق نص الدرس","Paste the lesson text"))+'</label><textarea id="llTextIn" rows="7" placeholder="'+
+   esc(L("الصق فقرة علمية أو محاضرة كاملة هنا، وسأحوّل أفكارها إلى مشاهد تتحرك وتجرّب عليها بيدك…","Paste a science passage or a whole lecture here, and I will turn its ideas into scenes that move and that you can experiment on…"))+'">'+esc(LL.text)+
+   '</textarea><p class="hint" id="llCount" style="margin-top:7px"></p>';
+ }else{
+  input='<div class="ll-file" style="margin-top:0"><div><b>'+esc(d.title)+'</b><p class="hint">'+
+   esc(num(wordsOf(d.text).length)+" "+L("كلمة مفتوحة عندك الآن في المنصة","words open in the platform right now"))+"</p></div></div>";
+ }
+ box.innerHTML='<section class="ll-builder" aria-labelledby="llBuilderTitle"><div class="ll-head"><span class="ll-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 21 7.5v9L12 21.5 3 16.5v-9z"/><path d="M3 7.5 12 12.5l9-5M12 12.5v9"/></svg></span><div><h3 id="llBuilderTitle">'+
+  esc(L("حوّل درسك إلى مختبر","Turn your lesson into a lab"))+"</h3><p>"+
+  esc(L("ارفع PDF أو الصق نصاً، فيقرأه المختبر ويبني منه مشاهد متسلسلة: شرح مبسط، وأجسام تتحرك في فضاء ثلاثي الأبعاد، ومنزلقات تغيّر المتغيرات وترى النتيجة في لحظتها، وسؤال تحقق في كل مشهد.","Upload a PDF or paste text, and the lab reads it and builds a sequence of scenes from it: a plain explanation, bodies moving in 3D space, sliders that change the variables with the result in front of you, and a check question in every scene."))+
+  '</p></div><span class="ll-badge">PDF · '+esc(L("نص","text"))+'</span></div><div class="ll-modes" role="group" aria-label="'+esc(L("مصدر الدرس","Lesson source"))+'">'+
+  modes.map(function(m){return '<button class="chip" type="button" data-ll-mode="'+m[0]+'" aria-pressed="'+(LL.mode===m[0])+'">'+esc(m[1])+"</button>"}).join("")+
+  "</div>"+input+'<div class="ll-actions"><button class="btn btn-teal" type="button" id="llBuild"'+(LL.busy?" disabled":"")+">"+
+  esc(LL.busy?L("أبني مختبرك…","Building your lab…"):L("اصنع المختبر من درسي","Build the lab from my lesson"))+'</button><p class="hint">'+
+  esc(L("إن كان النت موجوداً صمّم النموذج المدمج المشاهد من نصك، وإن غاب بنيتها على جهازك من عناوين النص وجمله الأساسية. لن أخترع عليك معلومة في الحالتين.","With a connection, the built-in model designs the scenes from your text; without one, I build them on your device from the text's headings and key sentences. Either way, I will not invent facts for you."))+
+  '</p></div><div class="ll-status'+(LL.statusErr?" err":"")+'" id="llStatus" aria-live="polite">'+(LL.status||"")+"</div></section>";
+ box.querySelectorAll("[data-ll-mode]").forEach(function(b){b.onclick=function(){LL.mode=b.getAttribute("data-ll-mode");LL.status="";LL.statusErr=!1;renderLabBuilder()}});
+ $("llBuild").onclick=llBuild;
+ if(LL.mode==="pdf"){
+  var fi=$("llFile"),dz=$("llDrop");
+  fi.onchange=function(){llPickFile(this.files[0]);this.value=""};
+  ["dragenter","dragover"].forEach(function(e){dz.addEventListener(e,function(ev){ev.preventDefault();dz.classList.add("over")})});
+  ["dragleave","drop"].forEach(function(e){dz.addEventListener(e,function(ev){ev.preventDefault();dz.classList.remove("over")})});
+  dz.addEventListener("drop",function(ev){llPickFile((ev.dataTransfer.files||[])[0])});
+  if($("llClearFile"))$("llClearFile").onclick=function(){LL.file=null;renderLabBuilder()};
+ }else if(LL.mode==="text"){
+  var paint=function(){var n=wordsOf(LL.text).length;$("llCount").textContent=LL.text.trim()?num(n)+" "+L("كلمة جاهزة","words ready")+(n<25?L(" — أحتاج 25 كلمة على الأقل لأبني مشاهد تستحقك"," — I need at least 25 words to build scenes worth your time"):""):""};
+  $("llTitleIn").oninput=function(){LL.title=this.value};
+  $("llTextIn").oninput=function(){LL.text=this.value;paint()};
+  paint();
+ }}
+function llPickFile(f){if(!f)return;
+ if(!/\.pdf$/i.test(f.name)&&f.type!=="application/pdf"){LL.status=esc(L("هذا المدخل للـPDF وحده. إن كان درسك بصيغة أخرى فارفعه من الرئيسية ثم عد واختر «مادتي المفتوحة»، أو الصق نصه هنا.","This entrance is for PDFs alone. If your lesson is in another format, upload it from the home page and come back for “My open material”, or paste its text here."));LL.statusErr=!0;renderLabBuilder();return}
+ LL.file=f;LL.status="";LL.statusErr=!1;renderLabBuilder()}
+function llSay(msg,err,busy){LL.status=(busy?'<span class="ll-spin" aria-hidden="true"></span>':"")+"<span>"+esc(msg)+"</span>";LL.statusErr=!!err;
+ var el=$("llStatus");if(el){el.className="ll-status"+(err?" err":"");el.innerHTML=LL.status}}
+
+/* ---------- جمع النص، ثم النموذج أو الجهاز ---------- */
+async function llBuild(){if(LL.busy)return;LL.busy=!0;renderLabBuilder();
+ try{
+  var title="",text="",kind="",existing=null;
+  if(LL.mode==="pdf"){
+   if(!LL.file)throw Error(L("اختر ملف PDF أولاً، أو بدّل إلى «نص ألصقه» إن كان الدرس في يدك نصاً.","Choose a PDF first, or switch to “Text I paste” if the lesson is already in your hands as text."));
+   if(LL.file.size>25*1048576)throw Error(L("هذا الملف أكبر من 25 ميغابايت، وقراءته على الهاتف قد تعلّق الصفحة. ارفع فصلاً واحداً منه أو نسخة أخف.","This file is over 25 MB, and reading it on a phone could hang the page. Upload one chapter of it, or a lighter copy."));
+   llSay(L("أقرأ نص الـPDF على جهازك…","Reading the PDF's text on your device…"),!1,!0);
+   title=LL.file.name.replace(/\.pdf$/i,"").replace(/[_-]+/g," ").trim();
+   text=await extractPDF(await LL.file.arrayBuffer());kind="PDF";
+   if(wordsOf(text).length<25)throw Error(L("لم أجد نصاً يُقرأ في هذا الـPDF — غالباً صفحاته صور ممسوحة بلا طبقة نص. جرّب نسخة نصية، أو الصق النص هنا بنفسك.","I could not find readable text in this PDF — its pages are probably scanned images with no text layer. Try a text copy, or paste the text here yourself."));
+  }else if(LL.mode==="text"){
+   text=LL.text.trim();kind=L("نص","Text");
+   if(wordsOf(text).length<25)throw Error(L("النص قصير بعد. الصق فقرة كاملة على الأقل — 25 كلمة فأكثر — حتى تخرج المشاهد من أفكار حقيقية لا من تخمين.","That is too short still. Paste at least a full passage — 25 words or more — so the scenes come from real ideas, not guesses."));
+   title=LL.title.trim()||llGuessTitle(text);
+  }else{
+   var d=activeDoc();if(!d||!d.text)throw Error(L("لا مادة مفتوحة الآن. ارفع PDF أو الصق نصاً هنا.","No material is open right now. Upload a PDF or paste text here."));
+   existing=d;title=d.title;text=d.text;kind=d.kind||"";
+  }
+  text=cleanText(text);
+  var A=analyse(text,title),plan=null,why="";
+  if(navigator.onLine===!1)why=L("لا نت الآن","no connection right now");
+  else if(!aiOn())why=L("النموذج غير مفعّل","the model is not switched on");
+  else{
+   llSay(L("النموذج المدمج يقرأ درسك ويصمم المشاهد والمنزلقات والأسئلة… على نت ضعيف قد يأخذ هذا نحو دقيقة، فلا تغلق الصفحة.","The built-in model is reading your lesson and designing the scenes, sliders and questions… on a weak connection this can take about a minute, so keep the page open."),!1,!0);
+   try{plan=await llModelPlan(A,title)}catch(e){why=(e&&e.message)||L("تعذّر الوصول إلى النموذج","the model could not be reached")}
+  }
+  if(!plan){
+   llSay(L("أبني المشاهد على جهازك من نصك نفسه…","Building the scenes on your device, from your own text…"),!1,!0);
+   plan=llLocalPlan(A,title);plan.localWhy=why;
+  }
+  if(!existing){
+   var same=S.docs.filter(function(x){return x.text===text})[0];
+   if(same)setActive(same.id);else setActive(addDoc(title,kind,text).id);
+  }
+  LL.plan=plan;LL.scene=0;LL.values={};LL.answers={};LL.awarded={};LL.time=0;llSetCamera();
+  plan.scenes.forEach(function(s,i){LL.values[i]={};s.controls.forEach(function(c){LL.values[i][c.id]=c.value})});
+  LL.busy=!1;LL.status="";LL.statusErr=!1;renderLabBuilder();renderLessonResult();
+  award(20,L("درسك صار مختبراً يتحرك","Your lesson became a moving lab"));
+  var out=$("labGenerated");if(out)out.scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(e){LL.busy=!1;renderLabBuilder();llSay((e&&e.message)||L("ما اكتمل البناء. جرّب مرة أخرى.","The build did not finish. Try again."),!0)}}
+function llGuessTitle(text){var first=String(text).split(/\n+/).map(function(x){return x.trim()}).filter(Boolean)[0]||"";
+ return first.length<=80&&wordsOf(first).length<=10?first.replace(/[:：]$/,""):L("درس من نصك","A lesson from your text")}
+
+/* وسيط المنصة يقتطع الطلب عند 12000 حرف، فالمادة الطويلة تصل مختارات
+   ممثلة: العناوين كلها والجمل الأساسية من كل قسم، لا أول الصفحات فقط. */
+function llDigest(A){
+ if(A.text.length<=7000)return {text:A.text,full:!0};
+ var secs=A.sections.slice();
+ if(secs.length>16){var picked=[];for(var i=0;i<16;i++)picked.push(secs[Math.round(i*(secs.length-1)/15)]);secs=picked}
+ var per=Math.max(260,Math.floor(6600/Math.max(1,secs.length)));
+ var parts=secs.map(function(s){
+  var key=(s.key||[]).map(function(k){return k.text}).join(" ");
+  var body=s.body.slice(0,Math.max(0,per-key.length-40));
+  return ("## "+s.title+"\n"+key+(body?"\n"+body:"")).slice(0,per+80)});
+ return {text:parts.join("\n\n").slice(0,7000),full:!1}}
+
+async function llModelPlan(A,title){
+ var dg=llDigest(A),n=A.words<350?3:A.words<1400?4:5;
+ var prompt="حوّل درس الطالب التالي إلى خطة مختبر تفاعلي ثلاثي الأبعاد، وأعد JSON فقط بهذا الشكل بالضبط:\n"+
+ '{"title":"...","intro":"جملة أو جملتان","concepts":[{"term":"...","meaning":"شرح قصير"}],'+
+ '"scenes":[{"title":"...","goal":"ما سيفهمه الطالب","explanation":"شرح مبسط 55 إلى 95 كلمة","visual":"orbit|particles|wave|flow|cycle|network|structure|forces",'+
+ '"keywords":["كلمات حرفية من النص"],"entities":[{"label":"اسم قصير","role":"center|actor|input|output|medium|obstacle","color":"teal|amber|sky|violet|rose|green|slate","size":1}],'+
+ '"controls":[{"id":"a","label":"المتغير","unit":"الوحدة","min":1,"max":10,"step":0.5,"value":5,"effect":"speed|amount|distance|strength|spread|amplitude|size|progress","visualDirection":1}],'+
+ '"result":{"label":"النتيجة المحسوبة","unit":"الوحدة","base":100,"decimals":1,"factors":[{"control":"a","exponent":1,"reference":5}]},'+
+ '"experiment":"تجربة يجريها بيده على منزلق واحد وما يتوقعه","watch":"ماذا يتغير في الصورة","scaleNote":"تنبيه المقياس إن لزم أو سلسلة فارغة",'+
+ '"question":{"prompt":"...","choices":["...","...","..."],"answer":0,"why":"لماذا"}}]}\n\n'+
+ "القواعد: "+n+" مشاهد متسلسلة، كل مشهد فكرة واحدة من الدرس بترتيبه، و4 إلى 7 مفاهيم. "+
+ "التزم بالنص وحده: لا حقائق ولا أرقام من خارجه. إن ذكر النص قانوناً أو قيماً فاستخدمها كما هي في المنزلقات والنتيجة؛ وإن كان كيفياً فاجعل القيم نسبية (1 إلى 10 أو 0 إلى 100)، وسمّ النتيجة مؤشراً نسبياً، وقل ذلك صراحة في scaleNote. "+
+ "النتيجة تُحسب عندي بهذه العلاقة وحدها: base مضروبة في (قيمة كل منزلق ÷ reference) مرفوعة إلى exponent، فاختر base قيمة النتيجة عندما تكون المنزلقات عند reference (واجعلها قيم البداية عادة)، والأسس المسموحة -2 و-1 و-0.5 و0.5 و1 و2 فقط، وmin أكبر من صفر لأي منزلق في العلاقة. "+
+ "منزلقان أو ثلاثة في المشهد، متغيرات حقيقية من الدرس، وeffect يصف أثره البصري، وvisualDirection تساوي -1 إن كان رفع المنزلق يُنقص ذلك الأثر (كالمقاومة مع سرعة التيار). "+
+ "اختر visual بحسب طبيعة الفكرة: مدارات للدوران والجاذبية، جسيمات للغاز والانتشار والحرارة، موجات للصوت والضوء والاهتزاز، تدفق للخطوات والانتقال، دورة لما يتكرر، بنية لما يتكون من أجزاء، قوى للدفع والاحتكاك، وشبكة للعلاقات. "+
+ "3 إلى 6 كيانات بأسماء قصيرة من الدرس، وkeywords كلمات أو عبارات حرفية من النص أجد بها الجملة الأصلية. "+
+ "سؤال تحقق واحد لكل مشهد من النص، بثلاثة خيارات معقولة وواحد صحيح، وwhy تشرح السبب. "+
+ (lang==="en"?"كل ما يقرأه الطالب بالإنجليزية. ":"كل ما يقرأه الطالب بالعربية الفصحى المبسطة. ")+
+ (dg.full?"":"تنبيه: ما يلي مختارات ممثلة من ملف طويل (عناوين أقسامه وجمله الأساسية)، فابنِ على ما فيها فقط. ")+
+ "\n\nعنوان الدرس: "+title+"\n\nالنص:\n\"\"\"\n"+dg.text+"\n\"\"\"";
+ var raw=await Promise.race([gemini(prompt,{json:!0,max:8192,temp:.25}),
+   new Promise(function(_,rej){setTimeout(function(){rej(Error(L("تأخر النموذج أكثر من دقيقة","the model took over a minute")))},60000)})]);
+ var plan=llValidatePlan(llParseJSON(raw),A,title);
+ if(!plan)throw Error(L("رجع النموذج بخطة لم تجتز الفحص","the model's plan did not pass inspection"));
+ plan.source="model";return plan}
+function llParseJSON(raw){var s=String(raw||"").replace(/```(?:json)?/gi,"").trim();
+ var a=s.indexOf("{"),b=s.lastIndexOf("}");if(a<0||b<=a)return null;
+ try{return JSON.parse(s.slice(a,b+1))}catch(e){return null}}
+
+/* الفحص: كل ما يأتي من النموذج يُعامل كبيانات لا كتعليمات. */
+function llValidatePlan(p,A,title){
+ if(!p||typeof p!=="object"||!Array.isArray(p.scenes))return null;
+ var concepts=(Array.isArray(p.concepts)?p.concepts:[]).slice(0,7).map(function(c){
+   return {term:llText(c&&c.term,60),meaning:llText(c&&c.meaning,300)}}).filter(function(c){return c.term&&c.meaning});
+ if(concepts.length<2)concepts=llLocalConcepts(A);
+ var usedEvidence={},scenes=[];
+ p.scenes.slice(0,6).forEach(function(s,si){
+  if(!s||typeof s!=="object")return;
+  var st=llText(s.title,90),ex=llText(s.explanation,1100);
+  if(!st||ex.length<40)return;
+  var visual=LL_VISUALS.indexOf(s.visual)>=0?s.visual:llGuessVisual(st+" "+ex);
+  var keywords=(Array.isArray(s.keywords)?s.keywords:[]).slice(0,6).map(function(k){return llText(k,50)}).filter(Boolean);
+  var entities=(Array.isArray(s.entities)?s.entities:[]).slice(0,6).map(function(e,i){
+    return {label:llText(e&&e.label,34),role:["center","actor","input","output","medium","obstacle"].indexOf(e&&e.role)>=0?e.role:"actor",
+      color:LL_COLORS[e&&e.color]?e.color:LL_COLOR_ORDER[i%LL_COLOR_ORDER.length],size:llNum(e&&e.size,1,5,3)}}).filter(function(e){return e.label});
+  if(entities.length<2)entities=llEntities(keywords.concat(concepts.map(function(c){return c.term})).concat([st]));
+  var ids={},controls=(Array.isArray(s.controls)?s.controls:[]).slice(0,3).map(function(c,i){
+    if(!c||typeof c!=="object")return null;
+    var id=/^[a-z]$/.test(String(c.id||""))&&!ids[c.id]?c.id:"abc".split("").filter(function(x){return !ids[x]})[0]||"a";ids[id]=1;
+    var min=llNum(c.min,-100000,100000,1),max=llNum(c.max,-100000,100000,10);
+    if(max<=min){min=1;max=10}
+    var step=llNum(c.step,0,Math.abs(max-min),(max-min)/20);if(!(step>0))step=(max-min)/20;
+    return {id:id,label:llText(c.label,60)||L("متغير","Variable")+" "+(i+1),unit:llText(c.unit,24),min:min,max:max,step:step,
+      value:llNum(c.value,min,max,(min+max)/2),effect:LL_EFFECTS.indexOf(c.effect)>=0?c.effect:"speed",
+      visualDirection:+c.visualDirection===-1?-1:1}}).filter(Boolean);
+  if(!controls.length)controls=llLocalControls(visual);
+  var r=s.result&&typeof s.result==="object"?s.result:{};
+  var factors=(Array.isArray(r.factors)?r.factors:[]).slice(0,3).map(function(f){
+    var c=controls.filter(function(x){return x.id===(f&&f.control)})[0];if(!c)return null;
+    var exp=[-2,-1,-.5,.5,1,2].indexOf(+f.exponent)>=0?+f.exponent:1;
+    var ref=+f.reference;if(!isFinite(ref)||ref<=0)ref=Math.abs(c.value)||1;
+    if(c.min<=0)c.min=Math.max(c.step,Math.abs(ref)/50||.1);
+    if(c.max<=c.min)c.max=c.min*10;
+    c.value=clamp(c.value,c.min,c.max);
+    return {control:c.id,exponent:exp,reference:ref}}).filter(Boolean);
+  if(!factors.length)factors=[{control:controls[0].id,exponent:1,reference:controls[0].value||1}];
+  var result={label:llText(r.label,70)||L("مؤشر المشهد النسبي","Relative scene index"),unit:llText(r.unit,24),
+    base:isFinite(+r.base)&&+r.base!==0?clamp(+r.base,-1e9,1e9):100,decimals:Math.round(llNum(r.decimals,0,3,1)),factors:factors};
+  var evidence=llEvidence(A,keywords.concat([st]),usedEvidence);
+  var q=s.question&&typeof s.question==="object"?s.question:{};
+  var choices=(Array.isArray(q.choices)?q.choices:[]).slice(0,4).map(function(c){return llText(c,240)}).filter(Boolean);
+  var question=null;
+  if(llText(q.prompt,300)&&choices.length>=3&&new Set(choices).size===choices.length){
+    var ans=Math.round(+q.answer);
+    if(ans>=0&&ans<choices.length)question={prompt:llText(q.prompt,300),choices:choices,answer:ans,why:llText(q.why,420)||evidence};
+  }
+  if(!question)question=llLocalQuestion(evidence,A,si);
+  scenes.push({title:st,goal:llText(s.goal,220),explanation:ex,visual:visual,entities:entities,controls:controls,result:result,
+    experiment:llText(s.experiment,360),watch:llText(s.watch,300),scaleNote:llText(s.scaleNote,300),evidence:evidence,question:question});
+ });
+ if(scenes.length<2)return null;
+ return {title:llText(p.title,110)||title,intro:llText(p.intro,420),concepts:concepts,scenes:scenes,source:"model"}}
+
+function llEvidence(A,keywords,used){
+ var best=null,bestScore=-1;
+ A.sentences.forEach(function(sn,i){
+  var low=sn.text.toLowerCase(),score=sn.score||0;
+  keywords.forEach(function(k){if(k&&low.indexOf(String(k).toLowerCase())>=0)score+=6});
+  if(used&&used[i])score-=8;
+  if(score>bestScore){bestScore=score;best={i:i,text:sn.text}}});
+ if(!best)return A.text.slice(0,240);
+ if(used)used[best.i]=1;
+ return best.text.slice(0,420)}
+function llGoodTerm(t){t=llText(t,40);if(t.length<3)return !1;
+ var bad="فإن وإن إن أن إذا كلما عندما حيث لذلك ثم أما زاد زادت يزداد تزداد قل قلت يقل تقل كان كانت يكون تكون يمر تمر يحدث تحدث يوجد توجد يصبح تصبح بقي بقيت ثابتة ثابتاً طرفيها طرفيه نفسه نفسها فيها فيه منها منه بها به لها له عليها عليه إليها إليه بينهما أحدهما غيرها غيره ذاته ذاتها فعلاً أيضاً كثيراً قليلاً جداً أكثر أقل بوحدة وحدة ضاعفنا يستخدم تستخدم يقاس تقاس يسمى تسمى يقصد تعني يعني يعتبر تعتبر".split(" ");
+ if(t.split(" ").some(function(w){return bad.indexOf(w)>=0}))return !1;
+ if(/^(و|ف)?(إنّ?|أنّ?|إذا|كلما|عندما|حيث|لذلك|ثم|أما|لا|ما|لم|لن)\b/.test(t))return !1;
+ return !0}
+function llLocalConcepts(A){var seen={},out=[];
+ A.concepts.forEach(function(c){if(out.length>=6||!llGoodTerm(c.term))return;
+  var k=c.text.slice(0,80);if(seen[k])return;seen[k]=1;
+  out.push({term:c.term,meaning:c.text.slice(0,300)})});
+ return out.length?out:A.concepts.slice(0,4).map(function(c){return {term:c.term,meaning:c.text.slice(0,300)}})}
+function llEntities(labels){var seen={},out=[];
+ labels.forEach(function(x){var t=llText(x,34);if(!t||seen[t])return;seen[t]=1;
+  out.push({label:t,role:out.length?"actor":"center",color:LL_COLOR_ORDER[out.length%LL_COLOR_ORDER.length],size:out.length?3:4})});
+ return out.slice(0,6)}
+function llGuessVisual(t){t=String(t).toLowerCase();
+ var rules=[["orbit","مدار كوكب شمس قمر جاذبية يدور دوران إلكترون نواة فلك orbit planet gravity moon electron nucleus"],
+  ["wave","موجة موجات تردد طول موجي صوت ضوء اهتزاز انعكاس انكسار wave frequency wavelength sound light vibration"],
+  ["particles","جزيء جزيئات غاز حرارة ضغط جسيم انتشار ذرات تبخر تكاثف molecule gas pressure particle diffusion heat temperature"],
+  ["cycle","دورة يتكرر تبخر تكاثف هطول cycle repeats"],
+  ["forces","قوة قوى دفع سحب احتكاك تسارع نيوتن وزن شد force friction acceleration newton push pull"],
+  ["structure","خلية طبقة طبقات يتكون بنية أجزاء عضية غشاء cell layer structure consists membrane organelle"],
+  ["flow","تيار يتدفق تدفق ينتقل انتقال يمر خطوات عملية دائرة كهرباء دم ماء current flow transfer process circuit blood"]];
+ var best="network",n=0;
+ rules.forEach(function(r){var c=r[1].split(" ").filter(function(k){return t.indexOf(k)>=0}).length;if(c>n){n=c;best=r[0]}});
+ return best}
+function llLocalControls(visual){
+ var second={orbit:[L("بعد المدارات في العرض","Orbit distance in the view"),"distance"],
+  particles:[L("عدد الجسيمات الظاهرة","Particles shown"),"amount"],
+  wave:[L("سعة الموجة في العرض","Wave amplitude in the view"),"amplitude"],
+  flow:[L("عدد الدفعات المتحركة","Moving packets"),"amount"],
+  cycle:[L("اتساع الدورة","Cycle spread"),"spread"],
+  network:[L("تباعد العناصر","Element spread"),"spread"],
+  structure:[L("تفكيك البنية","Pull the structure apart"),"spread"],
+  forces:[L("طول أسهم القوى","Force arrow length"),"strength"]}[visual]||[L("تباعد العناصر","Element spread"),"spread"];
+ return [{id:"a",label:L("سرعة الحركة في العرض","Motion speed in the view"),unit:L("نسبي","relative"),min:1,max:10,step:.5,value:5,effect:"speed",visualDirection:1},
+         {id:"b",label:second[0],unit:L("نسبي","relative"),min:1,max:10,step:.5,value:5,effect:second[1],visualDirection:1}]}
+
+/* ---------- البناء على الجهاز: نص الطالب حرفياً ---------- */
+function llLocalPlan(A,title){
+ var groups=[];
+ if(A.sections.length>=3){
+  var n=Math.min(5,A.sections.length);
+  for(var i=0;i<n;i++){
+   var from=Math.floor(i*A.sections.length/n),to=Math.max(from+1,Math.floor((i+1)*A.sections.length/n));
+   var secs=A.sections.slice(from,to);
+   groups.push({title:secs[0].title,body:secs.map(function(s){return s.body}).join("\n"),
+     key:secs.reduce(function(a,s){return a.concat((s.key||[]).map(function(k){return k.text}))},[]),
+     terms:secs.reduce(function(a,s){return a.concat((s.terms||[]).map(function(t){return t.term}))},[])});
+  }
+ }else{
+  var sents=A.sentences.map(function(s){return s.text});
+  if(!sents.length)sents=[A.text.slice(0,400)];
+  var m=clamp(Math.ceil(sents.length/3),1,4);if(sents.length>=6)m=Math.max(3,m);
+  for(var j=0;j<m;j++){
+   var part=sents.slice(Math.floor(j*sents.length/m),Math.max(Math.floor(j*sents.length/m)+1,Math.floor((j+1)*sents.length/m)));
+   if(!part.length)continue;
+   var body=part.join(" ");
+   groups.push({title:(A.sections[0]&&m===1?A.sections[0].title:L("الجزء ","Part ")+(j+1)),body:body,key:part,
+     terms:A.concepts.filter(function(c){return body.indexOf(c.term)>=0}).map(function(c){return c.term})});
+  }
+ }
+ var scenes=groups.map(function(g,i){
+  var terms=g.terms.filter(function(t,k){return g.terms.indexOf(t)===k&&llGoodTerm(t)});
+  if(terms.length<4)terms=terms.concat(A.concepts.map(function(c){return c.term}).filter(llGoodTerm)).filter(function(t,k,a){return a.indexOf(t)===k});
+  terms=terms.slice(0,5);if(terms.length<3&&g.title)terms=[g.title].concat(terms);
+  var visual=llGuessVisual(g.title+" "+g.body.slice(0,1200));
+  var key=g.key.filter(Boolean).slice(0,3);
+  var evidence=(key[0]||g.body.slice(0,300)).slice(0,420);
+  return {title:llText(g.title,90)||L("الجزء ","Part ")+(i+1),
+   goal:terms.length?L("تتبّع كيف تجتمع مفاهيم هذا الجزء: ","Follow how this part's concepts fit together: ")+terms.slice(0,3).join(L("، ",", ")):"",
+   explanation:key.join(" ")||g.body.slice(0,700),visual:visual,
+   entities:llEntities(terms.length?terms:[g.title]),controls:llLocalControls(visual),
+   result:{label:L("إيقاع النموذج البصري","Visual model pace"),unit:L("نسبي","relative"),base:100,decimals:0,
+     factors:[{control:"a",exponent:1,reference:5},{control:"b",exponent:.5,reference:5}]},
+   experiment:L("حرّك منزلقاً واحداً فقط وانظر ما الذي يتغير في الصورة، ثم أعده وجرّب الثاني. بعدها اقرأ جملة نصك تحت المشهد واربطها بما رأيت.","Move one slider only and watch what changes in the picture, then put it back and try the second. Then read your text's own sentence under the scene and tie it to what you saw."),
+   watch:"",scaleNote:L("بُني هذا المشهد على جهازك بلا نموذج، فالمنزلقات تغيّر نموذج العرض وحده ولا تدّعي قيماً علمية؛ الشرح والسؤال من كلمات نصك نفسها.","This scene was built on your device with no model, so the sliders change the visual model alone and claim no scientific values; the explanation and question come from your text's own words."),
+   evidence:evidence,question:llLocalQuestion(evidence,A,i,g.body)};
+ });
+ return {title:title,intro:L("بنيت هذه المشاهد من عناوين نصك وجمله الأساسية، بالترتيب الذي جاءت فيه. امشِ فيها مشهداً مشهداً، وجرّب المنزلقات بيدك، وأجب عن سؤال كل مشهد قبل أن تمضي.","I built these scenes from your text's headings and key sentences, in the order they came. Walk through them one scene at a time, try the sliders yourself, and answer each scene's question before you move on."),
+  concepts:llLocalConcepts(A),scenes:scenes,source:"local"}}
+function llLocalQuestion(sentence,A,seed,body){
+ sentence=String(sentence||"").slice(0,420);
+ var terms=A.concepts.map(function(c){return c.term}).filter(function(t){return t.length>2&&llGoodTerm(t)});
+ var inS=terms.filter(function(t){return sentence.indexOf(t)>=0}).sort(function(a,b){return b.length-a.length});
+ if(inS.length){
+  var term=inS[0],others=terms.filter(function(t){return t!==term&&sentence.indexOf(t)<0});
+  if(others.length>=2){
+   var choices=shuffle([term,others[seed%others.length],others[(seed+2)%others.length]===others[seed%others.length]?others[(seed+1)%others.length]:others[(seed+2)%others.length]]);
+   choices=choices.filter(function(c,i){return choices.indexOf(c)===i});
+   if(choices.length===3)return {prompt:L("أكمل الجملة كما جاءت في نصك: ","Complete the sentence as your text has it: ")+sentence.replace(term,"____"),
+     choices:choices,answer:choices.indexOf(term),why:sentence};
+  }
+ }
+ var pool=A.sentences.map(function(s){return s.text.slice(0,300)}).filter(function(t){return t&&t!==sentence&&(!body||body.indexOf(t.slice(0,60))<0)});
+ if(pool.length<2)pool=A.sentences.map(function(s){return s.text.slice(0,300)}).filter(function(t){return t&&t!==sentence});
+ var picks=[];for(var i=0;i<pool.length&&picks.length<2;i++){var c=pool[(seed*2+i*3)%pool.length];if(picks.indexOf(c)<0)picks.push(c)}
+ while(picks.length<2)picks.push(L("لم يرد هذا في نصك","This did not appear in your text")+(picks.length?" "+(picks.length+1):""));
+ var all=shuffle([sentence].concat(picks));
+ return {prompt:L("أي جملة جاءت في هذا الجزء من نصك؟","Which sentence came in this part of your text?"),choices:all,answer:all.indexOf(sentence),why:sentence}}
+
+/* ---------- عرض المختبر المولّد ---------- */
+function llResultValue(scene,values){
+ var v=scene.result.base;
+ scene.result.factors.forEach(function(f){
+  var x=+values[f.control];if(!isFinite(x)||x===0)x=f.reference;
+  v*=Math.pow(Math.abs(x/f.reference),f.exponent)*(x/f.reference<0?-1:1)});
+ return isFinite(v)?v:scene.result.base}
+function llFmt(v,d){var a=Math.abs(v);
+ if(a>=10000||(a>0&&a<.01))return v.toExponential(2);
+ return Number(v.toFixed(d==null?1:d)).toLocaleString(lang==="en"?"en-US":"ar-EG-u-nu-latn",{maximumFractionDigits:d==null?1:d})}
+function llParams(scene,values){
+ var p={speed:.5,amount:.5,distance:.5,strength:.5,spread:.5,amplitude:.5,size:.5,progress:.5},seen={};
+ scene.controls.forEach(function(c){
+  var t=(clamp(+values[c.id],c.min,c.max)-c.min)/(c.max-c.min);
+  if(c.visualDirection===-1)t=1-t;
+  if(seen[c.effect])p[c.effect]=(p[c.effect]+t)/2;else{p[c.effect]=t;seen[c.effect]=1}});
+ return p}
+
+function renderLessonResult(){
+ var box=$("labGenerated");if(!box)return;
+ if(LL.raf){cancelAnimationFrame(LL.raf);LL.raf=0}
+ if(!LL.plan){box.innerHTML="";return}
+ var p=LL.plan,s=llScene(),values=LL.values[LL.scene],answered=Object.keys(LL.answers).length;
+ var sourceBadge=p.source==="model"?L("صمّمه النموذج المدمج من نصك","Designed by the built-in model from your text")
+   :L("بُني على جهازك من نصك","Built on your device from your text")+(p.localWhy?" · "+llText(p.localWhy,80):"");
+ box.innerHTML='<section class="ll-result" aria-labelledby="llPlanTitle"><div class="ll-result-head"><h3 id="llPlanTitle">'+esc(p.title)+
+  '</h3><span class="ll-source">'+esc(sourceBadge)+"</span></div>"+
+  (p.intro?'<p class="ll-intro">'+esc(p.intro)+"</p>":"")+
+  (p.concepts.length?'<div class="ll-concepts">'+p.concepts.map(function(c){return '<div class="ll-concept"><b>'+esc(c.term)+"</b><span>"+esc(c.meaning)+"</span></div>"}).join("")+"</div>":"")+
+  '<div class="ll-scenes" role="group" aria-label="'+esc(L("مشاهد الدرس","Lesson scenes"))+'">'+
+  p.scenes.map(function(x,i){return '<button class="ll-scene-btn" type="button" data-ll-scene="'+i+'" aria-pressed="'+(i===LL.scene)+'"><span class="ll-num'+(LL.answers[i]?" done":"")+'">'+(LL.answers[i]?"✓":i+1)+"</span><span><b>"+esc(x.title)+"</b><small>"+esc(llVisualName(x.visual))+"</small></span></button>"}).join("")+"</div>"+
+  '<div class="ll-layout"><div class="lab-stage ll-stage"><div class="lab-stage-head"><b>'+esc(L("المشهد ","Scene ")+(LL.scene+1)+" / "+p.scenes.length+" · "+s.title)+
+  '</b><span class="hint">'+esc(L("اسحب لتديره","Drag to turn it"))+'</span></div><canvas id="llCanvas" tabindex="0" role="img" aria-label="'+esc(s.title+". "+s.explanation.slice(0,220))+'"></canvas>'+
+  '<div class="ll-legend">'+s.entities.map(function(e){return '<span><i style="background:'+LL_COLORS[e.color]+'"></i>'+esc(e.label)+"</span>"}).join("")+"</div>"+
+  '<div class="lab-bar"><button class="chip" type="button" id="llPlay"></button><button class="chip" type="button" id="llLabels" aria-pressed="'+LL.labels+'">'+esc(L("التسميات","Labels"))+
+  '</button><button class="chip" type="button" id="llView">'+esc(L("أعد زاوية النظر","Reset the view"))+'</button><span class="lab-zoom"><button class="chip" type="button" id="llZoomOut" aria-label="'+esc(L("تصغير","Zoom out"))+'">−</button><button class="chip" type="button" id="llZoomIn" aria-label="'+esc(L("تكبير","Zoom in"))+'">+</button></span></div></div>'+
+  '<aside class="panel ll-controls"><h4>'+esc(L("غيّر المتغيرات بيدك","Change the variables yourself"))+"</h4>"+
+  s.controls.map(function(c){return '<div class="lab-ctl"><label class="fl" for="llc-'+c.id+'">'+esc(c.label)+' — <b id="llco-'+c.id+'"></b></label><input type="range" id="llc-'+c.id+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+values[c.id]+'"></div>'}).join("")+
+  '<div class="ll-readout" aria-live="polite"><span id="llReadLabel"></span><b id="llReadValue"></b><small id="llReadNote"></small></div>'+
+  (s.experiment?'<div class="keybox" style="margin:0"><b>'+esc(L("جرّب هذا بيدك","Try this yourself"))+"</b><p>"+esc(s.experiment)+"</p></div>":"")+
+  '<div class="row" style="margin-top:14px"><button class="btn btn-ghost btn-sm" type="button" id="llResetValues">'+esc(L("أعد قيم البداية","Back to the starting values"))+"</button></div></aside></div>"+
+  '<div class="panel ll-explain"><h3>'+esc(s.title)+"</h3>"+(s.goal?'<p class="ll-goal">'+esc(s.goal)+"</p>":"")+"<p>"+esc(s.explanation)+"</p>"+
+  (s.watch?'<p style="margin-top:12px"><b>'+esc(L("انظر إلى الصورة: ","Watch the picture: "))+"</b>"+esc(s.watch)+"</p>":"")+
+  (s.scaleNote?'<p class="hint" style="margin-top:10px">'+esc(s.scaleNote)+"</p>":"")+
+  (s.evidence?'<div class="ll-evidence"><b>'+esc(L("من نصك أنت، حرفياً","From your own text, word for word"))+"</b>"+esc(s.evidence)+"</div>":"")+
+  '<div id="llQuestion"></div><div class="ll-nav"><button class="btn btn-ghost btn-sm" type="button" id="llPrev"'+(LL.scene?"":" disabled")+">"+esc(L("المشهد السابق","Previous scene"))+
+  '</button><span class="hint">'+esc(answered===p.scenes.length?L("أجبت عن أسئلة المشاهد كلها — هذا درس ثبت يا بطل.","You answered every scene's question — that lesson has stuck, champion."):L("أجبت عن ","Answered ")+answered+L(" من "," of ")+p.scenes.length+L(" أسئلة"," questions"))+
+  '</span><button class="btn btn-teal btn-sm" type="button" id="llNext"'+(LL.scene<p.scenes.length-1?"":" disabled")+">"+esc(L("المشهد التالي","Next scene"))+"</button></div></div></section>";
+ box.querySelectorAll("[data-ll-scene]").forEach(function(b){b.onclick=function(){LL.scene=+b.getAttribute("data-ll-scene");llSetCamera();renderLessonResult()}});
+ var toScene=function(){var el=document.querySelector("#labGenerated .ll-layout");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})};
+ $("llPrev").onclick=function(){if(LL.scene>0){LL.scene--;llSetCamera();renderLessonResult();toScene()}};
+ $("llNext").onclick=function(){if(LL.scene<p.scenes.length-1){LL.scene++;llSetCamera();renderLessonResult();toScene()}};
+ s.controls.forEach(function(c){var el=$("llc-"+c.id);
+  el.oninput=function(){LL.values[LL.scene][c.id]=+el.value;llPaintReadout()}});
+ $("llResetValues").onclick=function(){s.controls.forEach(function(c){LL.values[LL.scene][c.id]=c.value;$("llc-"+c.id).value=c.value});llPaintReadout()};
+ var paintPlay=function(){$("llPlay").textContent=LL.playing?L("⏸ إيقاف","⏸ Pause"):L("▶ تشغيل","▶ Play")};
+ $("llPlay").onclick=function(){LL.playing=!LL.playing;paintPlay()};paintPlay();
+ $("llLabels").onclick=function(){LL.labels=!LL.labels;this.setAttribute("aria-pressed",LL.labels)};
+ $("llView").onclick=function(){llSetCamera()};
+ $("llZoomIn").onclick=function(){LL.zoom=clamp(LL.zoom*1.2,.55,2.4)};
+ $("llZoomOut").onclick=function(){LL.zoom=clamp(LL.zoom*.84,.55,2.4)};
+ llPaintReadout();llRenderQuestion();llWireCanvas();llSizeCanvas();
+ LL.last=0;LL.raf=requestAnimationFrame(llFrame)}
+function llPaintReadout(){var s=llScene();if(!s||!$("llReadValue"))return;var values=LL.values[LL.scene];
+ s.controls.forEach(function(c){var el=$("llco-"+c.id);if(el)el.textContent=llFmt(+values[c.id],c.step<1?2:0)+(c.unit?" "+c.unit:"")});
+ var now=llResultValue(s,values),start={};s.controls.forEach(function(c){start[c.id]=c.value});
+ var base=llResultValue(s,start),pct=base?((now-base)/Math.abs(base)*100):0;
+ $("llReadLabel").textContent=s.result.label;
+ $("llReadValue").textContent=llFmt(now,s.result.decimals)+(s.result.unit?" "+s.result.unit:"");
+ $("llReadNote").textContent=Math.abs(pct)<.5?L("هذه قيمة البداية. حرّك منزلقاً واحداً وانظر كم تتغير.","This is the starting value. Move one slider and see how much it changes.")
+  :(pct>0?L("ارتفعت ","Up "):L("انخفضت ","Down "))+llFmt(Math.abs(pct),0)+L("% عن قيمة البداية (","% from the starting value (")+llFmt(base,s.result.decimals)+(s.result.unit?" "+s.result.unit:"")+")."}
+function llRenderQuestion(){var s=llScene(),box=$("llQuestion");if(!s||!box)return;var q=s.question,done=LL.answers[LL.scene];
+ box.innerHTML='<b style="display:block;margin:18px 0 10px">'+esc(L("سؤال تحقق قبل أن تمضي","A check question before you move on"))+'</b><p class="q-text" style="margin-bottom:12px">'+esc(q.prompt)+'</p><div class="opts">'+
+  q.choices.map(function(c,i){var cls=done?(i===q.answer?" right":i===done.choice?" wrong":""):"";
+   return '<button class="opt'+cls+'" type="button" data-i="'+i+'"'+(done?" disabled":"")+">"+esc(c)+"</button>"}).join("")+'</div><div id="llQOut">'+
+  (done?'<div class="feedback"><b class="'+(done.ok?"ok":"no")+'">'+esc(done.ok?L("صح يا بطل. ","Right, champion. "):L("قريب — انظر لماذا. ","Close — here is why. "))+"</b>"+esc(q.why)+"</div>":"")+"</div>";
+ box.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){
+  var i=+b.getAttribute("data-i"),ok=i===q.answer;
+  LL.answers[LL.scene]={choice:i,ok:ok};markAnswer(ok);
+  if(ok&&!LL.awarded[LL.scene]){LL.awarded[LL.scene]=1;award(10,L("فهمت مشهداً من درسك","You understood a scene from your lesson"))}
+  renderLessonResult()}})}
+
+/* ---------- محرك الرسم: فضاء ثلاثي الأبعاد على canvas ---------- */
+function llWireCanvas(){var cv=$("llCanvas");if(!cv)return;var pointers={},pinch=0;
+ cv.addEventListener("pointerdown",function(e){pointers[e.pointerId]={x:e.clientX,y:e.clientY};LL.dragging=!0;cv.setPointerCapture(e.pointerId);
+  var ids=Object.keys(pointers);if(ids.length===2)pinch=Math.hypot(pointers[ids[0]].x-pointers[ids[1]].x,pointers[ids[0]].y-pointers[ids[1]].y)});
+ cv.addEventListener("pointermove",function(e){var q=pointers[e.pointerId];if(!q)return;var ids=Object.keys(pointers);
+  if(ids.length===2){pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+   var d=Math.hypot(pointers[ids[0]].x-pointers[ids[1]].x,pointers[ids[0]].y-pointers[ids[1]].y);
+   if(pinch)LL.zoom=clamp(LL.zoom*d/pinch,.55,2.4);pinch=d;return}
+  LL.rotY+=(e.clientX-q.x)*.009;LL.rotX=clamp(LL.rotX+(e.clientY-q.y)*.007,-1.2,1.35);
+  pointers[e.pointerId]={x:e.clientX,y:e.clientY}});
+ ["pointerup","pointercancel","pointerleave"].forEach(function(ev){cv.addEventListener(ev,function(e){
+  delete pointers[e.pointerId];if(!Object.keys(pointers).length){LL.dragging=!1;pinch=0}})});
+ cv.addEventListener("wheel",function(e){if(!e.ctrlKey)return;e.preventDefault();LL.zoom=clamp(LL.zoom*(e.deltaY<0?1.1:.9),.55,2.4)},{passive:!1});
+ cv.addEventListener("keydown",function(e){var used=!0;
+  if(e.key==="ArrowRight")LL.rotY+=.14;else if(e.key==="ArrowLeft")LL.rotY-=.14;
+  else if(e.key==="ArrowUp")LL.rotX=clamp(LL.rotX+.1,-1.2,1.35);
+  else if(e.key==="ArrowDown")LL.rotX=clamp(LL.rotX-.1,-1.2,1.35);
+  else if(e.key==="+"||e.key==="=")LL.zoom=clamp(LL.zoom*1.15,.55,2.4);
+  else if(e.key==="-")LL.zoom=clamp(LL.zoom*.87,.55,2.4);
+  else if(e.key===" "){LL.playing=!LL.playing;var b=$("llPlay");if(b)b.textContent=LL.playing?L("⏸ إيقاف","⏸ Pause"):L("▶ تشغيل","▶ Play")}
+  else used=!1;if(used)e.preventDefault()});
+ if(!LL.resizeWired){LL.resizeWired=!0;var rt=null;
+  window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){if(!$("view-lab").hidden&&$("llCanvas"))llSizeCanvas()},160)})}}
+function llSizeCanvas(){var cv=$("llCanvas");if(!cv)return;
+ var w=Math.max(280,cv.parentElement.getBoundingClientRect().width),h=clamp(w*.68,320,520),dpr=Math.min(window.devicePixelRatio||1,1.5);
+ cv.style.height=h+"px";cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+ LL.ctx=cv.getContext("2d");LL.ctx.setTransform(dpr,0,0,dpr,0,0);LL.W=w;LL.H=h;LL.scale=Math.min(w/720,h/540)*1.08}
+function llFrame(now){if($("view-lab").hidden||!$("llCanvas")){LL.raf=0;return}
+ var dt=LL.last?Math.min((now-LL.last)/1000,.06):.016;LL.last=now;
+ var s=llScene();if(s&&LL.ctx){
+  var p=llParams(s,LL.values[LL.scene]);
+  if(LL.playing)LL.time+=dt*(.25+p.speed*1.7);
+  llDraw(s,p,LL.time)}
+ LL.raf=requestAnimationFrame(llFrame)}
+function llP(x,y,z){var cy=Math.cos(LL.rotY),sy=Math.sin(LL.rotY),cx=Math.cos(LL.rotX),sx=Math.sin(LL.rotX);
+ var x1=x*cy+z*sy,z1=-x*sy+z*cy,y1=y*cx-z1*sx,z2=y*sx+z1*cx,f=1150,k=f/(f-z2)*LL.scale*LL.zoom;
+ return {x:LL.W/2+x1*k,y:LL.H/2-y1*k,z:z2,k:k}}
+function llLine(a,b,style,w){var c=LL.ctx;c.save();c.strokeStyle=style;c.lineWidth=w||1.5;c.lineCap="round";
+ c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();c.restore()}
+function llPath(pts,style,w,fill,close){var c=LL.ctx;c.save();c.beginPath();
+ pts.forEach(function(q,i){if(i)c.lineTo(q.x,q.y);else c.moveTo(q.x,q.y)});
+ if(close)c.closePath();
+ if(fill){c.fillStyle=fill;c.fill()}
+ if(style){c.strokeStyle=style;c.lineWidth=w||1.5;c.lineJoin="round";c.stroke()}
+ c.restore()}
+function llBall(q,r,color,alpha){var c=LL.ctx,rr=Math.max(1.2,r*q.k);c.save();
+ if(alpha!=null)c.globalAlpha=alpha;
+ var g=c.createRadialGradient(q.x-rr*.38,q.y-rr*.42,rr*.08,q.x,q.y,rr*1.25);
+ g.addColorStop(0,shadeHex(color,125));g.addColorStop(.38,shadeHex(color,35));g.addColorStop(.78,color);g.addColorStop(1,shadeHex(color,-95));
+ c.fillStyle=g;c.beginPath();c.arc(q.x,q.y,rr,0,6.284);c.fill();
+ c.globalAlpha=(alpha==null?1:alpha)*.8;c.fillStyle="rgba(255,255,255,.88)";
+ c.beginPath();c.ellipse(q.x-rr*.38,q.y-rr*.44,rr*.2,rr*.12,-.6,0,6.284);c.fill();c.restore();return rr}
+function llGlow(q,r,color){var c=LL.ctx,rr=r*q.k*2.6;c.save();
+ var g=c.createRadialGradient(q.x,q.y,2,q.x,q.y,rr);
+ g.addColorStop(0,color+"55");g.addColorStop(1,color+"00");c.fillStyle=g;
+ c.beginPath();c.arc(q.x,q.y,rr,0,6.284);c.fill();c.restore()}
+function llLabel(q,text,dy){if(!LL.labels||!text)return;var c=LL.ctx;
+ text=text.length>26?text.slice(0,25)+"…":text;c.save();
+ c.font="700 13px system-ui, Tahoma, sans-serif";c.textAlign="center";c.textBaseline="middle";
+ var w=c.measureText(text).width+16,y=q.y+(dy||-24),x=clamp(q.x,w/2+4,LL.W-w/2-4);
+ c.fillStyle="rgba(4,18,22,.82)";c.beginPath();
+ if(c.roundRect)c.roundRect(x-w/2,y-11,w,22,11);else c.rect(x-w/2,y-11,w,22);
+ c.fill();c.strokeStyle="rgba(255,217,138,.5)";c.lineWidth=1;c.stroke();
+ c.fillStyle="#eafff8";c.fillText(text,x,y+1);c.restore()}
+function llArrow(a,b,color,w){llLine(a,b,color,w||2.4);var c=LL.ctx;
+ var ang=Math.atan2(b.y-a.y,b.x-a.x),n=10+(w||2.4)*2;c.save();c.fillStyle=color;c.beginPath();
+ c.moveTo(b.x,b.y);c.lineTo(b.x-n*Math.cos(ang-.45),b.y-n*Math.sin(ang-.45));
+ c.lineTo(b.x-n*Math.cos(ang+.45),b.y-n*Math.sin(ang+.45));c.closePath();c.fill();c.restore()}
+function llBackground(visual){var c=LL.ctx,g=c.createLinearGradient(0,0,LL.W,LL.H);
+ if(visual==="orbit"){g.addColorStop(0,"#030812");g.addColorStop(.6,"#071426");g.addColorStop(1,"#0a2136")}
+ else if(visual==="wave"){g.addColorStop(0,"#041a2e");g.addColorStop(1,"#07405a")}
+ else if(visual==="structure"||visual==="cycle"){g.addColorStop(0,"#071a1c");g.addColorStop(1,"#123a36")}
+ else{g.addColorStop(0,"#0a1a20");g.addColorStop(.6,"#10262e");g.addColorStop(1,"#17333c")}
+ c.fillStyle=g;c.fillRect(0,0,LL.W,LL.H);
+ if(visual==="orbit"){var seed=11;c.save();
+  for(var i=0;i<130;i++){seed=(seed*16807)%2147483647;var x=seed/2147483647*LL.W;
+   seed=(seed*16807)%2147483647;var y=seed/2147483647*LL.H;
+   c.globalAlpha=.25+(i%5)*.13;c.fillStyle="#dff4ff";c.beginPath();c.arc(x,y,i%9?1:1.8,0,6.284);c.fill()}
+  c.restore()}
+ else if(visual!=="wave"){for(var j=-300;j<=300;j+=60){
+  llLine(llP(j,-175,-220),llP(j,-175,220),"rgba(140,210,200,.10)",1);
+  llLine(llP(-300,-175,j*.73),llP(300,-175,j*.73),"rgba(140,210,200,.10)",1)}}}
+function llSortDraw(items){items.sort(function(a,b){return a.q.z-b.q.z}).forEach(function(x){x.draw()})}
+function llEntityBalls(list){llSortDraw(list.map(function(x){return {q:x.q,draw:function(){
+  if(x.glow)llGlow(x.q,x.r,LL_COLORS[x.e.color]);
+  llBall(x.q,x.r,LL_COLORS[x.e.color],x.alpha);
+  llLabel(x.q,x.e.label,x.dy||-(x.r*x.q.k+16))}}}))}
+function llPing(v){v=((v%2)+2)%2;return v<1?v:2-v}
+function llSeed(i,k){var x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x)}
+
+function llDraw(s,p,t){llBackground(s.visual);
+ var E=s.entities,size=.8+p.size*.55;
+ if(s.visual==="orbit"){
+  var center=E[0],rest=E.slice(1),items=[];
+  rest.forEach(function(e,i){
+   var r=(105+i*52)*(.72+p.distance*.62),tilt=(i%3-1)*16,pts=[];
+   for(var a=0;a<=64;a++){var th=a/64*6.283;pts.push(llP(Math.cos(th)*r,Math.sin(th)*tilt,Math.sin(th)*r*.82))}
+   llPath(pts,"rgba(150,210,235,"+(.34-i*.035)+")",1.3,null,!0);
+   var ang=t*(1.5/(1+i*.75))+i*1.7,q=llP(Math.cos(ang)*r,Math.sin(ang)*tilt,Math.sin(ang)*r*.82);
+   var trail=[];for(var b=0;b<=14;b++){var u=ang-b*.035;trail.push(llP(Math.cos(u)*r,Math.sin(u)*tilt,Math.sin(u)*r*.82))}
+   llPath(trail,LL_COLORS[e.color]+"88",3);
+   if(i===0)llArrow(llP(0,0,0),q,"rgba(255,217,138,"+(.35+p.strength*.6)+")",1.5+p.strength*2.4);
+   items.push({q:q,e:e,r:(11+e.size*3.4)*size});
+   if(p.amount>.35&&i<3){var m=llP(Math.cos(ang+2.6)*r,Math.sin(ang+2.6)*tilt+14,Math.sin(ang+2.6)*r*.82);
+    items.push({q:m,e:{label:"",color:e.color},r:5.5,alpha:.75})}
+  });
+  items.push({q:llP(0,0,0),e:center,r:(30+center.size*5)*size,glow:!0});
+  llEntityBalls(items);return;
+ }
+ if(s.visual==="particles"){
+  var bx=265-(1-p.spread)*55,by=155,bz=135,corners=[];
+  [-1,1].forEach(function(x){[-1,1].forEach(function(y){[-1,1].forEach(function(z){corners.push([x*bx,y*by,z*bz])})})});
+  llPath([llP(-bx,-by,-bz),llP(bx,-by,-bz),llP(bx,by,-bz),llP(-bx,by,-bz)],null,0,"rgba(93,179,232,.07)",!0);
+  [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]].forEach(function(e){
+   llLine(llP(corners[e[0]][0],corners[e[0]][1],corners[e[0]][2]),llP(corners[e[1]][0],corners[e[1]][1],corners[e[1]][2]),"rgba(160,225,215,.5)",1.6)});
+  var n=Math.round(16+p.amount*74),balls=[];
+  for(var i=0;i<n;i++){
+   var g=E[i%Math.min(E.length,3)],sp=.14+llSeed(i,4)*.22;
+   var x=(llPing(llSeed(i,1)*2+t*sp*(llSeed(i,5)>.5?1:-1))*2-1)*(bx-18);
+   var y=(llPing(llSeed(i,2)*2+t*sp*.83)*2-1)*(by-16);
+   var z=(llPing(llSeed(i,3)*2+t*sp*.67*(llSeed(i,6)>.5?-1:1))*2-1)*(bz-14);
+   var q=llP(x,y,z);
+   balls.push({q:q,draw:(function(q,g,i){return function(){
+     llBall(q,(6.5+llSeed(i,7)*5)*size,LL_COLORS[g.color],.96);
+     if(i<Math.min(E.length,3))llLabel(q,g.label,-24)}})(q,g,i)});
+  }
+  llSortDraw(balls);
+  if(E.length>3)llLabel(llP(0,by+34,0),E[3].label,0);
+  return;
+ }
+ if(s.visual==="wave"){
+  var amp=18+p.amplitude*88,wl=90+p.distance*190;
+  function surf(x,z){return Math.sin(x/wl*6.283-t*3.2+z*.006)*amp+Math.cos(z*.022-t*1.4)*amp*.22}
+  for(var z=-165;z<=165;z+=27.5){var pts=[];
+   for(var x=-300;x<=300;x+=15)pts.push(llP(x,surf(x,z)-15,z));
+   llPath(pts,"rgba(93,195,232,"+(z===0?.95:.42)+")",z===0?2.6:1.3)}
+  for(var x2=-300;x2<=300;x2+=37.5){var pts2=[];
+   for(var z2=-165;z2<=165;z2+=16.5)pts2.push(llP(x2,surf(x2,z2)-15,z2));
+   llPath(pts2,"rgba(47,196,168,.28)",1.1)}
+  var items2=[],spots=[-285,0,285,-140,140,0];
+  E.forEach(function(e,i){var x=spots[i%spots.length],z=i>2?(i%2?120:-120):0;
+   items2.push({q:llP(x,surf(x,z)+16,z),e:e,r:(12+e.size*3.2)*size,glow:i===0})});
+  for(var k=0;k<Math.round(3+p.amount*7);k++){
+   var u=((t*.16+k/9)%1),px=-300+u*600;
+   items2.push({q:llP(px,surf(px,0)+4,0),e:{label:"",color:"amber"},r:6.5,alpha:.95})}
+  llEntityBalls(items2);return;
+ }
+ if(s.visual==="flow"||s.visual==="cycle"){
+  var nodes=[],n2=E.length;
+  E.forEach(function(e,i){
+   if(s.visual==="cycle"){var a=i/n2*6.283-1.57,r=165+p.spread*75;
+    nodes.push({e:e,x:Math.cos(a)*r,y:Math.sin(a*2)*22+18,z:Math.sin(a)*r*.78})}
+   else{var u=n2===1?.5:i/(n2-1);
+    nodes.push({e:e,x:-275+u*550,y:Math.sin(u*6.283)*44+18,z:(i%2?1:-1)*(36+p.spread*42)})}
+  });
+  var links=s.visual==="cycle"?nodes.map(function(_,i){return [i,(i+1)%n2]}):nodes.slice(1).map(function(_,i){return [i,i+1]});
+  links.forEach(function(l,li){
+   var a=nodes[l[0]],b=nodes[l[1]],pts=[];
+   for(var k=0;k<=24;k++){var u=k/24;
+    pts.push(llP(a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u+Math.sin(u*3.1416)*26,a.z+(b.z-a.z)*u))}
+   llPath(pts,"rgba(150,225,210,.30)",7);llPath(pts,"rgba(190,240,228,.75)",2);
+   llArrow(pts[19],pts[22],"#ffd98a",2.2);
+   var count=Math.round(1+p.amount*4);
+   for(var j=0;j<count;j++){var u2=((t*.22+j/count+li*.13)%1);
+    llBall(llP(a.x+(b.x-a.x)*u2,a.y+(b.y-a.y)*u2+Math.sin(u2*3.1416)*26,a.z+(b.z-a.z)*u2),7,"#f0b44a",.96)}
+  });
+  nodes.forEach(function(nd){
+   llLine(llP(nd.x,-175,nd.z),llP(nd.x,nd.y-24,nd.z),"rgba(150,225,210,.28)",2);
+   var ring=[];for(var a=0;a<=32;a++){var th=a/32*6.283;ring.push(llP(nd.x+Math.cos(th)*42,-175,nd.z+Math.sin(th)*42))}
+   llPath(ring,"rgba(150,225,210,.35)",1.4,"rgba(47,196,168,.08)",!0)});
+  var active=Math.min(n2-1,Math.floor(p.progress*n2));
+  llEntityBalls(nodes.map(function(nd,i){return {q:llP(nd.x,nd.y+Math.sin(t*2+i)*5,nd.z),e:nd.e,
+    r:(17+nd.e.size*3.6)*size*(i===active?1.14:1),glow:i===active}}));
+  return;
+ }
+ if(s.visual==="structure"){
+  var shell=E[0],parts=E.slice(1),R=168;
+  var c=LL.ctx,q0=llP(0,0,0);
+  c.save();var g=c.createRadialGradient(q0.x-R*q0.k*.35,q0.y-R*q0.k*.4,8,q0.x,q0.y,R*q0.k*1.15);
+  g.addColorStop(0,"rgba(190,245,232,.20)");g.addColorStop(.75,"rgba(47,196,168,.07)");g.addColorStop(1,"rgba(47,196,168,.18)");
+  c.fillStyle=g;c.beginPath();c.arc(q0.x,q0.y,R*q0.k,0,6.284);c.fill();c.restore();
+  [-.66,-.33,0,.33,.66].forEach(function(f){var pts=[],r=R*Math.sqrt(1-f*f);
+   for(var a=0;a<=48;a++){var th=a/48*6.283;pts.push(llP(Math.cos(th)*r,f*R,Math.sin(th)*r))}
+   llPath(pts,"rgba(150,235,218,.26)",1.2,null,!0)});
+  for(var m=0;m<6;m++){var pts2=[],ph=m/6*3.1416;
+   for(var a2=0;a2<=48;a2++){var th2=a2/48*6.283;
+    pts2.push(llP(Math.cos(th2)*R*Math.cos(ph),Math.sin(th2)*R,Math.cos(th2)*R*Math.sin(ph)))}
+   llPath(pts2,"rgba(150,235,218,.16)",1,null,!0)}
+  var dirs=[[1,.35,.3],[-.9,.55,-.2],[.25,-.9,.55],[-.35,-.65,-.7],[.75,-.25,-.65],[-.7,.1,.75]];
+  var items3=parts.map(function(e,i){
+   var d=dirs[i%dirs.length],dist=42+p.spread*205+Math.sin(t*1.6+i*1.3)*6;
+   var q=llP(d[0]*dist,d[1]*dist,d[2]*dist);
+   llLine(q0,q,"rgba(255,217,138,.38)",1.6);
+   return {q:q,e:e,r:(15+e.size*4)*size}});
+  items3.push({q:q0,e:shell,r:(20+shell.size*3.4)*size,glow:!0});
+  for(var k=0;k<Math.round(p.amount*22);k++){
+   var a3=llSeed(k,1)*6.283+t*.25,r3=55+llSeed(k,2)*95;
+   items3.push({q:llP(Math.cos(a3)*r3,(llSeed(k,3)-.5)*190,Math.sin(a3)*r3),e:{label:"",color:"sky"},r:4.6,alpha:.8})}
+  llEntityBalls(items3);return;
+ }
+ if(s.visual==="forces"){
+  var main=E[0],other=E[1],x=Math.sin(t*.75)*(18+p.strength*82),y=-62;
+  var ramp=[llP(-300,-128,-120),llP(300,-128,-120),llP(300,-128,120),llP(-300,-128,120)];
+  llPath(ramp,"rgba(170,225,215,.55)",2,"rgba(23,51,60,.88)",!0);
+  for(var i=-240;i<=240;i+=60)llLine(llP(i,-127,-120),llP(i,-127,120),"rgba(150,210,200,.16)",1);
+  if(other){var oq=llP(235,-72,-55);
+   llBall(oq,(24+other.size*4)*size,LL_COLORS[other.color]);llLabel(oq,other.label,-52)}
+  var q=llP(x,y,0),r=(30+main.size*5)*size;
+  var push=70+p.strength*165,drag=45+(1-p.speed)*105+p.amount*35;
+  llArrow(llP(x-push-35,y+18,0),llP(x-r*.72,y+18,0),"#f0b44a",3+p.strength*2.4);
+  llArrow(llP(x+r*.72,y-24,0),llP(x+r*.72+drag,y-24,0),"#e07a63",2.6);
+  llArrow(llP(x+58,y+95,0),llP(x+58,y+8,0),"#5db3e8",2.6);
+  llArrow(llP(x-58,-126,0),llP(x-58,-126+55+p.strength*45,0),"#2fc4a8",2.6);
+  llGlow(q,r,LL_COLORS[main.color]);llBall(q,r,LL_COLORS[main.color]);llLabel(q,main.label,-(r*q.k+18));
+  var labels=E.slice(2),spots2=[[x-push/2,y+52,0],[x+r+drag/2,y-58,0],[x+92,y+58,0],[x-96,-72,0]];
+  labels.forEach(function(e,i){var sp=spots2[i%spots2.length];
+   llBall(llP(sp[0],sp[1]-24,sp[2]),8,LL_COLORS[e.color]);llLabel(llP(sp[0],sp[1],sp[2]),e.label,0)});
+  for(var k=0;k<Math.round(3+p.amount*9);k++){
+   var u=((t*.35+k/11)%1);
+   llBall(llP(-290+u*580,-112+llSeed(k,2)*26,-90+llSeed(k,3)*180),4.5,"#9db8b1",.75)}
+  return;
+ }
+ /* network: الافتراضي للعلاقات والمفاهيم المتصلة */
+ var center2=E[0],rest2=E.slice(1),nodes2=[];
+ rest2.forEach(function(e,i){
+  var a=i/Math.max(1,rest2.length)*6.283+t*.07,r=165+p.spread*105;
+  nodes2.push({e:e,x:Math.cos(a)*r,y:Math.sin(a*2+i)*78,z:Math.sin(a)*r*.8})});
+ [.62,1].forEach(function(f){var pts=[];
+  for(var a=0;a<=56;a++){var th=a/56*6.283;pts.push(llP(Math.cos(th)*250*f,Math.sin(th)*42*f,Math.sin(th)*200*f))}
+  llPath(pts,"rgba(150,210,235,.16)",1.1,null,!0)});
+ nodes2.forEach(function(nd,i){
+  llLine(llP(0,0,0),llP(nd.x,nd.y,nd.z),"rgba(170,230,218,"+(.35+p.strength*.45)+")",1.4+p.strength*1.8);
+  if(nodes2.length>2&&i%2===0){var o=nodes2[(i+1)%nodes2.length];
+   llLine(llP(nd.x,nd.y,nd.z),llP(o.x,o.y,o.z),"rgba(169,154,224,.34)",1.3)}
+  var count=Math.round(1+p.amount*3);
+  for(var j=0;j<count;j++){var u=((t*.24+j/count+i*.17)%1);
+   llBall(llP(nd.x*u,nd.y*u,nd.z*u),6.5,LL_COLORS[nd.e.color],.95)}
+ });
+ var items4=nodes2.map(function(nd,i){return {q:llP(nd.x,nd.y+Math.sin(t*1.8+i)*6,nd.z),e:nd.e,r:(16+nd.e.size*3.6)*size}});
+ items4.push({q:llP(0,0,0),e:center2,r:(29+center2.size*4.6)*size,glow:!0});
+ llEntityBalls(items4)}
+renderLab();SK_LOADED.lab=1;
