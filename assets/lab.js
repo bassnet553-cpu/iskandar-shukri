@@ -825,5 +825,263 @@ function llDraw(s,p,t){llBackground(s.visual);
  var items4=nodes2.map(function(nd,i){return {q:llP(nd.x,nd.y+Math.sin(t*1.8+i)*6,nd.z),e:nd.e,r:(16+nd.e.size*3.6)*size}});
  items4.push({q:llP(0,0,0),e:center2,r:(29+center2.size*4.6)*size,glow:!0});
  llEntityBalls(items4)}
-renderLab();SK_LOADED.lab=1;
 
+/* ============================================================
+   سكندر — واقعية المختبر: خامات مولّدة لكل مادة، دوران سطح
+   فعلي، إضاءة موحّدة من مصدر واحد، ظلال ملامسة، أرضية عاكسة،
+   وقضبان أسطوانية. الخامة تُبنى مرة واحدة وتُحفظ، فلا ثقل على
+   هاتف ضعيف ولا بايت إضافي على النت.
+   ============================================================ */
+var SK_TEX={};
+function skSeedRnd(seed){var s=seed||7;return function(){s=(s*16807)%2147483647;if(s<=0)s+=2147483646;return s/2147483647}}
+function skHexRGB(hex){var n=parseInt(String(hex).slice(1),16);return [(n>>16)&255,(n>>8)&255,n&255]}
+function skMaterial(color){
+ var sim=(typeof LAB!=="undefined"&&LAB.sim)||"";
+ var known={"#f2a63b":"sun","#4d9fe0":"earth","#e8bd76":"cloudy","#d9b48c":"banded",
+  "#b8a48e":"rocky","#cf6a3e":"rocky"};
+ if(known[color]&&(sim==="solar"||color==="#f2a63b"))return known[color];
+ if(sim==="solar")return "banded";
+ if(sim==="cell")return "organic";
+ if(sim==="pendulum")return "metal";
+ if(sim==="gas")return "glass";
+ if(sim==="molecule"||sim==="dna")return "glossy";
+ return "organic"}
+function skTexture(color,kind){
+ var key=color+"|"+kind;if(SK_TEX[key])return SK_TEX[key];
+ var W=512,H=256,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+ var c=cv.getContext("2d"),rgb=skHexRGB(color);
+ var seed=11;for(var i=0;i<color.length;i++)seed+=color.charCodeAt(i)*(i+7);
+ var R=skSeedRnd(seed*131+kind.length*17);
+ function col(d,a){return "rgba("+clamp(rgb[0]+d,0,255)+","+clamp(rgb[1]+d,0,255)+","+clamp(rgb[2]+d,0,255)+","+(a==null?1:a)+")"}
+ c.fillStyle=color;c.fillRect(0,0,W,H);
+ /* ضجيج كسري: طبقات خشنة ثم دقيقة، ملفوفة أفقياً حتى يدور
+    السطح بلا خط التماس */
+ function blob(x,y,r,fill,squash){
+  [-W,0,W].forEach(function(off){
+   c.fillStyle=fill;c.beginPath();
+   c.ellipse(x+off,y,r,r*(squash||(.55+R()*.5)),R()*3.14,0,6.284);c.fill()})}
+ function fractal(n,rMin,rMax,dark,light,alpha,squash){
+  for(var j=0;j<n;j++){
+   var x=R()*W,y=R()*H,r=rMin+R()*(rMax-rMin);
+   blob(x,y,r,col(R()>.5?dark:light,alpha*(.5+R()*.7)),squash)}}
+ if(kind==="sun"){
+  c.fillStyle="#e07f16";c.fillRect(0,0,W,H);
+  for(var g=0;g<2600;g++){var gx=R()*W,gy=R()*H,gr=2+R()*7;
+   blob(gx,gy,gr,R()>.42?"rgba(255,196,80,"+(.25+R()*.5)+")":"rgba(190,90,8,"+(.2+R()*.4)+")",.8)}
+  for(var s2=0;s2<9;s2++)blob(R()*W,H*.2+R()*H*.6,4+R()*11,"rgba(120,52,4,.75)",.65);
+  fractal(60,14,60,-40,70,.16,.7);
+ }else if(kind==="earth"){
+  c.fillStyle="#17557f";c.fillRect(0,0,W,H);
+  fractal(90,10,55,-25,35,.25,.6);
+  /* قارات: كتل متداخلة بحواف رملية وداخل أخضر وبنّي */
+  for(var k=0;k<7;k++){
+   var cx=R()*W,cy=H*.14+R()*H*.68;
+   for(var b=0;b<46;b++){
+    var a=R()*6.284,d=Math.pow(R(),.6)*(38+R()*40);
+    var bx=cx+Math.cos(a)*d*1.35,by=cy+Math.sin(a)*d*.72,br=6+R()*17;
+    blob(bx,by,br*1.18,"rgba(196,170,120,.9)",.75);
+    blob(bx,by,br,R()>.38?"rgba(58,110,62,"+(.75+R()*.25)+")":"rgba(128,102,66,.92)",.75)}}
+  fractal(260,2,9,-30,40,.18,.7);
+  /* قبعات قطبية وغيوم دوّارة */
+  var pg=c.createLinearGradient(0,0,0,H);
+  pg.addColorStop(0,"rgba(240,248,255,.98)");pg.addColorStop(.13,"rgba(240,248,255,0)");
+  pg.addColorStop(.87,"rgba(240,248,255,0)");pg.addColorStop(1,"rgba(240,248,255,.98)");
+  c.fillStyle=pg;c.fillRect(0,0,W,H);
+  for(var cl=0;cl<150;cl++){
+   var qx=R()*W,qy=R()*H;
+   for(var q=0;q<5;q++)blob(qx+q*9-18,qy+Math.sin(q)*4,5+R()*10,"rgba(255,255,255,"+(.18+R()*.4)+")",.38)}
+ }else if(kind==="banded"||kind==="cloudy"){
+  var bands=kind==="banded"?13:7;
+  for(var y=0;y<H;y++){
+   var v=Math.sin(y/H*bands*3.1416+Math.sin(y*.05)*1.4);
+   c.fillStyle=col(v*(kind==="banded"?46:24),1);c.fillRect(0,y,W,1.2)}
+  /* اضطراب على حدود الأشرطة */
+  for(var t=0;t<420;t++){
+   var ty=R()*H,tx2=R()*W;
+   blob(tx2,ty+Math.sin(tx2*.04)*3,4+R()*16,col(R()>.5?-55:60,.14+R()*.2),.22)}
+  if(kind==="banded"&&color==="#d9b48c"){
+   /* البقعة الحمراء العظيمة */
+   blob(W*.68,H*.62,30,"rgba(178,74,44,.92)",.52);
+   blob(W*.68,H*.62,19,"rgba(205,102,60,.95)",.5);
+   blob(W*.68,H*.62,9,"rgba(232,150,104,.9)",.48)}
+  fractal(120,3,14,-35,45,.12,.3);
+ }else if(kind==="rocky"){
+  fractal(70,16,70,-48,38,.3,.7);
+  fractal(320,3,15,-55,50,.22,.7);
+  /* فوهات: حوض داكن وحافة مضيئة من جهة الضوء */
+  for(var cr=0;cr<130;cr++){
+   var px=R()*W,py=R()*H,pr=2.5+Math.pow(R(),2.2)*17;
+   [-W,0,W].forEach(function(off){
+    c.fillStyle=col(-62,.55);c.beginPath();c.ellipse(px+off,py,pr,pr*.86,0,0,6.284);c.fill();
+    c.strokeStyle=col(85,.8);c.lineWidth=Math.max(.7,pr*.18);
+    c.beginPath();c.ellipse(px+off,py,pr,pr*.86,0,2.4,4.6);c.stroke();
+    c.strokeStyle=col(-90,.6);
+    c.beginPath();c.ellipse(px+off,py,pr*.92,pr*.8,0,-.6,1.2);c.stroke()})}
+  fractal(500,1,4,-40,55,.25,.8);
+ }else if(kind==="organic"){
+  fractal(60,18,75,-42,40,.32,.8);
+  /* حويصلات وألياف داخل الغشاء */
+  for(var v2=0;v2<190;v2++){
+   var vx=R()*W,vy=R()*H,vr=2+R()*9;
+   blob(vx,vy,vr,col(70,.16+R()*.2),.9);
+   blob(vx-vr*.3,vy-vr*.3,vr*.35,"rgba(255,255,255,.35)",.9)}
+  c.lineCap="round";
+  for(var f=0;f<70;f++){
+   var fx=R()*W,fy=R()*H;c.strokeStyle=col(-55,.18+R()*.16);c.lineWidth=.8+R()*1.6;
+   c.beginPath();c.moveTo(fx,fy);
+   c.bezierCurveTo(fx+30-R()*60,fy+24-R()*48,fx+70-R()*60,fy+40-R()*80,fx+90-R()*70,fy+30-R()*60);c.stroke()}
+ }else if(kind==="metal"){
+  var mg=c.createLinearGradient(0,0,0,H);
+  mg.addColorStop(0,col(55));mg.addColorStop(.45,col(-8));mg.addColorStop(.62,col(38));mg.addColorStop(1,col(-60));
+  c.fillStyle=mg;c.fillRect(0,0,W,H);
+  for(var st=0;st<900;st++){
+   c.fillStyle=col(R()>.5?80:-80,.05+R()*.12);
+   c.fillRect(R()*W,R()*H,14+R()*90,.8)}
+ }else{
+  fractal(50,14,60,-26,30,.2,.8);
+  fractal(200,2,9,-30,45,.14,.8)}
+ /* حبيبات أخيرة تكسر نعومة الرسم */
+ for(var n2=0;n2<1400;n2++){
+  c.fillStyle=R()>.5?"rgba(255,255,255,"+(R()*.09)+")":"rgba(0,0,0,"+(R()*.11)+")";
+  c.fillRect(R()*W,R()*H,1.3,1.3)}
+ SK_TEX[key]=cv;return cv}
+/* الكرة الواقعية: خامة تدور فعلاً، تظليل كروي، حدّ ليل ونهار،
+   غلاف جوي، لمعة مادة، وظل ملامسة ناعم */
+function skSphere(c,x,y,rr,color,alpha){
+ var a=alpha==null?1:alpha;
+ if(!/^#[0-9a-f]{6}$/i.test(String(color)))color="#8fb8ad";
+ c.save();c.globalAlpha=a;
+ var kind=skMaterial(color),space=(typeof LAB!=="undefined"&&LAB.sim==="solar");
+ if(rr>9&&!space){
+  var sh=c.createRadialGradient(x+rr*.28,y+rr*1.06,1,x+rr*.28,y+rr*1.06,rr*1.15);
+  sh.addColorStop(0,"rgba(0,0,0,.5)");sh.addColorStop(.6,"rgba(0,0,0,.24)");sh.addColorStop(1,"rgba(0,0,0,0)");
+  c.fillStyle=sh;c.beginPath();c.ellipse(x+rr*.28,y+rr*1.06,rr*1.15,rr*.3,0,0,6.284);c.fill()}
+ if(rr<=6.5){
+  var g0=c.createRadialGradient(x-rr*.4,y-rr*.45,rr*.08,x,y,rr*1.25);
+  g0.addColorStop(0,shadeHex(color,150));g0.addColorStop(.45,color);g0.addColorStop(1,shadeHex(color,-95));
+  c.fillStyle=g0;c.beginPath();c.arc(x,y,rr,0,6.284);c.fill();c.restore();return rr}
+ /* غلاف جوي خلف الكوكب */
+ if(space&&kind!=="sun"&&rr>8){
+  var at=c.createRadialGradient(x,y,rr*.92,x,y,rr*1.22);
+  var rgb=skHexRGB(color);
+  at.addColorStop(0,"rgba("+rgb[0]+","+rgb[1]+","+rgb[2]+",.42)");
+  at.addColorStop(1,"rgba("+rgb[0]+","+rgb[1]+","+rgb[2]+",0)");
+  c.fillStyle=at;c.beginPath();c.arc(x,y,rr*1.22,0,6.284);c.fill()}
+ c.save();
+ c.beginPath();c.arc(x,y,rr,0,6.284);c.clip();
+ var tex=skTexture(color,kind);
+ var t=(typeof performance!=="undefined"?performance.now():Date.now())/1000;
+ var spin=(kind==="metal"||kind==="glass")?0:(space?.014:.006);
+ var seed=0;for(var i=0;i<color.length;i++)seed+=color.charCodeAt(i);
+ var tw=rr*4,th=rr*2.06;
+ var off=-(((t*spin+seed*.37)%1)+1)%1*tw;
+ for(var k=-1;k<=1;k++)c.drawImage(tex,x-rr+off+k*tw,y-th/2,tw,th);
+ /* انحناء السطح: يعتم الطرفان كما في كرة حقيقية */
+ var curve=c.createLinearGradient(x-rr,0,x+rr,0);
+ curve.addColorStop(0,"rgba(0,0,0,.34)");curve.addColorStop(.18,"rgba(0,0,0,0)");
+ curve.addColorStop(.72,"rgba(0,0,0,0)");curve.addColorStop(1,"rgba(0,0,0,.5)");
+ c.fillStyle=curve;c.fillRect(x-rr,y-rr,rr*2,rr*2);
+ /* إضاءة من مصدر واحد أعلى اليسار */
+ if(kind!=="sun"){
+  var lit=c.createRadialGradient(x-rr*.46,y-rr*.5,rr*.05,x-rr*.1,y-rr*.08,rr*1.72);
+  lit.addColorStop(0,"rgba(255,252,240,.5)");lit.addColorStop(.34,"rgba(255,252,240,.1)");
+  lit.addColorStop(.66,"rgba(2,8,14,.12)");lit.addColorStop(.88,"rgba(2,8,14,.55)");
+  lit.addColorStop(1,"rgba(1,4,9,.86)");
+  c.fillStyle=lit;c.fillRect(x-rr,y-rr,rr*2,rr*2)}
+ else{
+  var sg=c.createRadialGradient(x,y,rr*.2,x,y,rr);
+  sg.addColorStop(0,"rgba(255,226,160,.42)");sg.addColorStop(.78,"rgba(255,150,40,0)");
+  sg.addColorStop(1,"rgba(190,80,6,.5)");
+  c.fillStyle=sg;c.fillRect(x-rr,y-rr,rr*2,rr*2)}
+ c.restore();
+ /* حافة مضيئة ولمعة المادة */
+ c.globalAlpha=a*(kind==="sun"?.9:.6);
+ c.strokeStyle=kind==="sun"?"rgba(255,205,110,.95)":shadeHex(color,170);
+ c.lineWidth=Math.max(1,rr*.04);
+ c.beginPath();c.arc(x,y,rr-.7,2.5,4.5);c.stroke();
+ if(kind!=="sun"){
+  c.globalAlpha=a*.34;c.strokeStyle="rgba(170,225,255,.9)";c.lineWidth=1;
+  c.beginPath();c.arc(x,y,rr-.7,-.45,.85);c.stroke();
+  var glossy=(kind==="glass"||kind==="glossy"||kind==="metal"||kind==="organic");
+  c.globalAlpha=a*(glossy?.95:.5);c.fillStyle="rgba(255,255,255,.96)";
+  c.beginPath();c.ellipse(x-rr*.42,y-rr*.48,rr*(glossy?.15:.1),rr*.075,-.6,0,6.284);c.fill();
+  c.globalAlpha=a*.3;
+  c.beginPath();c.ellipse(x-rr*.27,y-rr*.32,rr*.3,rr*.15,-.6,0,6.284);c.fill();
+  /* انعكاس بيئي خفيف أسفل الكرة، كما على طاولة مختبر */
+  if(!space){c.globalAlpha=a*.16;c.fillStyle="rgba(150,225,215,.9)";
+   c.beginPath();c.ellipse(x+rr*.12,y+rr*.78,rr*.42,rr*.1,-.12,0,6.284);c.fill()}}
+ c.restore();return rr}
+/* قضيب أسطواني بدل خط مسطح، حين يكون العنصر سميكاً */
+var skLine3Base=line3;
+line3=function(a,b,style,width){
+ if(!width||width<4||!/^#/.test(String(style)))return skLine3Base(a,b,style,width);
+ var c=labCtx,dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;
+ var nx=-dy/len,ny=dx/len;
+ if(ny>0){nx=-nx;ny=-ny}
+ c.save();c.lineCap="round";
+ c.strokeStyle="rgba(0,0,0,.55)";c.lineWidth=width+2.4;
+ c.beginPath();c.moveTo(a.x,a.y+2);c.lineTo(b.x,b.y+2);c.stroke();
+ c.strokeStyle=shadeHex(style,-78);c.lineWidth=width;
+ c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
+ c.strokeStyle=style;c.lineWidth=width*.74;
+ c.beginPath();c.moveTo(a.x+nx*width*.1,a.y+ny*width*.1);c.lineTo(b.x+nx*width*.1,b.y+ny*width*.1);c.stroke();
+ c.strokeStyle=shadeHex(style,105);c.lineWidth=Math.max(1,width*.26);
+ c.beginPath();c.moveTo(a.x+nx*width*.26,a.y+ny*width*.26);c.lineTo(b.x+nx*width*.26,b.y+ny*width*.26);c.stroke();
+ c.restore()};
+/* أرضية مختبر عاكسة بعمق، بدل شبكة أسلاك */
+labFloor=function(y,size,step){
+ var c=labCtx;
+ var quad=[proj(-size,y,-size),proj(size,y,-size),proj(size,y,size),proj(-size,y,size)];
+ c.save();
+ c.beginPath();quad.forEach(function(p,i){if(i)c.lineTo(p.x,p.y);else c.moveTo(p.x,p.y)});c.closePath();
+ var top=Math.min.apply(null,quad.map(function(p){return p.y}));
+ var bot=Math.max.apply(null,quad.map(function(p){return p.y}));
+ var g=c.createLinearGradient(0,top,0,bot);
+ g.addColorStop(0,"rgba(18,38,44,.28)");g.addColorStop(.55,"rgba(24,54,60,.55)");
+ g.addColorStop(1,"rgba(38,78,84,.78)");
+ c.fillStyle=g;c.fill();
+ c.clip();
+ /* لمعة المصدر الضوئي على السطح المصقول */
+ var cx=(quad[0].x+quad[2].x)/2;
+ var sheen=c.createRadialGradient(cx-labW*.14,top+(bot-top)*.42,4,cx-labW*.14,top+(bot-top)*.42,labW*.46);
+ sheen.addColorStop(0,"rgba(190,240,228,.24)");sheen.addColorStop(1,"rgba(190,240,228,0)");
+ c.fillStyle=sheen;c.fillRect(0,top,labW,bot-top);
+ c.restore();
+ for(var i=-size;i<=size;i+=step){
+  var fade=.05+.13*(1-Math.abs(i)/size);
+  skLine3Base(proj(i,y,-size),proj(i,y,size),"rgba(150,220,210,"+fade+")",1);
+  skLine3Base(proj(-size,y,i),proj(size,y,i),"rgba(150,220,210,"+fade+")",1)}
+ c.save();c.strokeStyle="rgba(160,230,218,.4)";c.lineWidth=1.6;
+ c.beginPath();quad.forEach(function(p,i){if(i)c.lineTo(p.x,p.y);else c.moveTo(p.x,p.y)});
+ c.closePath();c.stroke();c.restore()};
+/* هواء المشهد: غبار ينجرف في الضوء ووهج المصدر، فوق الصورة */
+var skLabBgBase=labBackground;
+labBackground=function(kind){
+ skLabBgBase(kind);
+ var c=labCtx,t=(typeof performance!=="undefined"?performance.now():Date.now())/1000;
+ var glow=c.createRadialGradient(labW*.16,labH*.08,4,labW*.16,labH*.08,labW*.62);
+ glow.addColorStop(0,kind==="space"?"rgba(255,220,160,.13)":"rgba(210,250,238,.18)");
+ glow.addColorStop(1,"rgba(210,250,238,0)");
+ c.fillStyle=glow;c.fillRect(0,0,labW,labH);
+ var R=skSeedRnd(kind==="space"?99:41),n=kind==="space"?70:46;
+ for(var i=0;i<n;i++){
+  var bx=R(),by=R(),sp=.004+R()*.012,sz=.6+R()*1.9,tw=.35+.65*Math.abs(Math.sin(t*(.4+R())+i));
+  var x=((bx+t*sp)%1.08-.04)*labW,y=((by+Math.sin(t*.16+i*1.7)*.012)%1)*labH;
+  c.globalAlpha=(kind==="space"?.85:.4)*tw;
+  c.fillStyle=kind==="space"?(i%7?"#dcecff":"#ffd98a"):"#cfeee4";
+  c.beginPath();c.arc(x,y,sz,0,6.284);c.fill();
+  if(kind==="space"&&sz>2){c.globalAlpha*=.35;c.beginPath();c.arc(x,y,sz*3,0,6.284);c.fill()}}
+ c.globalAlpha=1};
+/* بطاقات المختبر بأغلفة مصوّرة مرتبة، كما مكتبة لا أزرار عارية */
+var SK_LAB_COVER={solar:"assets/lab-space.jpg",cell:"assets/lab-cell.jpg",
+ molecule:"assets/lab-bench.jpg",dna:"assets/lab-cell.jpg",gas:"assets/lab-bench.jpg",
+ waves:"assets/lab-water.jpg",pendulum:"assets/lab-bench.jpg"};
+renderLabPicker=function(){
+ $("labPicker").innerHTML=LAB_ORDER.map(function(s){var i=LAB_INFO[s];
+  return '<button class="lab-pick sk-lab-card" type="button" data-sim="'+s+'" aria-pressed="'+(LAB.sim===s)+'">'+
+   '<span class="sk-lab-cover" style="background-image:url('+SK_LAB_COVER[s]+')"><span class="lab-pick-icon" aria-hidden="true">'+i.icon+"</span></span>"+
+   "<b>"+esc(tx(i.title))+"</b><small>"+esc(tx(i.sub))+"</small></button>"}).join("");
+ $("labPicker").querySelectorAll("[data-sim]").forEach(function(b){
+  b.onclick=function(){selectSim(b.getAttribute("data-sim"))}})};
+
+renderLab();SK_LOADED.lab=1;

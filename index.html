@@ -8,6 +8,8 @@
 <meta name="description" content="اسكندر — سكندر رفيقك التعليمي: ارفع كتابك أو محاضرتك PDF فيقرأ فصولها ويلخصها ويشرحها ويختبرك فيها ويبني مختبراً ثلاثي الأبعاد من درسك. مجاني، بلا حساب، ويعمل على النت الضعيف. Iskandar / Sikandar, your study companion.">
 <meta name="keywords" content="اسكندر, سكندر, سكندر رفيقك التعليمي, منصة تعليمية, تلخيص PDF, شرح محاضرات, اختبارات من الكتاب, مختبر ثلاثي الأبعاد, Iskandar, Sikandar, study companion">
 <meta name="robots" content="index, follow">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <link rel="canonical" href="https://iskandar-edu.netlify.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="سكندر رفيقك التعليمي | اسكندر">
@@ -45,12 +47,25 @@
 .reader-bar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:0 0 14px}.reader-bar .hint{margin-inline-end:auto}
 @media(max-width:620px){nav.tabs{position:static}.tabs-in{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tab{justify-content:center;padding:8px 4px;font-size:.86rem;gap:4px}.tab svg{width:16px;height:16px}.doc-list{grid-template-columns:1fr}.book-cover{min-height:92px}.hero-in{padding-top:28px}}
 .sk-feats{grid-template-columns:1fr 1fr;gap:7px 16px}.sk-feats li{font-size:.95rem}@media(max-width:620px){.sk-feats{grid-template-columns:1fr 1fr}.tabs-in{gap:4px;padding-top:6px;padding-bottom:6px}.tab{min-height:38px;padding:5px 3px;font-size:.82rem}.top-in{padding-top:6px;padding-bottom:6px}.xp-box{display:none}}
+
+/* خانة الموضوع وبطاقات المختبر */
+.sk-topic{background:var(--card);border:1.5px solid var(--teal);border-radius:22px;padding:clamp(18px,3.5vw,30px);margin:0 0 22px;box-shadow:0 3px 12px rgba(2,20,17,.07)}
+.sk-topic h2{font-size:clamp(1.35rem,3vw,1.85rem);font-weight:800;margin-bottom:6px}
+.sk-topic-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.sk-topic-row input{flex:1 1 260px;min-height:58px;font-size:1.08rem;border-radius:16px}
+.sk-topic-row select{width:auto;min-height:58px;border-radius:16px}
+.sk-topic-row .btn{min-height:58px;padding-inline:26px;font-size:1.05rem}
+.sk-lab-card{padding:0;overflow:hidden;gap:0}
+.sk-lab-cover{display:block;height:86px;background-size:cover;background-position:center;position:relative}
+.sk-lab-cover .lab-pick-icon{position:absolute;inset-inline-start:10px;bottom:8px;background:rgba(3,16,18,.72);border-radius:12px;padding:3px 9px;font-size:1.2rem}
+.sk-lab-card b{padding:12px 15px 0}.sk-lab-card small{padding:2px 15px 14px}
+@media(max-width:620px){.sk-topic-row .btn,.sk-topic-row select{flex:1}.sk-lab-cover{height:70px}}
 </style>
 </head>
-<body><header class="top"><div class="wrap top-in"><div class="brand"><span class="mark" aria-hidden="true">س</span><span><span data-en="Sikandar, your study companion">سكندر رفيقك التعليمي</span><small data-en="To make your learning journey easier — for every student, everywhere">لتسهيل رحلتك التعليمية — لكل طالب في العالم</small></span></div><div class="xp-box" aria-label="تقدمك"><span class="xp-lvl" id="xpLvl">1</span><span class="xp-meta"><b id="xpTitle">بداية الرحلة</b><br><span id="xpText">0 نقطة</span><span class="xp-bar"><i id="xpBar"></i></span></span></div><button class="lang-btn" id="langBtn" type="button">English</button></div></header><nav class="tabs" aria-label="أقسام المنصة"><div class="wrap tabs-in" id="tabBar"><button class="tab" type="button" data-view="home" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span data-en="Home">الرئيسية</span></button><button class="tab" type="button" data-view="library" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 4h5v16H4zM10 4h5v16h-5zM16 5l5 1.5-4 14.5-5-1.5z"/></svg><span data-en="My material">مكتبتي</span></button><button class="tab" type="button" data-view="lesson" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 19V6a2 2 0 0 1 2-2h13v13H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 0 2 2h13"/></svg><span data-en="Lesson &amp; summary">القارئ والشرح</span></button><button class="tab" type="button" data-view="lab" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 2.5 21 7.5v9L12 21.5 3 16.5v-9z"/><path d="M3 7.5 12 12.5l9-5M12 12.5v9"/></svg><span data-en="3D lab">المختبر 3D</span></button><button class="tab" type="button" data-view="assistant" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span data-en="Sikandar assistant">مساعد سكندر</span></button><button class="tab" type="button" data-view="quiz" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.5V14"/><path d="M12 17.5h.01"/></svg><span data-en="Tests">الاختبارات</span></button><button class="tab" type="button" data-view="play" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 10.5v4M5 12.5h4"/><path d="M16 11h.01M18.5 14h.01"/></svg><span data-en="Play &amp; learn">العب وتعلّم</span></button><button class="tab" type="button" data-view="schedule" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-en="Study plan">جدولي الدراسي</span></button><button class="tab" type="button" data-view="focus" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.5 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21z"/></svg><span data-en="My refuge">ملاذي</span></button></div></nav><div class="hero" id="hero"><div class="wrap hero-in"><div><p class="eyebrow" id="greet">أهلاً بك يا بطل، أنا سكندر</p><h1 data-en-html="Upload your lectures, and I will <span class='hl'>walk the whole road with you</span>">ارفع محاضراتك، وأنا <span class="hl">أمشي معك الطريق كله</span></h1><p class="lede">كتابك أو محاضرتك تتحول إلى درس وملخص واختبار ومختبر — فوراً، وبلا حساب.</p><p class="eyebrow" style="margin:4px 0 8px">مميزات سكندر</p><ul class="hero-points sk-feats"><li><span class="tick">✓</span><span>يرفع PDF وكتباً وتسجيلات وفيديو</span></li><li><span class="tick">✓</span><span>يقرأ الفصول في قارئ مريح</span></li><li><span class="tick">✓</span><span>يلخّص ويشرح على جهازك فوراً</span></li><li><span class="tick">✓</span><span>يختبرك من كتابك أنت</span></li><li><span class="tick">✓</span><span>مختبر 3D من درسك</span></li><li><span class="tick">✓</span><span>خفيف للنت الضعيف، ويعمل بدون نت</span></li></ul></div><div class="drop"><div class="drop-zone" id="dropZone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="M6 10l6-6 6 6"/><path d="M4 20h16"/></svg><b data-en="Drop your material here">أسقط ملفات منهجك هنا</b><p data-en="PDF lectures, Word, slides, text, subtitles, audio or video recordings — as many files as you like, at once.">محاضرات PDF، وورد، عروض تقديمية، نصوص، ترجمات فيديو، تسجيلات صوت أو فيديو — وكم ملف تريد دفعة واحدة.</p><label class="btn btn-teal" for="fileInput" data-en="Choose files from my device">اختر ملفات من جهازي</label><input id="fileInput" type="file" multiple hidden
-          accept=".pdf,.docx,.pptx,.txt,.md,.rtf,.srt,.vtt,.csv,.json,.html,.htm,audio/*,video/*,image/*"><div class="fmt-row" aria-hidden="true"><span class="fmt">PDF</span><span class="fmt">DOCX</span><span class="fmt">PPTX</span><span class="fmt">TXT</span><span class="fmt">SRT</span><span class="fmt">MP3</span><span class="fmt">MP4</span><span class="fmt">IMG</span></div></div><div class="drop-alt"><button class="btn btn-soft" type="button" id="openPaste" data-en="Paste text or a link">الصق نصاً أو رابط فيديو</button><button class="btn btn-ghost" type="button" id="demoBtn" data-en="Try a sample lesson">جرّب درساً تجريبياً</button></div><p class="hint" id="uploadStatus" style="margin-top:12px;text-align:center" aria-live="polite"></p></div></div></div><main class="wrap"><section class="view" id="view-home"><div id="pastePanel" class="panel" hidden style="margin-bottom:22px"><h3 data-en="Paste text, a transcript, or a video link">الصق نصاً أو تفريغ محاضرة أو رابط فيديو</h3><p class="hint" style="margin-bottom:16px" data-en="A YouTube video has two roads. Summarising it straight from its link needs a personal Gemini key for now, because the shared model handles text and cannot watch the video itself. Without a key, paste the link to watch it here and paste its transcript beside it, and the shared model built into the platform will explain it and test you on it; if the connection drops, the built-in engine on your device takes over. On YouTube the transcript is under the video: the three dots, then Open transcript. You can also upload the .srt subtitle file directly.">رابط يوتيوب، أو نص المحاضرة، أو ملف ترجمة — وأصنع الدرس فوراً. في يوتيوب تجد التفريغ تحت الفيديو: النقاط الثلاث ثم «فتح النص». أو ارفع ملف الترجمة .srt مباشرة من خانة الرفع.</p><div class="grid2"><div><label class="fl" for="pasteTitle" data-en="Title">عنوان المادة</label><input type="text" id="pasteTitle" placeholder="مثال: محاضرة الأمن السيبراني الأولى"><label class="fl" for="videoUrl" style="margin-top:14px" data-en="Video link (optional)">رابط الفيديو (اختياري)</label><input type="url" id="videoUrl" placeholder="https://www.youtube.com/watch?v=..." dir="ltr" style="text-align:left"><div class="row" style="margin-top:14px"><button class="btn btn-ghost btn-sm" type="button" id="loadVideo" data-en="Load the video here">شغّل الفيديو هنا</button><button class="btn btn-ghost btn-sm" type="button" id="dictateBtn" data-en="Dictate by voice">أملِ عليّ بصوتك</button><button class="btn btn-teal btn-sm" type="button" id="aiVideoBtn" data-en="Summarise the video from its link, with the model">حوّل الفيديو إلى درس</button></div><p class="hint" id="dictateNote" style="margin-top:8px"></p><div class="media-box" id="mediaBox" style="margin-top:14px"></div></div><div><label class="fl" for="pasteText" data-en="The text or transcript">النص أو التفريغ</label><textarea id="pasteText" rows="9" placeholder="الصق هنا نص المحاضرة أو تفريغ الفيديو أو أي درس تريد أن أشرحه لك…"></textarea><div class="row" style="margin-top:14px"><button class="btn btn-teal" type="button" id="pasteGo" data-en="Add it and explain it to me">أضفها واشرحها لي</button><span class="hint" id="pasteCount"></span></div></div></div></div><div class="sec-head"><h2 data-en="Everything your study day needs, in one place">أقسام سكندر</h2><p data-en="Start by uploading something above, or jump straight to the study plan and the focus room — they work on their own.">اختر قسماً، وكل قسم يعمل من أول ضغطة.</p></div><div class="grid3" id="featGrid"></div><div class="grid2" style="margin-top:26px"><div class="panel"><h3 data-en="Take Sikandar with you, offline">خذ سكندر معك بدون نت</h3><p class="hint" style="margin-bottom:16px" data-en="The site loads in small pieces so it opens fast even on a weak connection, but this button gathers the whole platform — lab and all — into a single file. Download it once and it opens on your phone or computer with no connection at all.">المنصة كلها في ملف واحد. نزّله مرة، ويفتح بدون نت.</p><div class="row"><button class="btn btn-deep" type="button" id="dlOffline" data-en="Download the platform (index.html)">نزّل المنصة index.html</button><button class="btn btn-ghost" type="button" id="installBtn" data-en="Add to home screen">ثبّتها على الشاشة الرئيسية</button></div><p class="hint" id="installNote" style="margin-top:12px"></p></div></div></section><section class="view" id="view-library" hidden><div class="sec-head"><h2 data-en="My library">مكتبتي</h2><p data-en="Everything you have added in this session. Pick a material to study it, or combine them all into one course.">كتبك ومحاضراتك، مرتبة في مكان واحد.</p></div><div id="libEmpty"></div><div id="libBody" hidden><div class="stat-row" id="libStats" style="margin-bottom:18px"></div><div class="lib-tools"><label class="sr-only" for="libSearch">ابحث في مكتبتك</label><input type="search" id="libSearch" placeholder="ابحث بعنوان الكتاب أو المحاضرة…"></div><div class="doc-list" id="docList"></div><div class="row" style="margin-top:18px"><button class="btn btn-teal" type="button" id="combineBtn" data-en="Combine everything into one course">ادمج كل شيء في منهج واحد</button><button class="btn btn-ghost" type="button" id="addMore" data-en="Add more files">أضف ملفات أخرى</button></div></div><div id="mediaPanel" style="margin-top:22px"></div></section><section class="view" id="view-lesson" hidden><div class="sec-head"><h2 data-en="The lesson, explained step by step">القارئ والشرح</h2><p data-en="I split your material into its real sections and cover every one of them, so nothing of your syllabus is skipped. Move through it at your own pace and check yourself as you go.">فصول كتابك، مع شرح وملخص لكل فصل.</p></div><div id="lessonBody"></div></section><section class="view" id="view-lab" hidden><div class="sec-head"><h2 data-en="The 3D lab: turn the science over in your hands">المختبر ثلاثي الأبعاد</h2><p data-en="Seven living simulations you can drag, zoom and experiment on. Their motion follows the real equations — Kepler's law, the ideal gas law, the full pendulum — and once the lab has reached you the first time it runs entirely on your device, with no key and no account; download the platform as one file from the home page and it is with you offline from the start.">سبع محاكاة تتحرك بمعادلاتها، ومختبر يبنيه جهازك من درسك فوراً.</p></div><div id="labBuilder"></div><div id="labGenerated"></div><div id="labReadyHead"></div><div id="labMatch"></div><div class="lab-picker" id="labPicker" role="group" aria-label="اختر محاكاة"></div><div class="lab-layout"><div><div class="lab-stage" id="labStage"><div class="lab-stage-head"><b id="labTitle"></b><span class="hint" id="labHint"></span></div><canvas id="labCanvas" tabindex="0" role="img"></canvas><div class="lab-bar"><button class="chip" type="button" id="labPlay"></button><button class="chip" type="button" id="labSpin" aria-pressed="true"></button><button class="chip" type="button" id="labLabels" aria-pressed="true"></button><button class="chip" type="button" id="labReset"></button><span class="lab-zoom"><button class="chip" type="button" id="labZoomOut" aria-label="تصغير">−</button><button class="chip" type="button" id="labZoomIn" aria-label="تكبير">+</button></span></div></div><div class="lab-reads" id="labReadouts" aria-live="off"></div></div><div class="panel" id="labControls"></div></div><div class="panel" id="labExplain" style="margin-top:18px"></div></section><section class="view" id="view-assistant" hidden><div class="sec-head"><h2 data-en="Ask Sikandar about your material">اسأل سكندر عن مادتك</h2><p data-en="I answer from your own uploaded material and show you exactly where each answer came from, so I never invent something your lecturer did not say.">جواب فوري من مادتك، بلا انتظار.</p></div><div class="panel"><div class="row" style="margin-bottom:16px" id="modeRow" role="group" aria-label="طريقة الإجابة"><button class="chip" type="button" data-mode="explain" aria-pressed="true" data-en="Explain it to me">اشرح لي</button><button class="chip" type="button" data-mode="simple" aria-pressed="false" data-en="Like I am ten">كأني في العاشرة</button><button class="chip" type="button" data-mode="summary" aria-pressed="false" data-en="Summarise">لخّص</button><button class="chip" type="button" data-mode="exam" aria-pressed="false" data-en="What will the exam ask?">ماذا سيأتي في الاختبار؟</button><button class="chip" type="button" data-mode="teach" aria-pressed="false" data-en="Quiz me on this">اختبرني فيها</button></div><div class="chat" id="chat" aria-live="polite"></div><form class="ask-form" id="askForm"><label class="sr-only" for="askInput">سؤالك</label><input id="askInput" type="text" autocomplete="off" placeholder="اسأل عن أي شيء في مادتك… مثال: ما الفرق بين كذا وكذا؟"><button class="btn btn-teal" type="submit" data-en="Ask">اسأل</button></form><div class="row" id="suggestRow" style="margin-top:14px"></div><p class="hint" id="engineNote" style="margin-top:16px"></p></div></section><section class="view" id="view-quiz" hidden><div class="sec-head"><h2 data-en="Tests built from your own syllabus">اختبارات من كتابك</h2><p data-en="Multiple choice, true or false, and definitions — every question comes from a real sentence in your material, and I show you that sentence when I correct you.">أسئلة من نصك، وتصحيح فوري مشروح.</p></div><div id="quizBody"></div></section><section class="view" id="view-play" hidden><div class="sec-head"><h2 data-en="Play your syllabus until it sticks">العب وتعلّم</h2><p data-en="Three games made from your material: a timed race, a matching board, and flashcards. Boredom is the enemy, and we are not letting it win.">سباق ومطابقة وبطاقات، من مادتك.</p></div><div class="row" style="margin-bottom:18px" id="gameTabs" role="group" aria-label="اختر لعبة"><button class="chip" type="button" data-game="race" aria-pressed="true" data-en="Knowledge race">سباق المعرفة</button><button class="chip" type="button" data-game="match" aria-pressed="false" data-en="Matching board">لوحة المطابقة</button><button class="chip" type="button" data-game="cards" aria-pressed="false" data-en="Flashcards">بطاقات الاستذكار</button></div><div id="gameBody"></div></section><section class="view" id="view-schedule" hidden><div class="sec-head"><h2 data-en="A study plan that fits the hours you actually have">جدولي الدراسي</h2><p data-en="Tell me your subjects and how much time you have, and I will divide the work day by day, with breaks, spaced revision, and a final stretch for mock exams.">موادك وساعاتك، وأنا أرتب الأيام.</p></div><div class="grid2"><div class="panel"><label class="fl" for="subjInput" data-en="Your subjects, one per line">موادك، كل مادة في سطر</label><textarea id="subjInput" rows="6" placeholder="الأمن السيبراني، 240 صفحة، 3&#10;قواعد البيانات، 12 محاضرة، 2&#10;الرياضيات، 8 فصول، 3&#10;الإنجليزية، 60 صفحة، 1"></textarea><p class="hint" style="margin-top:8px" data-en="Format: subject, amount, difficulty from 1 to 3. The amount can be pages, chapters or lectures — I will divide it across your sessions.">الصيغة: المادة، الكمية، الصعوبة من 1 إلى 3. الكمية صفحات أو فصول أو محاضرات كما تشاء، وأنا أوزّعها على جلساتك.</p><div class="row" style="margin-top:12px"><button class="btn btn-ghost btn-sm" type="button" id="subjFromLib" data-en="Use my uploaded material">استخدم موادي المرفوعة</button><button class="btn btn-ghost btn-sm" type="button" id="subjExample" data-en="Fill an example">املأ مثالاً</button></div></div><div class="panel"><div class="grid2" style="gap:14px"><div><label class="fl" for="schedStart" data-en="Start date">تاريخ البداية</label><input type="date" id="schedStart"></div><div><label class="fl" for="schedExam" data-en="Exam date (optional)">تاريخ الاختبار (اختياري)</label><input type="date" id="schedExam"></div><div><label class="fl" for="schedDays"><span data-en="Days">عدد الأيام</span> — <b id="schedDaysOut">14</b></label><input type="range" id="schedDays" min="3" max="60" value="14"></div><div><label class="fl" for="schedHours"><span data-en="Hours a day">ساعات المذاكرة يومياً</span> — <b id="schedHoursOut">3</b></label><input type="range" id="schedHours" min="1" max="10" step="0.5" value="3"></div><div><label class="fl" for="schedTime" data-en="I start studying at">أبدأ المذاكرة الساعة</label><input type="time" id="schedTime" value="16:00"></div><div><label class="fl" for="schedRest" data-en="Rest day">يوم الراحة</label><select id="schedRest"><option value="5" selected>الجمعة</option><option value="6">السبت</option><option value="0">الأحد</option><option value="-1">بدون راحة</option></select></div></div><button class="btn btn-teal" type="button" id="schedGo" style="margin-top:18px;width:100%" data-en="Build my plan">اصنع جدولي</button><p class="hint" id="schedNote" style="margin-top:10px"></p></div></div><div id="schedOut" style="margin-top:22px"></div></section><section class="view" id="view-focus" hidden><div class="sec-head"><h2 data-en="Your refuge">ملاذك</h2><p data-en="When studying feels heavy, come here. A gentle timer, a breathing circle, your growing garden, and a reminder of why you started.">تركيز وتنفس وحديقة تقدمك.</p></div><div class="grid3"><div class="panel" style="text-align:center"><h3 data-en="Focus timer">مؤقّت التركيز</h3><div class="timer-ring"><svg viewBox="0 0 250 250" aria-hidden="true"><circle class="track" cx="125" cy="125" r="112"></circle><circle class="fill" id="timerFill" cx="125" cy="125" r="112"></circle></svg><div class="timer-mid"><b id="timerText">25:00</b><span id="timerLabel">جلسة تركيز</span></div></div><div class="row" style="justify-content:center" id="timerPresets"><button class="chip" type="button" data-min="15">15</button><button class="chip" type="button" data-min="25" aria-pressed="true">25</button><button class="chip" type="button" data-min="50">50</button><button class="chip" type="button" data-min="5" data-rest="1" data-en="Break 5">راحة 5</button></div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn btn-teal" type="button" id="timerGo" data-en="Start">ابدأ</button><button class="btn btn-ghost" type="button" id="timerReset" data-en="Reset">صفّر</button></div><p class="hint" id="timerDone" style="margin-top:12px"></p></div><div class="panel garden"><h3 data-en="Your garden grows as you study">حديقتك تنمو كلما ذاكرت</h3><div id="gardenSvg"></div><p class="hint" id="gardenText"></p><div class="stat-row" style="grid-template-columns:1fr 1fr;margin-top:16px"><div class="stat"><b id="stAnswered">0</b><span data-en="questions answered">سؤال أجبته</span></div><div class="stat"><b id="stSections">0</b><span data-en="sections finished">قسم أنهيته</span></div><div class="stat"><b id="stFocus">0</b><span data-en="focus minutes">دقيقة تركيز</span></div><div class="stat"><b id="stBest">0</b><span data-en="best streak">أطول سلسلة صح</span></div></div></div><div class="panel" style="text-align:center"><h3 data-en="Breathe with me">تنفّس معي</h3><div class="breath" id="breathCircle">جاهز؟</div><button class="btn btn-ghost btn-sm" type="button" id="breathGo" data-en="One calm minute">دقيقة هدوء واحدة</button><div class="quote" id="quoteBox" style="margin-top:20px"></div><button class="btn btn-soft btn-sm" type="button" id="quoteNext" data-en="Another one, Sikandar">واحدة أخرى يا سكندر</button></div></div><div class="panel" style="margin-top:18px"><h3 data-en="Why are you studying? Write it here">لماذا تذاكر؟ اكتبها هنا</h3><p class="hint" style="margin-bottom:12px" data-en="Your own reason, in your own words. I will remind you of it when the day gets hard, and it stays saved here on your device.">سببك أنت، بكلماتك أنت. سأذكّرك به حين يصعب اليوم، ويبقى محفوظاً هنا على جهازك.</p><div class="row"><input type="text" id="whyInput" class="grow" placeholder="مثال: عشان أرفع رأس أهلي وأبني مستقبلي بيدي"><button class="btn btn-amber" type="button" id="whySave" data-en="Keep it for me">احفظها لي</button></div><p id="whyShow" style="margin-top:14px;font-weight:700"></p></div></section></main><footer><div class="wrap"><span><b data-en="Sikandar, your study companion">سكندر رفيقك التعليمي</b> — <span data-en="made to make every student's road a little lighter.">صُنع ليجعل طريق كل طالب أخف قليلاً.</span></span><span data-en="Free and yours: local by default, with the model through a secure proxy or your own key.">مجاني وملكك، وكل شيء يعمل تلقائياً من داخل المنصة.</span></div></footer><div id="skLoad" role="status" aria-live="polite" hidden></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
+<body><header class="top"><div class="wrap top-in"><div class="brand"><span class="mark" aria-hidden="true">س</span><span><span data-en="Sikandar, your study companion">سكندر رفيقك التعليمي</span><small data-en="To make your learning journey easier — for every student, everywhere">لتسهيل رحلتك التعليمية — لكل طالب في العالم</small></span></div><div class="xp-box" aria-label="تقدمك"><span class="xp-lvl" id="xpLvl">1</span><span class="xp-meta"><b id="xpTitle">بداية الرحلة</b><br><span id="xpText">0 نقطة</span><span class="xp-bar"><i id="xpBar"></i></span></span></div><button class="lang-btn" id="langBtn" type="button">English</button></div></header><nav class="tabs" aria-label="أقسام المنصة"><div class="wrap tabs-in" id="tabBar"><button class="tab" type="button" data-view="home" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span data-en="Home">الرئيسية</span></button><button class="tab" type="button" data-view="library" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 4h5v16H4zM10 4h5v16h-5zM16 5l5 1.5-4 14.5-5-1.5z"/></svg><span data-en="My material">مكتبتي</span></button><button class="tab" type="button" data-view="lesson" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 19V6a2 2 0 0 1 2-2h13v13H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 0 2 2h13"/></svg><span data-en="Lesson &amp; summary">القارئ والشرح</span></button><button class="tab" type="button" data-view="lab" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 2.5 21 7.5v9L12 21.5 3 16.5v-9z"/><path d="M3 7.5 12 12.5l9-5M12 12.5v9"/></svg><span data-en="3D lab">المختبر 3D</span></button><button class="tab" type="button" data-view="assistant" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span data-en="Sikandar assistant">مساعد سكندر</span></button><button class="tab" type="button" data-view="quiz" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.5V14"/><path d="M12 17.5h.01"/></svg><span data-en="Tests">الاختبارات</span></button><button class="tab" type="button" data-view="play" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 10.5v4M5 12.5h4"/><path d="M16 11h.01M18.5 14h.01"/></svg><span data-en="Play &amp; learn">العب وتعلّم</span></button><button class="tab" type="button" data-view="schedule" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-en="Study plan">جدولي الدراسي</span></button><button class="tab" type="button" data-view="focus" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.5 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21z"/></svg><span data-en="My refuge">ملاذي</span></button></div></nav><div class="hero" id="hero"><div class="wrap hero-in"><div><p class="eyebrow" id="greet">أهلاً بك يا بطل، أنا سكندر</p><h1 data-en-html="Upload your lectures, and I will <span class='hl'>walk the whole road with you</span>">ارفع محاضراتك، وأنا <span class="hl">أمشي معك الطريق كله</span></h1><p class="lede">كتابك أو محاضرتك تتحول إلى درس وملخص واختبار ومختبر — فوراً، وبلا حساب.</p><p class="eyebrow" style="margin:4px 0 8px">مميزات سكندر</p><ul class="hero-points sk-feats"><li><span class="tick">✓</span><span>يرفع PDF وكتباً وتسجيلات وفيديو</span></li><li><span class="tick">✓</span><span>يقرأ الفصول في قارئ مريح</span></li><li><span class="tick">✓</span><span>يلخّص ويشرح على جهازك فوراً</span></li><li><span class="tick">✓</span><span>يختبرك من كتابك أنت</span></li><li><span class="tick">✓</span><span>مختبر 3D من درسك</span></li><li><span class="tick">✓</span><span>أو اكتب اسم الدرس فيبحث ويشرح بمصادره</span></li><li><span class="tick">✓</span><span>خفيف للنت الضعيف، ويعمل بدون نت</span></li></ul></div><div class="drop"><div class="drop-zone" id="dropZone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="M6 10l6-6 6 6"/><path d="M4 20h16"/></svg><b data-en="Drop your material here">أسقط ملفات منهجك هنا</b><p data-en="PDF lectures, Word, slides, text, subtitles, audio or video recordings — as many files as you like, at once.">محاضرات PDF، وورد، عروض تقديمية، نصوص، ترجمات فيديو، تسجيلات صوت أو فيديو — وكم ملف تريد دفعة واحدة.</p><label class="btn btn-teal" for="fileInput" data-en="Choose files from my device">اختر ملفات من جهازي</label><input id="fileInput" type="file" multiple hidden
+          accept=".pdf,.docx,.pptx,.txt,.md,.rtf,.srt,.vtt,.csv,.json,.html,.htm,audio/*,video/*,image/*"><div class="fmt-row" aria-hidden="true"><span class="fmt">PDF</span><span class="fmt">DOCX</span><span class="fmt">PPTX</span><span class="fmt">TXT</span><span class="fmt">SRT</span><span class="fmt">MP3</span><span class="fmt">MP4</span><span class="fmt">IMG</span></div></div><div class="drop-alt"><button class="btn btn-soft" type="button" id="openPaste" data-en="Paste text or a link">الصق نصاً أو رابط فيديو</button><button class="btn btn-ghost" type="button" id="demoBtn" data-en="Try a sample lesson">جرّب درساً تجريبياً</button></div><p class="hint" id="uploadStatus" style="margin-top:12px;text-align:center" aria-live="polite"></p></div></div></div><main class="wrap"><section class="view" id="view-home"><div class="sk-topic" id="topicPanel"><h2>ما عندك ملف؟ اكتب اسم الدرس فقط</h2><p class="hint">أبحث عنه الآن في مصادر علمية مفتوحة، وأشرحه لك فصولاً مرتبة، وأختبرك فيه، وفي الآخر أقول لك من أين أخذت كل معلومة برابطها وتاريخها.</p><div class="sk-topic-row"><label class="sr-only" for="topicInput">اسم الدرس أو الموضوع</label><input type="text" id="topicInput" placeholder="مثال: التمثيل الضوئي، قوانين نيوتن، أمن الشبكات…" autocomplete="off"><label class="sr-only" for="topicLevel">مستواك</label><select id="topicLevel"><option value="easy">من الصفر</option><option value="school" selected>مدرسة</option><option value="uni">جامعة</option></select><button class="btn btn-teal" type="button" id="topicGo">ابحث واشرح لي</button></div><div class="row" style="margin-top:12px" id="topicChips"></div><div id="topicResult" aria-live="polite"></div></div><div id="pastePanel" class="panel" hidden style="margin-bottom:22px"><h3 data-en="Paste text, a transcript, or a video link">الصق نصاً أو تفريغ محاضرة أو رابط فيديو</h3><p class="hint" style="margin-bottom:16px" data-en="A YouTube video has two roads. Summarising it straight from its link needs a personal Gemini key for now, because the shared model handles text and cannot watch the video itself. Without a key, paste the link to watch it here and paste its transcript beside it, and the shared model built into the platform will explain it and test you on it; if the connection drops, the built-in engine on your device takes over. On YouTube the transcript is under the video: the three dots, then Open transcript. You can also upload the .srt subtitle file directly.">رابط يوتيوب، أو نص المحاضرة، أو ملف ترجمة — وأصنع الدرس فوراً. في يوتيوب تجد التفريغ تحت الفيديو: النقاط الثلاث ثم «فتح النص». أو ارفع ملف الترجمة .srt مباشرة من خانة الرفع.</p><div class="grid2"><div><label class="fl" for="pasteTitle" data-en="Title">عنوان المادة</label><input type="text" id="pasteTitle" placeholder="مثال: محاضرة الأمن السيبراني الأولى"><label class="fl" for="videoUrl" style="margin-top:14px" data-en="Video link (optional)">رابط الفيديو (اختياري)</label><input type="url" id="videoUrl" placeholder="https://www.youtube.com/watch?v=..." dir="ltr" style="text-align:left"><div class="row" style="margin-top:14px"><button class="btn btn-ghost btn-sm" type="button" id="loadVideo" data-en="Load the video here">شغّل الفيديو هنا</button><button class="btn btn-ghost btn-sm" type="button" id="dictateBtn" data-en="Dictate by voice">أملِ عليّ بصوتك</button><button class="btn btn-teal btn-sm" type="button" id="aiVideoBtn" data-en="Summarise the video from its link, with the model">حوّل الفيديو إلى درس</button></div><p class="hint" id="dictateNote" style="margin-top:8px"></p><div class="media-box" id="mediaBox" style="margin-top:14px"></div></div><div><label class="fl" for="pasteText" data-en="The text or transcript">النص أو التفريغ</label><textarea id="pasteText" rows="9" placeholder="الصق هنا نص المحاضرة أو تفريغ الفيديو أو أي درس تريد أن أشرحه لك…"></textarea><div class="row" style="margin-top:14px"><button class="btn btn-teal" type="button" id="pasteGo" data-en="Add it and explain it to me">أضفها واشرحها لي</button><span class="hint" id="pasteCount"></span></div></div></div></div><div class="sec-head"><h2 data-en="Everything your study day needs, in one place">أقسام سكندر</h2><p data-en="Start by uploading something above, or jump straight to the study plan and the focus room — they work on their own.">اختر قسماً، وكل قسم يعمل من أول ضغطة.</p></div><div class="grid3" id="featGrid"></div><div class="grid2" style="margin-top:26px"><div class="panel"><h3 data-en="Take Sikandar with you, offline">خذ سكندر معك بدون نت</h3><p class="hint" style="margin-bottom:16px" data-en="The site loads in small pieces so it opens fast even on a weak connection, but this button gathers the whole platform — lab and all — into a single file. Download it once and it opens on your phone or computer with no connection at all.">المنصة كلها في ملف واحد. نزّله مرة، ويفتح بدون نت.</p><div class="row"><button class="btn btn-deep" type="button" id="dlOffline" data-en="Download the platform (index.html)">نزّل المنصة index.html</button><button class="btn btn-ghost" type="button" id="installBtn" data-en="Add to home screen">ثبّتها على الشاشة الرئيسية</button></div><p class="hint" id="installNote" style="margin-top:12px"></p></div></div></section><section class="view" id="view-library" hidden><div class="sec-head"><h2 data-en="My library">مكتبتي</h2><p data-en="Everything you have added in this session. Pick a material to study it, or combine them all into one course.">كتبك ومحاضراتك، مرتبة في مكان واحد.</p></div><div id="libEmpty"></div><div id="libBody" hidden><div class="stat-row" id="libStats" style="margin-bottom:18px"></div><div class="lib-tools"><label class="sr-only" for="libSearch">ابحث في مكتبتك</label><input type="search" id="libSearch" placeholder="ابحث بعنوان الكتاب أو المحاضرة…"></div><div class="doc-list" id="docList"></div><div class="row" style="margin-top:18px"><button class="btn btn-teal" type="button" id="combineBtn" data-en="Combine everything into one course">ادمج كل شيء في منهج واحد</button><button class="btn btn-ghost" type="button" id="addMore" data-en="Add more files">أضف ملفات أخرى</button></div></div><div id="mediaPanel" style="margin-top:22px"></div></section><section class="view" id="view-lesson" hidden><div class="sec-head"><h2 data-en="The lesson, explained step by step">القارئ والشرح</h2><p data-en="I split your material into its real sections and cover every one of them, so nothing of your syllabus is skipped. Move through it at your own pace and check yourself as you go.">فصول كتابك، مع شرح وملخص لكل فصل.</p></div><div id="lessonBody"></div></section><section class="view" id="view-lab" hidden><div class="sec-head"><h2 data-en="The 3D lab: turn the science over in your hands">المختبر ثلاثي الأبعاد</h2><p data-en="Seven living simulations you can drag, zoom and experiment on. Their motion follows the real equations — Kepler's law, the ideal gas law, the full pendulum — and once the lab has reached you the first time it runs entirely on your device, with no key and no account; download the platform as one file from the home page and it is with you offline from the start.">سبع محاكاة تتحرك بمعادلاتها، ومختبر يبنيه جهازك من درسك فوراً.</p></div><div id="labBuilder"></div><div id="labGenerated"></div><div id="labReadyHead"></div><div id="labMatch"></div><div class="lab-picker" id="labPicker" role="group" aria-label="اختر محاكاة"></div><div class="lab-layout"><div><div class="lab-stage" id="labStage"><div class="lab-stage-head"><b id="labTitle"></b><span class="hint" id="labHint"></span></div><canvas id="labCanvas" tabindex="0" role="img"></canvas><div class="lab-bar"><button class="chip" type="button" id="labPlay"></button><button class="chip" type="button" id="labSpin" aria-pressed="true"></button><button class="chip" type="button" id="labLabels" aria-pressed="true"></button><button class="chip" type="button" id="labReset"></button><span class="lab-zoom"><button class="chip" type="button" id="labZoomOut" aria-label="تصغير">−</button><button class="chip" type="button" id="labZoomIn" aria-label="تكبير">+</button></span></div></div><div class="lab-reads" id="labReadouts" aria-live="off"></div></div><div class="panel" id="labControls"></div></div><div class="panel" id="labExplain" style="margin-top:18px"></div></section><section class="view" id="view-assistant" hidden><div class="sec-head"><h2 data-en="Ask Sikandar about your material">اسأل سكندر عن مادتك</h2><p data-en="I answer from your own uploaded material and show you exactly where each answer came from, so I never invent something your lecturer did not say.">جواب فوري من مادتك، بلا انتظار.</p></div><div class="panel"><div class="row" style="margin-bottom:16px" id="modeRow" role="group" aria-label="طريقة الإجابة"><button class="chip" type="button" data-mode="explain" aria-pressed="true" data-en="Explain it to me">اشرح لي</button><button class="chip" type="button" data-mode="simple" aria-pressed="false" data-en="Like I am ten">كأني في العاشرة</button><button class="chip" type="button" data-mode="summary" aria-pressed="false" data-en="Summarise">لخّص</button><button class="chip" type="button" data-mode="exam" aria-pressed="false" data-en="What will the exam ask?">ماذا سيأتي في الاختبار؟</button><button class="chip" type="button" data-mode="teach" aria-pressed="false" data-en="Quiz me on this">اختبرني فيها</button></div><div class="chat" id="chat" aria-live="polite"></div><form class="ask-form" id="askForm"><label class="sr-only" for="askInput">سؤالك</label><input id="askInput" type="text" autocomplete="off" placeholder="اسأل عن أي شيء في مادتك… مثال: ما الفرق بين كذا وكذا؟"><button class="btn btn-teal" type="submit" data-en="Ask">اسأل</button></form><div class="row" id="suggestRow" style="margin-top:14px"></div><p class="hint" id="engineNote" style="margin-top:16px"></p></div></section><section class="view" id="view-quiz" hidden><div class="sec-head"><h2 data-en="Tests built from your own syllabus">اختبارات من كتابك</h2><p data-en="Multiple choice, true or false, and definitions — every question comes from a real sentence in your material, and I show you that sentence when I correct you.">أسئلة من نصك، وتصحيح فوري مشروح.</p></div><div id="quizBody"></div></section><section class="view" id="view-play" hidden><div class="sec-head"><h2 data-en="Play your syllabus until it sticks">العب وتعلّم</h2><p data-en="Three games made from your material: a timed race, a matching board, and flashcards. Boredom is the enemy, and we are not letting it win.">سباق ومطابقة وبطاقات، من مادتك.</p></div><div class="row" style="margin-bottom:18px" id="gameTabs" role="group" aria-label="اختر لعبة"><button class="chip" type="button" data-game="race" aria-pressed="true" data-en="Knowledge race">سباق المعرفة</button><button class="chip" type="button" data-game="match" aria-pressed="false" data-en="Matching board">لوحة المطابقة</button><button class="chip" type="button" data-game="cards" aria-pressed="false" data-en="Flashcards">بطاقات الاستذكار</button></div><div id="gameBody"></div></section><section class="view" id="view-schedule" hidden><div class="sec-head"><h2 data-en="A study plan that fits the hours you actually have">جدولي الدراسي</h2><p data-en="Tell me your subjects and how much time you have, and I will divide the work day by day, with breaks, spaced revision, and a final stretch for mock exams.">موادك وساعاتك، وأنا أرتب الأيام.</p></div><div class="grid2"><div class="panel"><label class="fl" for="subjInput" data-en="Your subjects, one per line">موادك، كل مادة في سطر</label><textarea id="subjInput" rows="6" placeholder="الأمن السيبراني، 240 صفحة، 3&#10;قواعد البيانات، 12 محاضرة، 2&#10;الرياضيات، 8 فصول، 3&#10;الإنجليزية، 60 صفحة، 1"></textarea><p class="hint" style="margin-top:8px" data-en="Format: subject, amount, difficulty from 1 to 3. The amount can be pages, chapters or lectures — I will divide it across your sessions.">الصيغة: المادة، الكمية، الصعوبة من 1 إلى 3. الكمية صفحات أو فصول أو محاضرات كما تشاء، وأنا أوزّعها على جلساتك.</p><div class="row" style="margin-top:12px"><button class="btn btn-ghost btn-sm" type="button" id="subjFromLib" data-en="Use my uploaded material">استخدم موادي المرفوعة</button><button class="btn btn-ghost btn-sm" type="button" id="subjExample" data-en="Fill an example">املأ مثالاً</button></div></div><div class="panel"><div class="grid2" style="gap:14px"><div><label class="fl" for="schedStart" data-en="Start date">تاريخ البداية</label><input type="date" id="schedStart"></div><div><label class="fl" for="schedExam" data-en="Exam date (optional)">تاريخ الاختبار (اختياري)</label><input type="date" id="schedExam"></div><div><label class="fl" for="schedDays"><span data-en="Days">عدد الأيام</span> — <b id="schedDaysOut">14</b></label><input type="range" id="schedDays" min="3" max="60" value="14"></div><div><label class="fl" for="schedHours"><span data-en="Hours a day">ساعات المذاكرة يومياً</span> — <b id="schedHoursOut">3</b></label><input type="range" id="schedHours" min="1" max="10" step="0.5" value="3"></div><div><label class="fl" for="schedTime" data-en="I start studying at">أبدأ المذاكرة الساعة</label><input type="time" id="schedTime" value="16:00"></div><div><label class="fl" for="schedRest" data-en="Rest day">يوم الراحة</label><select id="schedRest"><option value="5" selected>الجمعة</option><option value="6">السبت</option><option value="0">الأحد</option><option value="-1">بدون راحة</option></select></div></div><button class="btn btn-teal" type="button" id="schedGo" style="margin-top:18px;width:100%" data-en="Build my plan">اصنع جدولي</button><p class="hint" id="schedNote" style="margin-top:10px"></p></div></div><div id="schedOut" style="margin-top:22px"></div></section><section class="view" id="view-focus" hidden><div class="sec-head"><h2 data-en="Your refuge">ملاذك</h2><p data-en="When studying feels heavy, come here. A gentle timer, a breathing circle, your growing garden, and a reminder of why you started.">تركيز وتنفس وحديقة تقدمك.</p></div><div class="grid3"><div class="panel" style="text-align:center"><h3 data-en="Focus timer">مؤقّت التركيز</h3><div class="timer-ring"><svg viewBox="0 0 250 250" aria-hidden="true"><circle class="track" cx="125" cy="125" r="112"></circle><circle class="fill" id="timerFill" cx="125" cy="125" r="112"></circle></svg><div class="timer-mid"><b id="timerText">25:00</b><span id="timerLabel">جلسة تركيز</span></div></div><div class="row" style="justify-content:center" id="timerPresets"><button class="chip" type="button" data-min="15">15</button><button class="chip" type="button" data-min="25" aria-pressed="true">25</button><button class="chip" type="button" data-min="50">50</button><button class="chip" type="button" data-min="5" data-rest="1" data-en="Break 5">راحة 5</button></div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn btn-teal" type="button" id="timerGo" data-en="Start">ابدأ</button><button class="btn btn-ghost" type="button" id="timerReset" data-en="Reset">صفّر</button></div><p class="hint" id="timerDone" style="margin-top:12px"></p></div><div class="panel garden"><h3 data-en="Your garden grows as you study">حديقتك تنمو كلما ذاكرت</h3><div id="gardenSvg"></div><p class="hint" id="gardenText"></p><div class="stat-row" style="grid-template-columns:1fr 1fr;margin-top:16px"><div class="stat"><b id="stAnswered">0</b><span data-en="questions answered">سؤال أجبته</span></div><div class="stat"><b id="stSections">0</b><span data-en="sections finished">قسم أنهيته</span></div><div class="stat"><b id="stFocus">0</b><span data-en="focus minutes">دقيقة تركيز</span></div><div class="stat"><b id="stBest">0</b><span data-en="best streak">أطول سلسلة صح</span></div></div></div><div class="panel" style="text-align:center"><h3 data-en="Breathe with me">تنفّس معي</h3><div class="breath" id="breathCircle">جاهز؟</div><button class="btn btn-ghost btn-sm" type="button" id="breathGo" data-en="One calm minute">دقيقة هدوء واحدة</button><div class="quote" id="quoteBox" style="margin-top:20px"></div><button class="btn btn-soft btn-sm" type="button" id="quoteNext" data-en="Another one, Sikandar">واحدة أخرى يا سكندر</button></div></div><div class="panel" style="margin-top:18px"><h3 data-en="Why are you studying? Write it here">لماذا تذاكر؟ اكتبها هنا</h3><p class="hint" style="margin-bottom:12px" data-en="Your own reason, in your own words. I will remind you of it when the day gets hard, and it stays saved here on your device.">سببك أنت، بكلماتك أنت. سأذكّرك به حين يصعب اليوم، ويبقى محفوظاً هنا على جهازك.</p><div class="row"><input type="text" id="whyInput" class="grow" placeholder="مثال: عشان أرفع رأس أهلي وأبني مستقبلي بيدي"><button class="btn btn-amber" type="button" id="whySave" data-en="Keep it for me">احفظها لي</button></div><p id="whyShow" style="margin-top:14px;font-weight:700"></p></div></section></main><footer><div class="wrap"><span><b data-en="Sikandar, your study companion">سكندر رفيقك التعليمي</b> — <span data-en="made to make every student's road a little lighter.">صُنع ليجعل طريق كل طالب أخف قليلاً.</span></span><span data-en="Free and yours: local by default, with the model through a secure proxy or your own key.">مجاني وملكك، وكل شيء يعمل تلقائياً من داخل المنصة.</span></div></footer><div id="skLoad" role="status" aria-live="polite" hidden></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-const AI_PROXY_URL="https://iskandar-ai.bassnet553.workers.dev/";var $=function(id){return document.getElementById(id)},lang="ar";function L(ar,en){return lang==="en"?en:ar}function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}function clamp(n,a,b){return Math.max(a,Math.min(b,n))}function num(n){return Number(n).toLocaleString(lang==="en"?"en-US":"ar-EG-u-nu-latn")}var S={docs:[],activeId:null,A:null,section:0,doneSections:{},xp:0,answered:0,correct:0,streak:0,best:0,focusMin:0,why:"",scheduleText:"",mode:"explain",game:"race"},uid=1,LEVELS=[[0,"بداية الرحلة","The journey begins"],[60,"طالب جاد","A serious student"],[150,"صاحب عزيمة","Determined"],[300,"نجم المذاكرة","Study star"],[550,"بطل المنهج","Syllabus champion"],[900,"أسطورة التركيز","Focus legend"],[1400,"رفيق سكندر الأوفى","Sikandar's finest companion"]];function levelOf(xp){var i=0;LEVELS.forEach(function(l,k){if(xp>=l[0])i=k});return i}function paintXP(){var i=levelOf(S.xp),cur=LEVELS[i][0],next=LEVELS[i+1]?LEVELS[i+1][0]:cur+500;$("xpLvl").textContent=i+1;$("xpTitle").textContent=L(LEVELS[i][1],LEVELS[i][2]);$("xpText").textContent=S.xp+" "+L("نقطة","XP")+" · "+L("التالي","next")+" "+next;$("xpBar").style.width=clamp((S.xp-cur)/(next-cur)*100,0,100)+"%";$("stAnswered").textContent=S.answered;$("stSections").textContent=Object.keys(S.doneSections).length;$("stFocus").textContent=S.focusMin;$("stBest").textContent=S.best;paintGarden()}var toastTimer=null;function toast(html){var t=$("toast");t.innerHTML=html;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},3200)}function award(xp,why){var before=levelOf(S.xp);S.xp+=xp;paintXP();var after=levelOf(S.xp);if(after>before)toast("\uD83C\uDF89 "+L("مستوى جديد:","New level:")+" <b>"+esc(L(LEVELS[after][1],LEVELS[after][2]))+"</b>");else if(why)toast("<b>+"+xp+"</b> "+esc(why))}function markAnswer(ok){S.answered++;if(ok){S.correct++;S.streak++;S.best=Math.max(S.best,S.streak)}else S.streak=0;paintXP()}["paintGarden","paintQuote","paintTimer","paintAI","renderLibrary","renderLesson","renderQuizStart","renderGame","renderSuggest","renderWizard","renderLab","renderLabMatch","startLab"].forEach(function(n){window[n]=function(){}});var SK_SRC={study:"assets/study.js",practice:"assets/practice.js",lab:"assets/lab.js"},SK_LOADED={},SK_PROMISE={},SK_VIEW="home",SK_NEEDS={library:["study"],lesson:["study"],lab:["study","lab"],assistant:["study","practice"],quiz:["study","practice"],play:["study","practice"],schedule:["study","practice"],focus:["practice"]};function skNote(html){var el=$("skLoad");el.innerHTML=html||"";el.hidden=!html}function skBundle(name){if(SK_LOADED[name])return Promise.resolve();if(SK_PROMISE[name])return SK_PROMISE[name];SK_PROMISE[name]=new Promise(function(resolve,reject){var s=document.createElement("script");s.src=SK_SRC[name];s.charset="utf-8";s.setAttribute("data-sk",name);s.onload=function(){SK_LOADED[name]=1;resolve()};s.onerror=function(){delete SK_PROMISE[name];s.remove();reject(Error(name))};document.body.appendChild(s)});return SK_PROMISE[name]}function skChain(names){return names.reduce(function(p,n){return p.then(function(){return skBundle(n)})},Promise.resolve())}function skWarm(names){if(names&&names.length)skChain(names).catch(function(){})}function ensure(names,again){var missing=(names||[]).filter(function(n){return!SK_LOADED[n]});if(!missing.length)return Promise.resolve();skNote("<span>"+esc(L("أجهّز لك هذا القسم… أول مرة فقط، وبعدها يفتح فوراً.","Getting this section ready… first time only, then it opens instantly."))+"</span>");return skChain(missing).then(function(){skNote("")},function(err){skNote("<span>"+esc(L("النت انقطع قبل أن يصل هذا القسم. ما رفعته محفوظ في الصفحة، جرّب مرة أخرى متى رجع الاتصال.","The connection dropped before this section arrived. What you uploaded is still here — try again when the connection returns."))+'</span><button class="btn btn-amber btn-sm" type="button" id="skRetry">'+esc(L("حاول مرة أخرى","Try again"))+"</button>");$("skRetry").onclick=function(){skNote("");if(again)again()};throw err})}function skDo(names,fn){ensure(names,function(){skDo(names,fn)}).then(fn).catch(function(){})}function show(view){SK_VIEW=view;["home","library","lesson","lab","assistant","quiz","play","schedule","focus"].forEach(function(v){$("view-"+v).hidden=v!==view});$("hero").hidden=view!=="home";$("tabBar").querySelectorAll(".tab").forEach(function(t){t.setAttribute("aria-pressed",t.getAttribute("data-view")===view?"true":"false")});var need=SK_NEEDS[view]||[];if(need.some(function(n){return!SK_LOADED[n]}))ensure(need,function(){show(view)}).then(function(){if(SK_VIEW===view&&view==="lab")startLab()}).catch(function(){});else if(view==="lab")startLab()}var FEATURES=[["lesson","t-teal",'<path d="M4 19V6a2 2 0 0 1 2-2h13v13H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 0 2 2h13"/>',"شرح لا ينقص معلومة","Explanation that drops nothing","فصول مرتبة، وشرح وملخص فوري.","I split your syllabus into its real sections and explain each one: its idea, its concepts, its details, its full text, and a check question before you move on."],["lab","t-sky",'<path d="M12 2.5 21 7.5v9L12 21.5 3 16.5v-9z"/><path d="M3 7.5 12 12.5l9-5M12 12.5v9"/>',"مختبر ثلاثي الأبعاد","A 3D lab in your hands","سبع محاكاة، ومختبر من درسك أنت.","Planets with their real periods, a cell you pull apart, molecules at their true angles, DNA you unzip to copy, gases, waves and a pendulum — real equations, running entirely on your device after the first open."],["assistant","t-violet",'<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',"مساعد يجيب من منهجك","An assistant that answers from your syllabus","جواب فوري من نصك، بلا إعداد.","The shared model is built into the platform and explains things for everyone through a secure proxy by default, with no account and no key. Your own key is optional, and my built-in engine is ready offline. Either way I show you where the answer came from."],["quiz","t-amber",'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.5V14"/><path d="M12 17.5h.01"/>',"اختبارات من كتابك أنت","Tests from your own book","تصحيح فوري، وإعادة لأخطائك فقط.","Multiple choice, true or false, and definitions, with instant explained correction, a redo of only your mistakes, and a printable paper."],["play","t-rose",'<rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 10.5v4M5 12.5h4"/><path d="M16 11h.01M18.5 14h.01"/>',"العب منهجك","Play your syllabus","سباق ومطابقة وبطاقات استذكار.","A knowledge race against the clock, a concept matching board, and spaced-repetition flashcards. Boredom does not win."],["schedule","t-sky",'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',"جدول على قدر ساعاتك","A plan that fits your hours","خطة يومية على قدر وقتك.","I weight your subjects by size and difficulty, interleave them so you do not get bored, and add breaks, spaced revision and mock tests."],["focus","t-teal",'<path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.5 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21z"/>',"ملاذك حين تثقل المذاكرة","Your refuge when studying feels heavy","تركيز وتنفس وحديقة تقدم.","A focus timer, a garden that grows with your progress, a breathing circle, and a reminder of why you started whenever the day tightens."]];function renderFeatures(){$("featGrid").innerHTML=FEATURES.map(function(f){return'<button class="feat" type="button" data-go="'+f[0]+'"><span class="tile '+f[1]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+f[2]+"</svg></span><b>"+esc(L(f[3],f[4]))+"</b><span>"+esc(L(f[5],f[6]))+'</span><span class="go">'+L("ادخل ←","Open →")+"</span></button>"}).join("");$("featGrid").querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){show(b.getAttribute("data-go"));window.scrollTo(0,0)}})}function paintWhy(){$("whyShow").textContent=S.why?"“"+S.why+"”":""}var PLACEHOLDERS={askInput:["اسأل عن أي شيء في مادتك… مثال: ما الفرق بين كذا وكذا؟","Ask anything about your material… e.g. what is the difference between X and Y?"],pasteTitle:["مثال: محاضرة الأمن السيبراني الأولى","e.g. Cybersecurity, lecture one"],pasteText:["الصق هنا نص المحاضرة أو تفريغ الفيديو أو أي درس تريد أن أشرحه لك…","Paste the lecture text, the video transcript, or any lesson you want explained…"],whyInput:["مثال: عشان أرفع رأس أهلي وأبني مستقبلي بيدي","e.g. So my family can be proud, and so I can build my future with my own hands"],subjInput:[`الأمن السيبراني، 240 صفحة، 3
+const AI_PROXY_URL="https://iskandar-ai.bassnet553.workers.dev/";var $=function(id){return document.getElementById(id)},lang="ar";function L(ar,en){return lang==="en"?en:ar}function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}function clamp(n,a,b){return Math.max(a,Math.min(b,n))}function num(n){return Number(n).toLocaleString(lang==="en"?"en-US":"ar-EG-u-nu-latn")}var S={docs:[],activeId:null,A:null,section:0,doneSections:{},xp:0,answered:0,correct:0,streak:0,best:0,focusMin:0,why:"",scheduleText:"",mode:"explain",game:"race"},uid=1,LEVELS=[[0,"بداية الرحلة","The journey begins"],[60,"طالب جاد","A serious student"],[150,"صاحب عزيمة","Determined"],[300,"نجم المذاكرة","Study star"],[550,"بطل المنهج","Syllabus champion"],[900,"أسطورة التركيز","Focus legend"],[1400,"رفيق سكندر الأوفى","Sikandar's finest companion"]];function levelOf(xp){var i=0;LEVELS.forEach(function(l,k){if(xp>=l[0])i=k});return i}function paintXP(){var i=levelOf(S.xp),cur=LEVELS[i][0],next=LEVELS[i+1]?LEVELS[i+1][0]:cur+500;$("xpLvl").textContent=i+1;$("xpTitle").textContent=L(LEVELS[i][1],LEVELS[i][2]);$("xpText").textContent=S.xp+" "+L("نقطة","XP")+" · "+L("التالي","next")+" "+next;$("xpBar").style.width=clamp((S.xp-cur)/(next-cur)*100,0,100)+"%";$("stAnswered").textContent=S.answered;$("stSections").textContent=Object.keys(S.doneSections).length;$("stFocus").textContent=S.focusMin;$("stBest").textContent=S.best;paintGarden()}var toastTimer=null;function toast(html){var t=$("toast");t.innerHTML=html;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},3200)}function award(xp,why){var before=levelOf(S.xp);S.xp+=xp;paintXP();var after=levelOf(S.xp);if(after>before)toast("\uD83C\uDF89 "+L("مستوى جديد:","New level:")+" <b>"+esc(L(LEVELS[after][1],LEVELS[after][2]))+"</b>");else if(why)toast("<b>+"+xp+"</b> "+esc(why))}function markAnswer(ok){S.answered++;if(ok){S.correct++;S.streak++;S.best=Math.max(S.best,S.streak)}else S.streak=0;paintXP()}["paintGarden","paintQuote","paintTimer","paintAI","renderLibrary","renderLesson","renderQuizStart","renderGame","renderSuggest","renderWizard","renderLab","renderLabMatch","startLab"].forEach(function(n){window[n]=function(){}});var SK_VER="20261220c";try{if(window.caches&&caches.keys)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}catch(e){}var SK_SRC={study:"assets/study.js?v="+SK_VER,practice:"assets/practice.js?v="+SK_VER,lab:"assets/lab.js?v="+SK_VER},SK_LOADED={},SK_PROMISE={},SK_VIEW="home",SK_NEEDS={library:["study"],lesson:["study"],lab:["study","lab"],assistant:["study","practice"],quiz:["study","practice"],play:["study","practice"],schedule:["study","practice"],focus:["practice"]};function skNote(html){var el=$("skLoad");el.innerHTML=html||"";el.hidden=!html}function skBundle(name){if(SK_LOADED[name])return Promise.resolve();if(SK_PROMISE[name])return SK_PROMISE[name];SK_PROMISE[name]=new Promise(function(resolve,reject){var s=document.createElement("script");s.src=SK_SRC[name];s.charset="utf-8";s.setAttribute("data-sk",name);s.onload=function(){SK_LOADED[name]=1;resolve()};s.onerror=function(){delete SK_PROMISE[name];s.remove();reject(Error(name))};document.body.appendChild(s)});return SK_PROMISE[name]}function skChain(names){return names.reduce(function(p,n){return p.then(function(){return skBundle(n)})},Promise.resolve())}function skWarm(names){if(names&&names.length)skChain(names).catch(function(){})}function ensure(names,again){var missing=(names||[]).filter(function(n){return!SK_LOADED[n]});if(!missing.length)return Promise.resolve();skNote("<span>"+esc(L("أجهّز لك هذا القسم… أول مرة فقط، وبعدها يفتح فوراً.","Getting this section ready… first time only, then it opens instantly."))+"</span>");return skChain(missing).then(function(){skNote("")},function(err){skNote("<span>"+esc(L("النت انقطع قبل أن يصل هذا القسم. ما رفعته محفوظ في الصفحة، جرّب مرة أخرى متى رجع الاتصال.","The connection dropped before this section arrived. What you uploaded is still here — try again when the connection returns."))+'</span><button class="btn btn-amber btn-sm" type="button" id="skRetry">'+esc(L("حاول مرة أخرى","Try again"))+"</button>");$("skRetry").onclick=function(){skNote("");if(again)again()};throw err})}function skDo(names,fn){ensure(names,function(){skDo(names,fn)}).then(fn).catch(function(){})}function show(view){SK_VIEW=view;["home","library","lesson","lab","assistant","quiz","play","schedule","focus"].forEach(function(v){$("view-"+v).hidden=v!==view});$("hero").hidden=view!=="home";$("tabBar").querySelectorAll(".tab").forEach(function(t){t.setAttribute("aria-pressed",t.getAttribute("data-view")===view?"true":"false")});var need=SK_NEEDS[view]||[];if(need.some(function(n){return!SK_LOADED[n]}))ensure(need,function(){show(view)}).then(function(){if(SK_VIEW===view&&view==="lab")startLab()}).catch(function(){});else if(view==="lab")startLab()}var FEATURES=[["lesson","t-teal",'<path d="M4 19V6a2 2 0 0 1 2-2h13v13H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 0 2 2h13"/>',"شرح لا ينقص معلومة","Explanation that drops nothing","فصول مرتبة، وشرح وملخص فوري.","I split your syllabus into its real sections and explain each one: its idea, its concepts, its details, its full text, and a check question before you move on."],["lab","t-sky",'<path d="M12 2.5 21 7.5v9L12 21.5 3 16.5v-9z"/><path d="M3 7.5 12 12.5l9-5M12 12.5v9"/>',"مختبر ثلاثي الأبعاد","A 3D lab in your hands","سبع محاكاة، ومختبر من درسك أنت.","Planets with their real periods, a cell you pull apart, molecules at their true angles, DNA you unzip to copy, gases, waves and a pendulum — real equations, running entirely on your device after the first open."],["assistant","t-violet",'<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',"مساعد يجيب من منهجك","An assistant that answers from your syllabus","جواب فوري من نصك، بلا إعداد.","The shared model is built into the platform and explains things for everyone through a secure proxy by default, with no account and no key. Your own key is optional, and my built-in engine is ready offline. Either way I show you where the answer came from."],["quiz","t-amber",'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.5V14"/><path d="M12 17.5h.01"/>',"اختبارات من كتابك أنت","Tests from your own book","تصحيح فوري، وإعادة لأخطائك فقط.","Multiple choice, true or false, and definitions, with instant explained correction, a redo of only your mistakes, and a printable paper."],["play","t-rose",'<rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 10.5v4M5 12.5h4"/><path d="M16 11h.01M18.5 14h.01"/>',"العب منهجك","Play your syllabus","سباق ومطابقة وبطاقات استذكار.","A knowledge race against the clock, a concept matching board, and spaced-repetition flashcards. Boredom does not win."],["schedule","t-sky",'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',"جدول على قدر ساعاتك","A plan that fits your hours","خطة يومية على قدر وقتك.","I weight your subjects by size and difficulty, interleave them so you do not get bored, and add breaks, spaced revision and mock tests."],["focus","t-teal",'<path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.5 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21z"/>',"ملاذك حين تثقل المذاكرة","Your refuge when studying feels heavy","تركيز وتنفس وحديقة تقدم.","A focus timer, a garden that grows with your progress, a breathing circle, and a reminder of why you started whenever the day tightens."]];function renderFeatures(){$("featGrid").innerHTML=FEATURES.map(function(f){return'<button class="feat" type="button" data-go="'+f[0]+'"><span class="tile '+f[1]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+f[2]+"</svg></span><b>"+esc(L(f[3],f[4]))+"</b><span>"+esc(L(f[5],f[6]))+'</span><span class="go">'+L("ادخل ←","Open →")+"</span></button>"}).join("");$("featGrid").querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){show(b.getAttribute("data-go"));window.scrollTo(0,0)}})}function paintWhy(){$("whyShow").textContent=S.why?"“"+S.why+"”":""}var PLACEHOLDERS={askInput:["اسأل عن أي شيء في مادتك… مثال: ما الفرق بين كذا وكذا؟","Ask anything about your material… e.g. what is the difference between X and Y?"],pasteTitle:["مثال: محاضرة الأمن السيبراني الأولى","e.g. Cybersecurity, lecture one"],pasteText:["الصق هنا نص المحاضرة أو تفريغ الفيديو أو أي درس تريد أن أشرحه لك…","Paste the lecture text, the video transcript, or any lesson you want explained…"],whyInput:["مثال: عشان أرفع رأس أهلي وأبني مستقبلي بيدي","e.g. So my family can be proud, and so I can build my future with my own hands"],subjInput:[`الأمن السيبراني، 240 صفحة، 3
 قواعد البيانات، 12 محاضرة، 2
 الرياضيات، 8 فصول، 3
 الإنجليزية، 60 صفحة، 1`,`Cybersecurity, 240 pages, 3
@@ -58,7 +73,7 @@ Databases, 12 lectures, 2
 Mathematics, 8 chapters, 3
 English, 60 pages, 1`]};function setLang(next){lang=next;document.documentElement.lang=lang;document.documentElement.dir=lang==="en"?"ltr":"rtl";document.querySelectorAll("[data-en]").forEach(function(el){if(el.dataset.ar==null)el.dataset.ar=el.textContent;el.textContent=lang==="en"?el.getAttribute("data-en"):el.dataset.ar});document.querySelectorAll("[data-en-html]").forEach(function(el){if(el.dataset.arHtml==null)el.dataset.arHtml=el.innerHTML;el.innerHTML=lang==="en"?el.getAttribute("data-en-html"):el.dataset.arHtml});Object.keys(PLACEHOLDERS).forEach(function(id){if($(id))$(id).placeholder=L(PLACEHOLDERS[id][0],PLACEHOLDERS[id][1])});$("langBtn").textContent=lang==="en"?"العربية":"English";$("greet").textContent=greeting();if(S.A)S.A=analyse(activeDoc().text,activeDoc().title);renderFeatures();renderLibrary();renderLesson();renderQuizStart();renderGame();renderSuggest();paintXP();paintQuote();paintTimer();paintAI();renderLab();renderWizard()}function greeting(){var h=new Date().getHours();if(h<5)return L("سهرة مذاكرة؟ أنا صاحي معك، بس نومك بعدها عليّ","Studying late? I am awake with you, but your sleep afterwards is on me");if(h<12)return L("صباح النور يا بطل، أنا سكندر","Good morning, champion. I am Sikandar");if(h<18)return L("أهلاً بك يا بطل، أنا سكندر","Welcome, champion. I am Sikandar");return L("مساء الهمة يا بطل، أنا سكندر","Good evening, champion. I am Sikandar")}function fmtTime(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}function mdToHtml(t){return esc(t).split(/\n{2,}/).map(function(block){var lines=block.split(`
 `).filter(Boolean);if(lines.every(function(l){return/^\s*([-*•]|\d+[\.\)])\s+/.test(l)}))return'<ul style="margin:8px 0;padding-inline-start:22px">'+lines.map(function(l){return"<li>"+inlineMd(l.replace(/^\s*([-*•]|\d+[\.\)])\s+/,""))+"</li>"}).join("")+"</ul>";return lines.map(function(l){if(/^#{1,4}\s/.test(l))return'<h3 style="margin-top:18px">'+inlineMd(l.replace(/^#{1,4}\s*/,""))+"</h3>";return"<p>"+inlineMd(l)+"</p>"}).join("")}).join("")}function inlineMd(s){return s.replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<b>$1</b>")}function download(blob,name){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}async function downloadOffline(){var btn=$("dlOffline");btn.disabled=!0;try{var root=document.documentElement.cloneNode(!0);root.querySelectorAll("script[data-sk]").forEach(function(n){n.remove()});var load=root.querySelector("#skLoad");if(load){load.hidden=!0;load.innerHTML=""}var t=root.querySelector("#toast");if(t){t.className="toast";t.innerHTML=""}if(!window.SK_OFFLINE){skNote("<span>"+esc(L("أجمع المنصة كلها في ملف واحد…","Gathering the whole platform into one file…"))+"</span>");var names=["study","practice","lab"],parts=[];for(var i=0;i<names.length;i++){var r=await fetch(SK_SRC[names[i]]);if(!r.ok)throw Error(names[i]);parts.push(await r.text())}var mark=document.createElement("script");mark.textContent="window.SK_OFFLINE=1;";root.querySelector("body").appendChild(mark);parts.forEach(function(code){var s=document.createElement("script");s.textContent=code;root.querySelector("body").appendChild(s)})}skNote("");download(new Blob([`<!doctype html>
-`+root.outerHTML],{type:"text/html;charset=utf-8"}),"index.html");toast(esc(L("هذا الملف هو المنصة كلها، بالمختبر وكل شيء. افتحه بدون نت متى شئت.","This file is the whole platform, lab and all. Open it with no internet whenever you like.")))}catch(e){skNote("");toast(esc(L("ما اكتمل جمع الملف لأن النت انقطع. جرّب مرة أخرى متى رجع الاتصال، فالتنزيل يحتاج النت مرة واحدة فقط.","The file could not be gathered because the connection dropped. Try again when it returns — the download needs the internet just once.")))}btn.disabled=!1}(function init(){$("tabBar").querySelectorAll(".tab").forEach(function(t){var view=t.getAttribute("data-view");t.addEventListener("pointerdown",function(){skWarm(SK_NEEDS[view])});t.onclick=function(){show(view);window.scrollTo(0,0)}});$("langBtn").onclick=function(){setLang(lang==="en"?"ar":"en")};var dz=$("dropZone");["dragenter","dragover"].forEach(function(e){dz.addEventListener(e,function(ev){ev.preventDefault();dz.classList.add("over")})});["dragleave","drop"].forEach(function(e){dz.addEventListener(e,function(ev){ev.preventDefault();dz.classList.remove("over")})});dz.addEventListener("drop",function(ev){var files=Array.prototype.slice.call(ev.dataTransfer.files||[]);skDo(["study"],function(){handleFiles(files)})});document.addEventListener("dragover",function(e){e.preventDefault()});document.addEventListener("drop",function(e){e.preventDefault()});document.querySelector('label[for="fileInput"]').addEventListener("pointerdown",function(){skWarm(["study"])});$("fileInput").onchange=function(){var files=Array.prototype.slice.call(this.files||[]);this.value="";skDo(["study"],function(){handleFiles(files)})};$("demoBtn").onclick=function(){skDo(["study"],function(){loadDemo()})};$("openPaste").onclick=function(){var p=$("pastePanel");p.hidden=!p.hidden;if(!p.hidden)p.scrollIntoView({behavior:"smooth"})};$("addMore").onclick=function(){show("home");window.scrollTo(0,0)};$("pasteText").oninput=function(){var n=(this.value.match(/[؀-ۿ][؀-ۿـ-]*|[A-Za-z][A-Za-z'-]*/g)||[]).length;$("pasteCount").textContent=this.value.trim()?num(n)+" "+L("كلمة جاهزة","words ready"):""};$("pasteGo").onclick=function(){skDo(["study"],function(){addPasted()})};$("aiVideoBtn").onclick=function(){skDo(["study"],function(){summariseVideoLink()})};$("loadVideo").onclick=function(){var url=$("videoUrl").value.trim(),yt=url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/),vimeo=url.match(/vimeo\.com\/(\d+)/);if(yt)$("mediaBox").innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+yt[1]+'" title="video" allowfullscreen loading="lazy"></iframe><p class="hint" style="margin-top:8px">'+L("شاهده هنا، والصق تفريغه بجانبه فأشرحه وأختبرك فيه. التفريغ في يوتيوب: النقاط الثلاث تحت الفيديو ثم «فتح النص».","Watch it here and paste its transcript beside it, and I will explain it and test you on it. On YouTube the transcript is under the three dots, then Open transcript.")+"</p>";else if(vimeo)$("mediaBox").innerHTML='<iframe src="https://player.vimeo.com/video/'+vimeo[1]+'" title="video" allowfullscreen loading="lazy"></iframe>';else if(/\.(mp4|webm|mov)(\?|$)/i.test(url))$("mediaBox").innerHTML='<video controls src="'+esc(url)+'"></video>';else $("mediaBox").innerHTML='<p class="hint">'+L("لم أعرف هذا الرابط. أعطني رابط يوتيوب أو فيميو أو ملف فيديو مباشر، أو ارفع الفيديو نفسه من خانة الرفع.","I do not recognise that link. Give me a YouTube or Vimeo link, a direct video file, or upload the video itself.")+"</p>"};var recog=null;$("dictateBtn").onclick=function(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$("dictateNote").textContent=L("متصفحك لا يدعم الإملاء الصوتي. جرّب كروم، أو الصق النص، أو ارفع ملف الترجمة.","Your browser cannot dictate. Try Chrome, paste the text, or upload the subtitle file.");return}if(recog){recog.stop();recog=null;$("dictateNote").textContent="";return}recog=new SR;recog.lang=lang==="en"?"en-US":"ar-SA";recog.continuous=!0;recog.interimResults=!1;recog.onresult=function(e){for(var i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)$("pasteText").value+=e.results[i][0].transcript+" ";$("pasteText").oninput()};recog.onerror=function(){$("dictateNote").textContent=L("توقف الإملاء. تأكد من إذن الميكروفون وحاول مرة أخرى.","Dictation stopped. Check the microphone permission and try again.");recog=null};recog.start();$("dictateNote").textContent=L("أسمعك الآن… شغّل المحاضرة قرب الميكروفون أو اقرأ بنفسك، واضغط الزر مرة أخرى للإيقاف.","Listening… play the lecture near the microphone or read it yourself, and press the button again to stop.")};$("dlOffline").onclick=downloadOffline;$("installBtn").onclick=function(){$("installNote").textContent=L("على أندرويد: من قائمة كروم ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». وعلى آيفون: من زر المشاركة في سفاري اختر «إضافة إلى الشاشة الرئيسية». بعدها تفتح سكندر بضغطة واحدة كأي تطبيق.","On Android: from Chrome's ⋮ menu choose Install app or Add to home screen. On iPhone: from Safari's share button choose Add to home screen. After that Sikandar opens in one tap, like any app.")};if($("exportProject"))$("exportProject").onclick=function(){skDo(["study"],function(){exportProject()})};if($("importFile"))$("importFile").onchange=function(){var file=this.files[0];this.value="";if(file)skDo(["study"],function(){importFileChosen(file)})};$("greet").textContent=greeting();renderFeatures();paintXP()})();
+`+root.outerHTML],{type:"text/html;charset=utf-8"}),"index.html");toast(esc(L("هذا الملف هو المنصة كلها، بالمختبر وكل شيء. افتحه بدون نت متى شئت.","This file is the whole platform, lab and all. Open it with no internet whenever you like.")))}catch(e){skNote("");toast(esc(L("ما اكتمل جمع الملف لأن النت انقطع. جرّب مرة أخرى متى رجع الاتصال، فالتنزيل يحتاج النت مرة واحدة فقط.","The file could not be gathered because the connection dropped. Try again when it returns — the download needs the internet just once.")))}btn.disabled=!1}(function init(){$("tabBar").querySelectorAll(".tab").forEach(function(t){var view=t.getAttribute("data-view");t.addEventListener("pointerdown",function(){skWarm(SK_NEEDS[view])});t.onclick=function(){show(view);window.scrollTo(0,0)}});$("langBtn").onclick=function(){setLang(lang==="en"?"ar":"en")};var dz=$("dropZone");["dragenter","dragover"].forEach(function(e){dz.addEventListener(e,function(ev){ev.preventDefault();dz.classList.add("over")})});["dragleave","drop"].forEach(function(e){dz.addEventListener(e,function(ev){ev.preventDefault();dz.classList.remove("over")})});dz.addEventListener("drop",function(ev){var files=Array.prototype.slice.call(ev.dataTransfer.files||[]);skDo(["study"],function(){handleFiles(files)})});document.addEventListener("dragover",function(e){e.preventDefault()});document.addEventListener("drop",function(e){e.preventDefault()});document.querySelector('label[for="fileInput"]').addEventListener("pointerdown",function(){skWarm(["study"])});$("fileInput").onchange=function(){var files=Array.prototype.slice.call(this.files||[]);this.value="";skDo(["study"],function(){handleFiles(files)})};$("demoBtn").onclick=function(){skDo(["study"],function(){loadDemo()})};$("openPaste").onclick=function(){var p=$("pastePanel");p.hidden=!p.hidden;if(!p.hidden)p.scrollIntoView({behavior:"smooth"})};$("addMore").onclick=function(){show("home");window.scrollTo(0,0)};$("pasteText").oninput=function(){var n=(this.value.match(/[؀-ۿ][؀-ۿـ-]*|[A-Za-z][A-Za-z'-]*/g)||[]).length;$("pasteCount").textContent=this.value.trim()?num(n)+" "+L("كلمة جاهزة","words ready"):""};$("pasteGo").onclick=function(){skDo(["study"],function(){addPasted()})};$("aiVideoBtn").onclick=function(){skDo(["study"],function(){summariseVideoLink()})};$("topicGo").onclick=function(){skDo(["study"],function(){skTopicSearch()})};$("topicInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("topicGo").click()});["التمثيل الضوئي","قوانين نيوتن","الخلية","أمن الشبكات","الحمض النووي","الدورة الدموية"].forEach(function(t){var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=t;b.onclick=function(){$("topicInput").value=t;$("topicGo").click()};$("topicChips").appendChild(b)});$("loadVideo").onclick=function(){var url=$("videoUrl").value.trim(),yt=url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/),vimeo=url.match(/vimeo\.com\/(\d+)/);if(yt)$("mediaBox").innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+yt[1]+'" title="video" allowfullscreen loading="lazy"></iframe><p class="hint" style="margin-top:8px">'+L("شاهده هنا، والصق تفريغه بجانبه فأشرحه وأختبرك فيه. التفريغ في يوتيوب: النقاط الثلاث تحت الفيديو ثم «فتح النص».","Watch it here and paste its transcript beside it, and I will explain it and test you on it. On YouTube the transcript is under the three dots, then Open transcript.")+"</p>";else if(vimeo)$("mediaBox").innerHTML='<iframe src="https://player.vimeo.com/video/'+vimeo[1]+'" title="video" allowfullscreen loading="lazy"></iframe>';else if(/\.(mp4|webm|mov)(\?|$)/i.test(url))$("mediaBox").innerHTML='<video controls src="'+esc(url)+'"></video>';else $("mediaBox").innerHTML='<p class="hint">'+L("لم أعرف هذا الرابط. أعطني رابط يوتيوب أو فيميو أو ملف فيديو مباشر، أو ارفع الفيديو نفسه من خانة الرفع.","I do not recognise that link. Give me a YouTube or Vimeo link, a direct video file, or upload the video itself.")+"</p>"};var recog=null;$("dictateBtn").onclick=function(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$("dictateNote").textContent=L("متصفحك لا يدعم الإملاء الصوتي. جرّب كروم، أو الصق النص، أو ارفع ملف الترجمة.","Your browser cannot dictate. Try Chrome, paste the text, or upload the subtitle file.");return}if(recog){recog.stop();recog=null;$("dictateNote").textContent="";return}recog=new SR;recog.lang=lang==="en"?"en-US":"ar-SA";recog.continuous=!0;recog.interimResults=!1;recog.onresult=function(e){for(var i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)$("pasteText").value+=e.results[i][0].transcript+" ";$("pasteText").oninput()};recog.onerror=function(){$("dictateNote").textContent=L("توقف الإملاء. تأكد من إذن الميكروفون وحاول مرة أخرى.","Dictation stopped. Check the microphone permission and try again.");recog=null};recog.start();$("dictateNote").textContent=L("أسمعك الآن… شغّل المحاضرة قرب الميكروفون أو اقرأ بنفسك، واضغط الزر مرة أخرى للإيقاف.","Listening… play the lecture near the microphone or read it yourself, and press the button again to stop.")};$("dlOffline").onclick=downloadOffline;$("installBtn").onclick=function(){$("installNote").textContent=L("على أندرويد: من قائمة كروم ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». وعلى آيفون: من زر المشاركة في سفاري اختر «إضافة إلى الشاشة الرئيسية». بعدها تفتح سكندر بضغطة واحدة كأي تطبيق.","On Android: from Chrome's ⋮ menu choose Install app or Add to home screen. On iPhone: from Safari's share button choose Add to home screen. After that Sikandar opens in one tap, like any app.")};if($("exportProject"))$("exportProject").onclick=function(){skDo(["study"],function(){exportProject()})};if($("importFile"))$("importFile").onchange=function(){var file=this.files[0];this.value="";if(file)skDo(["study"],function(){importFileChosen(file)})};$("greet").textContent=greeting();renderFeatures();paintXP()})();
 </script>
 <script>window.SK_OFFLINE=1;window.SK_ALL_INLINE=1;</script>
 <script>
@@ -725,7 +740,7 @@ async function skFetchTranscript(id){
    var raw=j.text||j.transcript||j.captions||"";
    if(Array.isArray(raw))raw=raw.map(function(x){return typeof x==="string"?x:(x&&x.text)||""}).join("\n");
    if(Array.isArray(j.segments)&&!raw)raw=j.segments.map(function(x){return (x&&x.text)||""}).join("\n");
-   serverTitle=j.title||serverTitle;serverDesc=j.description||j.desc||serverDesc;
+   if(j.title&&!/^https?:\/\//.test(j.title))serverTitle=j.title;serverDesc=j.description||j.desc||serverDesc;
    if(wordsOf(String(raw)).length>=30)
     return {title:serverTitle,description:serverDesc,text:skCleanTranscript(raw),from:"server"}}
  }catch(e){}
@@ -800,6 +815,276 @@ function loadDemo(){var existing=S.docs.filter(function(d){return d.demo})[0],d=
 `+x.text}).join(`
 
 `));setActive(d.id);show("lesson")};renderLibrary();renderLesson();paintAI();renderQuizStart();renderGame();renderSuggest();renderWizard()})();SK_LOADED.study=1;var savedAI;
+
+
+/* ============================================================
+   سكندر — خانة الموضوع: اكتب اسم الدرس، فيبحث في مصادر مفتوحة
+   حقيقية ويشرح منها ويختبرك ويذكر مصادره بروابطها وتواريخها.
+   وإصلاح الفيديو: التفريغ قبل تشغيل الفيديو، مهلة طويلة،
+   إعادة محاولة، ومعالجة على دفعات بمؤشر تقدم لا تجمّد الهاتف.
+   ============================================================ */
+function skTick(){return new Promise(function(r){setTimeout(r,16)})}
+function skProgress(el,msg,pct){
+ if(!el)return;
+ el.innerHTML='<div class="sk-working" role="status"><span class="sk-spin" aria-hidden="true"></span><span>'+
+  esc(msg)+(pct==null?"":" <b>"+Math.round(pct)+"%</b>")+'</span>'+
+  '<i style="animation:none;background:linear-gradient(90deg,var(--amber) '+(pct==null?35:clamp(pct,2,100))+'%,var(--card2) '+(pct==null?35:clamp(pct,2,100))+'%)"></i></div>'}
+
+/* ---------- ١) الفيديو: لا يخنقه الفيديو نفسه بعد اليوم ---------- */
+/* السبب الحقيقي للعطل: كان إطار يوتيوب يبدأ التحميل أولاً فيبتلع
+   النت الضعيف كله، وتنتهي مهلة التفريغ (15 ثانية) قبل وصول النص.
+   الآن التفريغ أولاً ووحده، بمهلة دقيقة وثلاث محاولات، والفيديو
+   لا يُشغَّل إلا بزرّ يضغطه الطالب. */
+async function skFetchTranscript(id,onP){
+ var serverTitle="",serverDesc="";
+ for(var attempt=0;attempt<9;attempt++){
+  if(onP)onP(attempt===0
+   ?L("أجلب تفريغ الفيديو من خادم المنصة… النت الضعيف قد يأخذ وقتاً، وأنا صابر معه دقيقة كاملة","Fetching the transcript from the platform's server…")
+   :L("ما وصل بعد، يوتيوب يخنق الخادم أحياناً فيرجع فارغاً، فأعيد المحاولة ("+(attempt+1)+" من 9) حتى يصل — لا تغلق الصفحة","Not through yet, retrying ("+(attempt+1)+" of 9)…"),
+   8+attempt*5);
+  try{
+   var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
+   var killer=ctl?setTimeout(function(){ctl.abort()},60000):0;
+   var r=await fetch("https://iskandar-bot.bassnet553.workers.dev/transcript?v="+encodeURIComponent(id)+
+     (attempt?"&retry="+attempt+"-"+Date.now():""),
+     {headers:{"Accept":"application/json"},cache:attempt?"no-store":"default",
+      signal:ctl?ctl.signal:undefined});
+   if(killer)clearTimeout(killer);
+   var j=await r.json().catch(function(){return null});
+   if(j){
+    var raw=j.text||j.transcript||j.captions||"";
+    if(Array.isArray(raw))raw=raw.map(function(x){return typeof x==="string"?x:(x&&x.text)||""}).join("\n");
+    if(Array.isArray(j.segments)&&!raw)raw=j.segments.map(function(x){return (x&&x.text)||""}).join("\n");
+    serverTitle=j.title||serverTitle;serverDesc=j.description||j.desc||serverDesc;
+    if(wordsOf(String(raw)).length>=30)return {title:serverTitle,description:serverDesc,raw:String(raw),from:"server"}}
+  }catch(e){}
+  if(attempt<8)await new Promise(function(r){setTimeout(r,1100)})}
+ /* ترجمة يوتيوب مباشرة، إن سمح المتصفح */
+ var title=serverTitle,description=serverDesc;
+ try{var o=await skRace(fetch("https://www.youtube.com/oembed?format=json&url="+
+   encodeURIComponent("https://www.youtube.com/watch?v="+id)),8000);
+  if(o.ok){var oj=await o.json();title=title||oj.title||""}}catch(e){}
+ var langs=lang==="en"?["en","ar"]:["ar","en"];
+ for(var k=0;k<langs.length;k++){
+  try{
+   var c=await skRace(fetch("https://www.youtube.com/api/timedtext?v="+id+"&lang="+langs[k]),8000);
+   if(!c.ok)continue;
+   var xml=await c.text(),doc=new DOMParser().parseFromString(xml,"text/xml"),parts=[];
+   doc.querySelectorAll("text").forEach(function(nd){parts.push(nd.textContent)});
+   if(wordsOf(parts.join(" ")).length>=30)
+    return {title:title,description:description,raw:parts.join("\n"),from:"captions"};
+  }catch(e){}}
+ return {title:title,description:description,raw:"",from:""}}
+/* تفريغ محاضرة طويلة قد يكون 27 ألف كلمة بلا ترقيم. يُقطَّع هنا
+   أجزاءً مرقّمة بعناوين من كلماته هو، على دفعات تتنفس بينها
+   الواجهة، فلا يتجمد الهاتف ولا يظن الطالب أن الصفحة ماتت. */
+async function skPrepareTranscript(raw,onP){
+ var t=skCleanTranscript(raw);
+ var words=t.split(/\s+/).filter(Boolean);
+ if(words.length<1600)return t;
+ var per=1150,out=[],total=Math.ceil(words.length/per);
+ for(var i=0;i<total;i++){
+  var chunk=words.slice(i*per,(i+1)*per);
+  var fr={},disp={};
+  chunk.forEach(function(w){if(!isContent(w)||w.length<4)return;
+   var n=normWord(w);fr[n]=(fr[n]||0)+1;disp[n]=disp[n]||w});
+  var top=Object.keys(fr).sort(function(a,b){return fr[b]-fr[a]}).slice(0,3)
+   .map(function(k){return disp[k]});
+  out.push("## "+L("الجزء ","Part ")+(i+1)+(top.length?": "+top.join(L("، ",", ")):"")+
+   "\n\n"+chunk.join(" "));
+  if(onP)onP(L("وصل التفريغ كاملاً ("+num(words.length)+" كلمة). أرتّبه أجزاءً للدرس والاختبار…",
+    "Full transcript arrived. Organising it into lesson parts…"),55+(i+1)/total*32);
+  await skTick()}
+ return out.join("\n\n")}
+async function summariseVideoLink(){
+ var url=$("videoUrl").value.trim(),note=$("dictateNote");
+ if(!url){note.innerHTML='<b>'+L("الصق رابط الفيديو أولاً.","Paste the video link first.")+'</b> '+L("مثال:","Example:")+' <span dir="ltr">youtube.com/watch?v=…</span>';$("videoUrl").focus();return}
+ var yt=url.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{6,})/),vimeo=url.match(/vimeo\.com\/(\d+)/);
+ if($("pasteText").value.trim()&&wordsOf($("pasteText").value).length>=30){addPasted();return}
+ if(!yt&&!vimeo){note.innerHTML='<b>'+L("ما عرفت هذا الرابط.","I did not recognise that link.")+'</b> '+L("أعطني رابط يوتيوب أو فيميو، أو الصق نص المحاضرة في الخانة بجانبه.","Give me a YouTube or Vimeo link, or paste the lecture text beside it.");return}
+ var id=yt?yt[1]:vimeo[1];
+ /* لا إطار فيديو الآن: تشغيله هو ما كان يخنق النت ويُسقط التفريغ */
+ $("mediaBox").innerHTML="";
+ var onP=function(m,p){skProgress(note,m,p)};
+ onP(L("بدأت. أجلب التفريغ وحده أولاً، والفيديو تشغّله أنت متى شئت…","Started. Fetching the transcript on its own first…"),4);
+ var title=$("pasteTitle").value.trim(),got={title:"",description:"",raw:""};
+ if(yt)got=await skFetchTranscript(id,onP);
+ title=title||got.title||"";
+ if(title)$("pasteTitle").value=title;
+ if(got.raw){
+  var text=await skPrepareTranscript(got.raw,onP);
+  onP(L("أبني الفصول والملخص والاختبارات والمختبر من كلام المحاضر نفسه…","Building chapters, summary, tests and the lab…"),92);
+  await skTick();await skTick();
+  var d=addDoc(title||L("محاضرة من يوتيوب","YouTube lecture"),L("فيديو مفرّغ","Transcribed video"),text);
+  setActive(d.id);
+  note.innerHTML='<div class="idea" style="margin:10px 0"><b>'+L("✓ جبت التفريغ كاملاً وصار درساً","✓ Full transcript fetched and turned into a lesson")+'</b>'+
+   '<p>'+esc(title)+" · "+num(S.A?S.A.words:0)+" "+L("كلمة","words")+" · "+(S.A?S.A.sections.length:0)+" "+L("جزءاً. الفيديو نفسه ما شغّلته عمداً حتى لا يخنق نتّك — شغّله بالزر متى أردت.","parts. I did not auto-play the video, so it cannot choke your connection.")+'</p>'+
+   '<div class="row" style="margin-top:10px"><button class="btn btn-teal btn-sm" type="button" id="skVidLesson">'+L("افتح الدرس","Open the lesson")+'</button>'+
+   '<button class="btn btn-ghost btn-sm" type="button" id="skVidPlay">'+L("شغّل الفيديو هنا","Play the video here")+'</button></div></div>';
+  $("skVidLesson").onclick=function(){show("lesson")};
+  $("skVidPlay").onclick=function(){$("mediaBox").innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'" title="video" allowfullscreen loading="lazy"></iframe>'};
+  show("lesson");
+  toast(esc(L("جبت تفريغ الفيديو كاملاً، وصار درساً وملخصاً واختبارات ومختبراً.","Full transcript fetched — lesson, summary, tests and lab are ready.")));
+  award(30,L("الفيديو صار درساً وملخصاً واختبارات","The video is now a lesson, summary and tests"));return}
+ note.innerHTML='<div class="idea" style="margin:10px 0"><b>'+esc(title||L("فيديوك جاهز","Your video is ready"))+'</b><p>'+
+  L("حاولت تسع مرات بمهلة دقيقة لكل واحدة، وخادم المنصة وترجمة يوتيوب معاً، وهذا الفيديو لا تفريغ متاحاً له أو النت انقطع في الطريق. جرّب مرة أخرى أولاً، فغالباً تنجح، أو اختر:","I tried three times with a full minute each. Try once more first — it usually works — or choose:")+'</p>'+
+  '<div class="row" style="margin:10px 0"><button class="btn btn-teal btn-sm" type="button" id="skVidRetry">'+L("حاول جلب التفريغ مرة أخرى","Retry the transcript")+'</button>'+
+  '<button class="btn btn-ghost btn-sm" type="button" id="skTopic2">'+L("ابنِ لي درساً تأسيسياً في موضوعه","Build a foundation lesson on its topic")+'</button>'+
+  '<button class="btn btn-ghost btn-sm" type="button" id="skPasteFocus2">'+L("عندي التفريغ، ألصقه بنفسي","I have the transcript")+"</button></div></div>";
+ $("skVidRetry").onclick=function(){summariseVideoLink()};
+ $("skTopic2").onclick=function(){skTopicLesson(title||url,got.description,url,note)};
+ $("skPasteFocus2").onclick=function(){$("pasteText").focus();$("pasteText").scrollIntoView({behavior:"smooth",block:"center"})}}
+
+/* ---------- ٢) خانة الموضوع: بحث حي من مصادر مفتوحة ---------- */
+var SK_WIKI_SKIP=/^(مراجع|المراجع|انظر أيضاً|انظر أيضا|وصلات خارجية|روابط خارجية|ملاحظات|هوامش|قراءات إضافية|مصادر|الحواشي|references|see also|external links|notes|further reading|bibliography|sources)$/i;
+async function skWiki(lg,params){
+ var u="https://"+lg+".wikipedia.org/w/api.php?format=json&origin=*&"+params;
+ var r=await skRace(fetch(u,{headers:{"Accept":"application/json"}}),30000);
+ if(!r.ok)throw Error("wiki "+r.status);
+ return r.json()}
+async function skWikiSearch(lg,q,n){
+ var j=await skWiki(lg,"action=query&list=search&srnamespace=0&srlimit="+(n||4)+
+  "&srsearch="+encodeURIComponent(q));
+ return ((j.query||{}).search||[]).map(function(x){return x.title})}
+async function skWikiPage(lg,title,introOnly){
+ var j=await skWiki(lg,"action=query&redirects=1&prop=extracts%7Cinfo%7Crevisions"+
+  "&explaintext=1&exsectionformat=wiki&exlimit=1"+(introOnly?"&exintro=1":"")+
+  "&inprop=url&rvprop=timestamp&rvlimit=1&titles="+encodeURIComponent(title));
+ var pages=(j.query||{}).pages||{},p=pages[Object.keys(pages)[0]];
+ if(!p||!p.extract)return null;
+ return {title:p.title,url:p.fullurl||("https://"+lg+".wikipedia.org/wiki/"+encodeURIComponent(p.title.replace(/ /g,"_"))),
+  extract:p.extract,lang:lg,
+  modified:((p.revisions||[])[0]||{}).timestamp||"",
+  site:lg==="ar"?"ويكيبيديا العربية":"English Wikipedia"}}
+function skWikiSections(extract,capSections,capChars){
+ var parts=String(extract||"").split(/^==+\s*(.+?)\s*==+\s*$/m);
+ var out=[];
+ var intro=(parts[0]||"").trim();
+ if(intro)out.push({title:L("الفكرة الأساسية","The core idea"),body:intro});
+ for(var i=1;i<parts.length;i+=2){
+  var t=(parts[i]||"").trim(),b=(parts[i+1]||"").trim();
+  if(!t||!b||SK_WIKI_SKIP.test(t)||wordsOf(b).length<25)continue;
+  out.push({title:t,body:b})}
+ out=out.slice(0,capSections||9);
+ out.forEach(function(s){
+  if(s.body.length>(capChars||2600)){
+   var cut=s.body.slice(0,capChars||2600),k=Math.max(cut.lastIndexOf(". "),cut.lastIndexOf("؟"),cut.lastIndexOf("\n"));
+   s.body=(k>400?cut.slice(0,k+1):cut).trim()}});
+ return out}
+function skDateAr(iso){
+ if(!iso)return "";
+ try{return new Intl.DateTimeFormat(lang==="en"?"en-GB":"ar",{year:"numeric",month:"long",day:"numeric"}).format(new Date(iso))}
+ catch(e){return String(iso).slice(0,10)}}
+async function skTopicSearch(){
+ var q=($("topicInput").value||"").trim(),box=$("topicResult");
+ if(q.length<2){box.innerHTML='<p class="hint"><b>'+L("اكتب اسم الدرس أو الموضوع أولاً","Write the lesson or topic first")+'</b> — '+L("مثال: التمثيل الضوئي، قوانين نيوتن، أمن الشبكات.","e.g. photosynthesis, Newton's laws.")+'</p>';$("topicInput").focus();return}
+ var level=$("topicLevel")?$("topicLevel").value:"school";
+ var btn=$("topicGo");if(btn)btn.disabled=!0;
+ var onP=function(m,p){skProgress(box,m,p)};
+ try{
+  var first=lang==="en"?"en":"ar",second=first==="ar"?"en":"ar";
+  onP(L("أبحث عن «"+q+"» في ويكيبيديا العربية والإنجليزية…","Searching Wikipedia for “"+q+"”…"),10);
+  var titles=await skWikiSearch(first,q,5).catch(function(){return[]});
+  var main=null,usedLang=first;
+  if(titles.length)main=await skWikiPage(first,titles[0],!1).catch(function(){return null});
+  if(!main||wordsOf(main.extract).length<120){
+   onP(L("المادة العربية قصيرة، أجرّب ويكيبيديا الإنجليزية أيضاً…","Trying the other Wikipedia too…"),26);
+   var t2=await skWikiSearch(second,q,3).catch(function(){return[]});
+   if(t2.length){var m2=await skWikiPage(second,t2[0],!1).catch(function(){return null});
+    if(m2&&(!main||wordsOf(m2.extract)>wordsOf(main.extract))){main=m2;usedLang=second;titles=t2}}}
+  if(!main){
+   box.innerHTML='<div class="idea"><b>'+L("ما وجدت مادة موثوقة بهذا الاسم","No reliable article under that name")+'</b><p>'+
+    L("جرّب اسماً أدق أو بصيغة الكتاب، مثل «تركيب ضوئي» بدل «النبات والشمس». ما أخترع لك شرحاً من عندي وألبسه ثوب العلم.","Try the textbook name for it. I will not invent an explanation and dress it up as science.")+'</p></div>';
+   return}
+  onP(L("وجدت «"+main.title+"». أجمع المصادر المساندة وأرتّب الشرح…","Found “"+main.title+"”. Gathering supporting sources…"),48);
+  var sources=[main];
+  var rest=titles.slice(1,4);
+  for(var i=0;i<rest.length;i++){
+   var p=await skWikiPage(usedLang,rest[i],!0).catch(function(){return null});
+   if(p&&wordsOf(p.extract).length>=40)sources.push(p);
+   onP(L("أجمع المصادر المساندة…","Gathering supporting sources…"),48+(i+1)*10);
+   await skTick()}
+  /* المقابل الإنجليزي مصدر مساند حين تكون المادة عربية */
+  if(usedLang==="ar"){
+   try{var et=await skWikiSearch("en",q,1);
+    if(et.length){var ep=await skWikiPage("en",et[0],!0);
+     if(ep&&wordsOf(ep.extract).length>=40)sources.push(ep)}}catch(e){}}
+  var secs=skWikiSections(main.extract,level==="uni"?11:8,level==="uni"?3400:2400);
+  if(!secs.length)secs=[{title:main.title,body:main.extract.slice(0,3000)}];
+  var today=new Date().toISOString();
+  var srcLines=sources.map(function(s,k){
+   return (k+1)+". "+s.title+" — "+s.site+
+    (s.modified?L("، آخر تحديث "," · last updated ")+skDateAr(s.modified):"")+
+    L("، اطّلعت عليه "," · accessed ")+skDateAr(today)+"\n"+s.url});
+  var docText=secs.map(function(s){return "## "+s.title+"\n\n"+s.body}).join("\n\n")+
+   "\n\n## "+L("من أين أخذت هذه المعلومات؟","Where did this information come from?")+"\n\n"+
+   L("الشرح فوق مأخوذ من المصادر المفتوحة التالية كما هي منشورة، رتّبتها فصولاً واختصرت الأقسام الطويلة جداً، وما أضفت معلومة من عندي. افتح أي رابط لتتحقق بنفسك وتقرأ المادة كاملة بمراجعها الأصلية.","The explanation above comes from these open sources as published; I organised it into chapters and trimmed very long sections, adding nothing of my own. Open any link to check it yourself.")+
+   "\n\n"+srcLines.join("\n\n");
+  onP(L("أبني الدرس والاختبار والمختبر من هذه المصادر…","Building the lesson, test and lab from these sources…"),88);
+  await skTick();
+  var d=addDoc(main.title,L("درس من بحث حي","Live-researched lesson"),docText);
+  setActive(d.id);
+  var qs=(typeof buildQuestions==="function")?buildQuestions(12):[];
+  box.innerHTML=
+   '<div class="panel" style="margin-top:18px;text-align:start">'+
+   '<p class="hint">'+L("بحث حي · "+sources.length+" مصادر مفتوحة · "+num(S.A.words)+" كلمة","Live research · "+sources.length+" open sources")+'</p>'+
+   '<h3 style="font-size:1.55rem">'+esc(main.title)+'</h3>'+
+   '<div id="topicSimple"></div>'+
+   secs.map(function(s,k){
+    return '<details class="fold"'+(k<2?" open":"")+'><summary>'+esc((k+1)+". "+s.title)+'</summary>'+
+     '<div class="in lesson-body">'+s.body.split(/\n+/).filter(Boolean).map(function(p){return "<p>"+esc(p)+"</p>"}).join("")+"</div></details>"}).join("")+
+   '<div class="row" style="margin:18px 0 6px">'+
+   '<button class="btn btn-teal" type="button" id="topicQuiz">'+L("اختبرني فيها الآن","Test me on it now")+(qs.length?" ("+Math.min(qs.length,10)+" "+L("أسئلة","questions")+")":"")+'</button>'+
+   '<button class="btn btn-ghost" type="button" id="topicReader">'+L("افتحها في القارئ","Open in the reader")+'</button>'+
+   '<button class="btn btn-ghost" type="button" id="topicLab">'+L("مختبر من هذا الدرس","A lab from this lesson")+'</button></div>'+
+   '<div class="keybox" style="margin-top:18px"><b>'+L("من أين أخذت هذه المعلومات؟","Where did this information come from?")+'</b>'+
+   '<p class="hint" style="margin-bottom:10px">'+L("من المصادر المفتوحة التالية كما هي منشورة — رتّبتها فصولاً واختصرت الطويل جداً منها، وما أضفت معلومة من عندي. افتح أي رابط لتتحقق بنفسك وتقرأ المادة كاملة بمراجعها الأصلية.","From these open sources as published. Open any link to verify it yourself.")+'</p>'+
+   '<ol style="margin:0;padding-inline-start:22px;display:grid;gap:10px">'+
+   sources.map(function(s){
+    return '<li><a href="'+esc(s.url)+'" target="_blank" rel="noopener"><b>'+esc(s.title)+'</b></a> — '+esc(s.site)+
+     '<br><span class="hint">'+(s.modified?L("آخر تحديث للمادة: ","Last updated: ")+esc(skDateAr(s.modified))+" · ":"")+
+     L("اطّلعت عليه اليوم: ","Accessed: ")+esc(skDateAr(today))+'</span>'+
+     '<br><span class="hint" dir="ltr" style="overflow-wrap:anywhere">'+esc(s.url)+"</span></li>"}).join("")+
+   "</ol></div></div>";
+  $("topicReader").onclick=function(){show("lesson")};
+  $("topicLab").onclick=function(){show("lab")};
+  $("topicQuiz").onclick=function(){
+   show("quiz");
+   skDo(["practice"],function(){
+    renderQuizStart();
+    var q2=buildQuestions(12).slice(0,10);
+    if(q2.length>=3)startQuiz(q2)})};
+  award(20,L("درس كامل من بحث حي بمصادره","A full lesson from live research, with its sources"));
+  box.scrollIntoView({behavior:"smooth",block:"start"});
+  /* التبسيط بالنموذج يأتي بعد الدرس ولا يعطّله، ومقيّد بالمصادر وحدها */
+  skTopicSimplify(q,main,secs,level);
+ }catch(e){
+  box.innerHTML='<div class="idea"><b>'+L("ما وصل البحث هذه المرة","The search did not get through")+'</b><p>'+
+   L("غالباً النت انقطع في الطريق. اضغط الزر مرة أخرى، وبحثك مكتوب كما هو.","Most likely the connection dropped. Press the button again — your topic is still written there.")+'</p></div>';
+ }finally{if(btn)btn.disabled=!1}}
+async function skTopicSimplify(q,main,secs,level){
+ var el=$("topicSimple");if(!el)return;
+ el.innerHTML='<p class="hint" style="margin:10px 0">'+L("الدرس كامل تحتك من مصادره. أطلب الآن تبسيطاً إضافياً من نموذج المنصة، مقيّداً بهذه المصادر وحدها — إن تأخر النت فالدرس ما ينقصه شيء…","The full lesson is below. Asking the platform's model for a simpler pass, grounded only in these sources…")+'</p>';
+ var who=level==="uni"?L("طالب جامعي","a university student")
+  :level==="easy"?L("طالب يبدأ من الصفر","a student starting from zero")
+  :L("طالب مدرسة","a school student");
+ try{
+  var src=secs.map(function(s){return "## "+s.title+"\n"+s.body}).join("\n\n").slice(0,14000);
+  var r=await skRace(gemini(
+   "بسّط الدرس التالي لـ"+who+"، مستخدماً المعلومات الواردة في المصادر أدناه وحدها. "+
+   "لا تضف أي معلومة أو رقم أو اسم غير موجود فيها، وإن نقصتها نقطة فقل إن المصادر لم تذكرها. "+
+   "اكتب شرحاً علمياً دقيقاً يستوعبه الطالب: ابدأ بالفكرة في سطرين، ثم خطوات أو أجزاء مرقّمة قصيرة، "+
+   "ومثالاً من الحياة إن سمحت المصادر، واختم بثلاثة أخطاء شائعة أو نقاط تأتي في الاختبار. "+
+   "بلا مقدمات إنشائية، وبلغة الطالب نفسه.\n\nالموضوع: "+q+"\n\nالمصادر:\n\"\"\"\n"+src+"\n\"\"\"",
+   {max:2048,temp:.3,_timed:1}),70000);
+  if(!$("topicSimple"))return;
+  if(r&&wordsOf(r).length>=50){
+   $("topicSimple").innerHTML='<div class="idea"><b>'+L("ببساطة، ومن المصادر نفسها","In plain words, from the same sources")+'</b>'+
+    '<div class="lesson-body">'+mdToHtml(r)+"</div></div>"}
+  else $("topicSimple").innerHTML="";
+ }catch(e){
+  if($("topicSimple"))$("topicSimple").innerHTML='<p class="hint" style="margin:10px 0">'+
+   L("نموذج المنصة ما ردّ هذه المرة، فبقي الشرح كما نشرته المصادر — وهو الأصل الذي كان سيبسّطه أصلاً.","The model did not answer this time, so the explanation stays exactly as the sources published it.")+"</p>"}}
 
 </script>
 <script>
@@ -1715,6 +2000,265 @@ function llDraw(s,p,t){llBackground(s.visual);
  var items4=nodes2.map(function(nd,i){return {q:llP(nd.x,nd.y+Math.sin(t*1.8+i)*6,nd.z),e:nd.e,r:(16+nd.e.size*3.6)*size}});
  items4.push({q:llP(0,0,0),e:center2,r:(29+center2.size*4.6)*size,glow:!0});
  llEntityBalls(items4)}
+
+/* ============================================================
+   سكندر — واقعية المختبر: خامات مولّدة لكل مادة، دوران سطح
+   فعلي، إضاءة موحّدة من مصدر واحد، ظلال ملامسة، أرضية عاكسة،
+   وقضبان أسطوانية. الخامة تُبنى مرة واحدة وتُحفظ، فلا ثقل على
+   هاتف ضعيف ولا بايت إضافي على النت.
+   ============================================================ */
+var SK_TEX={};
+function skSeedRnd(seed){var s=seed||7;return function(){s=(s*16807)%2147483647;if(s<=0)s+=2147483646;return s/2147483647}}
+function skHexRGB(hex){var n=parseInt(String(hex).slice(1),16);return [(n>>16)&255,(n>>8)&255,n&255]}
+function skMaterial(color){
+ var sim=(typeof LAB!=="undefined"&&LAB.sim)||"";
+ var known={"#f2a63b":"sun","#4d9fe0":"earth","#e8bd76":"cloudy","#d9b48c":"banded",
+  "#b8a48e":"rocky","#cf6a3e":"rocky"};
+ if(known[color]&&(sim==="solar"||color==="#f2a63b"))return known[color];
+ if(sim==="solar")return "banded";
+ if(sim==="cell")return "organic";
+ if(sim==="pendulum")return "metal";
+ if(sim==="gas")return "glass";
+ if(sim==="molecule"||sim==="dna")return "glossy";
+ return "organic"}
+function skTexture(color,kind){
+ var key=color+"|"+kind;if(SK_TEX[key])return SK_TEX[key];
+ var W=512,H=256,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+ var c=cv.getContext("2d"),rgb=skHexRGB(color);
+ var seed=11;for(var i=0;i<color.length;i++)seed+=color.charCodeAt(i)*(i+7);
+ var R=skSeedRnd(seed*131+kind.length*17);
+ function col(d,a){return "rgba("+clamp(rgb[0]+d,0,255)+","+clamp(rgb[1]+d,0,255)+","+clamp(rgb[2]+d,0,255)+","+(a==null?1:a)+")"}
+ c.fillStyle=color;c.fillRect(0,0,W,H);
+ /* ضجيج كسري: طبقات خشنة ثم دقيقة، ملفوفة أفقياً حتى يدور
+    السطح بلا خط التماس */
+ function blob(x,y,r,fill,squash){
+  [-W,0,W].forEach(function(off){
+   c.fillStyle=fill;c.beginPath();
+   c.ellipse(x+off,y,r,r*(squash||(.55+R()*.5)),R()*3.14,0,6.284);c.fill()})}
+ function fractal(n,rMin,rMax,dark,light,alpha,squash){
+  for(var j=0;j<n;j++){
+   var x=R()*W,y=R()*H,r=rMin+R()*(rMax-rMin);
+   blob(x,y,r,col(R()>.5?dark:light,alpha*(.5+R()*.7)),squash)}}
+ if(kind==="sun"){
+  c.fillStyle="#e07f16";c.fillRect(0,0,W,H);
+  for(var g=0;g<2600;g++){var gx=R()*W,gy=R()*H,gr=2+R()*7;
+   blob(gx,gy,gr,R()>.42?"rgba(255,196,80,"+(.25+R()*.5)+")":"rgba(190,90,8,"+(.2+R()*.4)+")",.8)}
+  for(var s2=0;s2<9;s2++)blob(R()*W,H*.2+R()*H*.6,4+R()*11,"rgba(120,52,4,.75)",.65);
+  fractal(60,14,60,-40,70,.16,.7);
+ }else if(kind==="earth"){
+  c.fillStyle="#17557f";c.fillRect(0,0,W,H);
+  fractal(90,10,55,-25,35,.25,.6);
+  /* قارات: كتل متداخلة بحواف رملية وداخل أخضر وبنّي */
+  for(var k=0;k<7;k++){
+   var cx=R()*W,cy=H*.14+R()*H*.68;
+   for(var b=0;b<46;b++){
+    var a=R()*6.284,d=Math.pow(R(),.6)*(38+R()*40);
+    var bx=cx+Math.cos(a)*d*1.35,by=cy+Math.sin(a)*d*.72,br=6+R()*17;
+    blob(bx,by,br*1.18,"rgba(196,170,120,.9)",.75);
+    blob(bx,by,br,R()>.38?"rgba(58,110,62,"+(.75+R()*.25)+")":"rgba(128,102,66,.92)",.75)}}
+  fractal(260,2,9,-30,40,.18,.7);
+  /* قبعات قطبية وغيوم دوّارة */
+  var pg=c.createLinearGradient(0,0,0,H);
+  pg.addColorStop(0,"rgba(240,248,255,.98)");pg.addColorStop(.13,"rgba(240,248,255,0)");
+  pg.addColorStop(.87,"rgba(240,248,255,0)");pg.addColorStop(1,"rgba(240,248,255,.98)");
+  c.fillStyle=pg;c.fillRect(0,0,W,H);
+  for(var cl=0;cl<150;cl++){
+   var qx=R()*W,qy=R()*H;
+   for(var q=0;q<5;q++)blob(qx+q*9-18,qy+Math.sin(q)*4,5+R()*10,"rgba(255,255,255,"+(.18+R()*.4)+")",.38)}
+ }else if(kind==="banded"||kind==="cloudy"){
+  var bands=kind==="banded"?13:7;
+  for(var y=0;y<H;y++){
+   var v=Math.sin(y/H*bands*3.1416+Math.sin(y*.05)*1.4);
+   c.fillStyle=col(v*(kind==="banded"?46:24),1);c.fillRect(0,y,W,1.2)}
+  /* اضطراب على حدود الأشرطة */
+  for(var t=0;t<420;t++){
+   var ty=R()*H,tx2=R()*W;
+   blob(tx2,ty+Math.sin(tx2*.04)*3,4+R()*16,col(R()>.5?-55:60,.14+R()*.2),.22)}
+  if(kind==="banded"&&color==="#d9b48c"){
+   /* البقعة الحمراء العظيمة */
+   blob(W*.68,H*.62,30,"rgba(178,74,44,.92)",.52);
+   blob(W*.68,H*.62,19,"rgba(205,102,60,.95)",.5);
+   blob(W*.68,H*.62,9,"rgba(232,150,104,.9)",.48)}
+  fractal(120,3,14,-35,45,.12,.3);
+ }else if(kind==="rocky"){
+  fractal(70,16,70,-48,38,.3,.7);
+  fractal(320,3,15,-55,50,.22,.7);
+  /* فوهات: حوض داكن وحافة مضيئة من جهة الضوء */
+  for(var cr=0;cr<130;cr++){
+   var px=R()*W,py=R()*H,pr=2.5+Math.pow(R(),2.2)*17;
+   [-W,0,W].forEach(function(off){
+    c.fillStyle=col(-62,.55);c.beginPath();c.ellipse(px+off,py,pr,pr*.86,0,0,6.284);c.fill();
+    c.strokeStyle=col(85,.8);c.lineWidth=Math.max(.7,pr*.18);
+    c.beginPath();c.ellipse(px+off,py,pr,pr*.86,0,2.4,4.6);c.stroke();
+    c.strokeStyle=col(-90,.6);
+    c.beginPath();c.ellipse(px+off,py,pr*.92,pr*.8,0,-.6,1.2);c.stroke()})}
+  fractal(500,1,4,-40,55,.25,.8);
+ }else if(kind==="organic"){
+  fractal(60,18,75,-42,40,.32,.8);
+  /* حويصلات وألياف داخل الغشاء */
+  for(var v2=0;v2<190;v2++){
+   var vx=R()*W,vy=R()*H,vr=2+R()*9;
+   blob(vx,vy,vr,col(70,.16+R()*.2),.9);
+   blob(vx-vr*.3,vy-vr*.3,vr*.35,"rgba(255,255,255,.35)",.9)}
+  c.lineCap="round";
+  for(var f=0;f<70;f++){
+   var fx=R()*W,fy=R()*H;c.strokeStyle=col(-55,.18+R()*.16);c.lineWidth=.8+R()*1.6;
+   c.beginPath();c.moveTo(fx,fy);
+   c.bezierCurveTo(fx+30-R()*60,fy+24-R()*48,fx+70-R()*60,fy+40-R()*80,fx+90-R()*70,fy+30-R()*60);c.stroke()}
+ }else if(kind==="metal"){
+  var mg=c.createLinearGradient(0,0,0,H);
+  mg.addColorStop(0,col(55));mg.addColorStop(.45,col(-8));mg.addColorStop(.62,col(38));mg.addColorStop(1,col(-60));
+  c.fillStyle=mg;c.fillRect(0,0,W,H);
+  for(var st=0;st<900;st++){
+   c.fillStyle=col(R()>.5?80:-80,.05+R()*.12);
+   c.fillRect(R()*W,R()*H,14+R()*90,.8)}
+ }else{
+  fractal(50,14,60,-26,30,.2,.8);
+  fractal(200,2,9,-30,45,.14,.8)}
+ /* حبيبات أخيرة تكسر نعومة الرسم */
+ for(var n2=0;n2<1400;n2++){
+  c.fillStyle=R()>.5?"rgba(255,255,255,"+(R()*.09)+")":"rgba(0,0,0,"+(R()*.11)+")";
+  c.fillRect(R()*W,R()*H,1.3,1.3)}
+ SK_TEX[key]=cv;return cv}
+/* الكرة الواقعية: خامة تدور فعلاً، تظليل كروي، حدّ ليل ونهار،
+   غلاف جوي، لمعة مادة، وظل ملامسة ناعم */
+function skSphere(c,x,y,rr,color,alpha){
+ var a=alpha==null?1:alpha;
+ if(!/^#[0-9a-f]{6}$/i.test(String(color)))color="#8fb8ad";
+ c.save();c.globalAlpha=a;
+ var kind=skMaterial(color),space=(typeof LAB!=="undefined"&&LAB.sim==="solar");
+ if(rr>9&&!space){
+  var sh=c.createRadialGradient(x+rr*.28,y+rr*1.06,1,x+rr*.28,y+rr*1.06,rr*1.15);
+  sh.addColorStop(0,"rgba(0,0,0,.5)");sh.addColorStop(.6,"rgba(0,0,0,.24)");sh.addColorStop(1,"rgba(0,0,0,0)");
+  c.fillStyle=sh;c.beginPath();c.ellipse(x+rr*.28,y+rr*1.06,rr*1.15,rr*.3,0,0,6.284);c.fill()}
+ if(rr<=6.5){
+  var g0=c.createRadialGradient(x-rr*.4,y-rr*.45,rr*.08,x,y,rr*1.25);
+  g0.addColorStop(0,shadeHex(color,150));g0.addColorStop(.45,color);g0.addColorStop(1,shadeHex(color,-95));
+  c.fillStyle=g0;c.beginPath();c.arc(x,y,rr,0,6.284);c.fill();c.restore();return rr}
+ /* غلاف جوي خلف الكوكب */
+ if(space&&kind!=="sun"&&rr>8){
+  var at=c.createRadialGradient(x,y,rr*.92,x,y,rr*1.22);
+  var rgb=skHexRGB(color);
+  at.addColorStop(0,"rgba("+rgb[0]+","+rgb[1]+","+rgb[2]+",.42)");
+  at.addColorStop(1,"rgba("+rgb[0]+","+rgb[1]+","+rgb[2]+",0)");
+  c.fillStyle=at;c.beginPath();c.arc(x,y,rr*1.22,0,6.284);c.fill()}
+ c.save();
+ c.beginPath();c.arc(x,y,rr,0,6.284);c.clip();
+ var tex=skTexture(color,kind);
+ var t=(typeof performance!=="undefined"?performance.now():Date.now())/1000;
+ var spin=(kind==="metal"||kind==="glass")?0:(space?.014:.006);
+ var seed=0;for(var i=0;i<color.length;i++)seed+=color.charCodeAt(i);
+ var tw=rr*4,th=rr*2.06;
+ var off=-(((t*spin+seed*.37)%1)+1)%1*tw;
+ for(var k=-1;k<=1;k++)c.drawImage(tex,x-rr+off+k*tw,y-th/2,tw,th);
+ /* انحناء السطح: يعتم الطرفان كما في كرة حقيقية */
+ var curve=c.createLinearGradient(x-rr,0,x+rr,0);
+ curve.addColorStop(0,"rgba(0,0,0,.34)");curve.addColorStop(.18,"rgba(0,0,0,0)");
+ curve.addColorStop(.72,"rgba(0,0,0,0)");curve.addColorStop(1,"rgba(0,0,0,.5)");
+ c.fillStyle=curve;c.fillRect(x-rr,y-rr,rr*2,rr*2);
+ /* إضاءة من مصدر واحد أعلى اليسار */
+ if(kind!=="sun"){
+  var lit=c.createRadialGradient(x-rr*.46,y-rr*.5,rr*.05,x-rr*.1,y-rr*.08,rr*1.72);
+  lit.addColorStop(0,"rgba(255,252,240,.5)");lit.addColorStop(.34,"rgba(255,252,240,.1)");
+  lit.addColorStop(.66,"rgba(2,8,14,.12)");lit.addColorStop(.88,"rgba(2,8,14,.55)");
+  lit.addColorStop(1,"rgba(1,4,9,.86)");
+  c.fillStyle=lit;c.fillRect(x-rr,y-rr,rr*2,rr*2)}
+ else{
+  var sg=c.createRadialGradient(x,y,rr*.2,x,y,rr);
+  sg.addColorStop(0,"rgba(255,226,160,.42)");sg.addColorStop(.78,"rgba(255,150,40,0)");
+  sg.addColorStop(1,"rgba(190,80,6,.5)");
+  c.fillStyle=sg;c.fillRect(x-rr,y-rr,rr*2,rr*2)}
+ c.restore();
+ /* حافة مضيئة ولمعة المادة */
+ c.globalAlpha=a*(kind==="sun"?.9:.6);
+ c.strokeStyle=kind==="sun"?"rgba(255,205,110,.95)":shadeHex(color,170);
+ c.lineWidth=Math.max(1,rr*.04);
+ c.beginPath();c.arc(x,y,rr-.7,2.5,4.5);c.stroke();
+ if(kind!=="sun"){
+  c.globalAlpha=a*.34;c.strokeStyle="rgba(170,225,255,.9)";c.lineWidth=1;
+  c.beginPath();c.arc(x,y,rr-.7,-.45,.85);c.stroke();
+  var glossy=(kind==="glass"||kind==="glossy"||kind==="metal"||kind==="organic");
+  c.globalAlpha=a*(glossy?.95:.5);c.fillStyle="rgba(255,255,255,.96)";
+  c.beginPath();c.ellipse(x-rr*.42,y-rr*.48,rr*(glossy?.15:.1),rr*.075,-.6,0,6.284);c.fill();
+  c.globalAlpha=a*.3;
+  c.beginPath();c.ellipse(x-rr*.27,y-rr*.32,rr*.3,rr*.15,-.6,0,6.284);c.fill();
+  /* انعكاس بيئي خفيف أسفل الكرة، كما على طاولة مختبر */
+  if(!space){c.globalAlpha=a*.16;c.fillStyle="rgba(150,225,215,.9)";
+   c.beginPath();c.ellipse(x+rr*.12,y+rr*.78,rr*.42,rr*.1,-.12,0,6.284);c.fill()}}
+ c.restore();return rr}
+/* قضيب أسطواني بدل خط مسطح، حين يكون العنصر سميكاً */
+var skLine3Base=line3;
+line3=function(a,b,style,width){
+ if(!width||width<4||!/^#/.test(String(style)))return skLine3Base(a,b,style,width);
+ var c=labCtx,dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;
+ var nx=-dy/len,ny=dx/len;
+ if(ny>0){nx=-nx;ny=-ny}
+ c.save();c.lineCap="round";
+ c.strokeStyle="rgba(0,0,0,.55)";c.lineWidth=width+2.4;
+ c.beginPath();c.moveTo(a.x,a.y+2);c.lineTo(b.x,b.y+2);c.stroke();
+ c.strokeStyle=shadeHex(style,-78);c.lineWidth=width;
+ c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
+ c.strokeStyle=style;c.lineWidth=width*.74;
+ c.beginPath();c.moveTo(a.x+nx*width*.1,a.y+ny*width*.1);c.lineTo(b.x+nx*width*.1,b.y+ny*width*.1);c.stroke();
+ c.strokeStyle=shadeHex(style,105);c.lineWidth=Math.max(1,width*.26);
+ c.beginPath();c.moveTo(a.x+nx*width*.26,a.y+ny*width*.26);c.lineTo(b.x+nx*width*.26,b.y+ny*width*.26);c.stroke();
+ c.restore()};
+/* أرضية مختبر عاكسة بعمق، بدل شبكة أسلاك */
+labFloor=function(y,size,step){
+ var c=labCtx;
+ var quad=[proj(-size,y,-size),proj(size,y,-size),proj(size,y,size),proj(-size,y,size)];
+ c.save();
+ c.beginPath();quad.forEach(function(p,i){if(i)c.lineTo(p.x,p.y);else c.moveTo(p.x,p.y)});c.closePath();
+ var top=Math.min.apply(null,quad.map(function(p){return p.y}));
+ var bot=Math.max.apply(null,quad.map(function(p){return p.y}));
+ var g=c.createLinearGradient(0,top,0,bot);
+ g.addColorStop(0,"rgba(18,38,44,.28)");g.addColorStop(.55,"rgba(24,54,60,.55)");
+ g.addColorStop(1,"rgba(38,78,84,.78)");
+ c.fillStyle=g;c.fill();
+ c.clip();
+ /* لمعة المصدر الضوئي على السطح المصقول */
+ var cx=(quad[0].x+quad[2].x)/2;
+ var sheen=c.createRadialGradient(cx-labW*.14,top+(bot-top)*.42,4,cx-labW*.14,top+(bot-top)*.42,labW*.46);
+ sheen.addColorStop(0,"rgba(190,240,228,.24)");sheen.addColorStop(1,"rgba(190,240,228,0)");
+ c.fillStyle=sheen;c.fillRect(0,top,labW,bot-top);
+ c.restore();
+ for(var i=-size;i<=size;i+=step){
+  var fade=.05+.13*(1-Math.abs(i)/size);
+  skLine3Base(proj(i,y,-size),proj(i,y,size),"rgba(150,220,210,"+fade+")",1);
+  skLine3Base(proj(-size,y,i),proj(size,y,i),"rgba(150,220,210,"+fade+")",1)}
+ c.save();c.strokeStyle="rgba(160,230,218,.4)";c.lineWidth=1.6;
+ c.beginPath();quad.forEach(function(p,i){if(i)c.lineTo(p.x,p.y);else c.moveTo(p.x,p.y)});
+ c.closePath();c.stroke();c.restore()};
+/* هواء المشهد: غبار ينجرف في الضوء ووهج المصدر، فوق الصورة */
+var skLabBgBase=labBackground;
+labBackground=function(kind){
+ skLabBgBase(kind);
+ var c=labCtx,t=(typeof performance!=="undefined"?performance.now():Date.now())/1000;
+ var glow=c.createRadialGradient(labW*.16,labH*.08,4,labW*.16,labH*.08,labW*.62);
+ glow.addColorStop(0,kind==="space"?"rgba(255,220,160,.13)":"rgba(210,250,238,.18)");
+ glow.addColorStop(1,"rgba(210,250,238,0)");
+ c.fillStyle=glow;c.fillRect(0,0,labW,labH);
+ var R=skSeedRnd(kind==="space"?99:41),n=kind==="space"?70:46;
+ for(var i=0;i<n;i++){
+  var bx=R(),by=R(),sp=.004+R()*.012,sz=.6+R()*1.9,tw=.35+.65*Math.abs(Math.sin(t*(.4+R())+i));
+  var x=((bx+t*sp)%1.08-.04)*labW,y=((by+Math.sin(t*.16+i*1.7)*.012)%1)*labH;
+  c.globalAlpha=(kind==="space"?.85:.4)*tw;
+  c.fillStyle=kind==="space"?(i%7?"#dcecff":"#ffd98a"):"#cfeee4";
+  c.beginPath();c.arc(x,y,sz,0,6.284);c.fill();
+  if(kind==="space"&&sz>2){c.globalAlpha*=.35;c.beginPath();c.arc(x,y,sz*3,0,6.284);c.fill()}}
+ c.globalAlpha=1};
+/* بطاقات المختبر بأغلفة مصوّرة مرتبة، كما مكتبة لا أزرار عارية */
+var SK_LAB_COVER={solar:"assets/lab-space.jpg",cell:"assets/lab-cell.jpg",
+ molecule:"assets/lab-bench.jpg",dna:"assets/lab-cell.jpg",gas:"assets/lab-bench.jpg",
+ waves:"assets/lab-water.jpg",pendulum:"assets/lab-bench.jpg"};
+renderLabPicker=function(){
+ $("labPicker").innerHTML=LAB_ORDER.map(function(s){var i=LAB_INFO[s];
+  return '<button class="lab-pick sk-lab-card" type="button" data-sim="'+s+'" aria-pressed="'+(LAB.sim===s)+'">'+
+   '<span class="sk-lab-cover" style="background-image:url('+SK_LAB_COVER[s]+')"><span class="lab-pick-icon" aria-hidden="true">'+i.icon+"</span></span>"+
+   "<b>"+esc(tx(i.title))+"</b><small>"+esc(tx(i.sub))+"</small></button>"}).join("");
+ $("labPicker").querySelectorAll("[data-sim]").forEach(function(b){
+  b.onclick=function(){selectSim(b.getAttribute("data-sim"))}})};
+
 renderLab();SK_LOADED.lab=1;
 
 </script>

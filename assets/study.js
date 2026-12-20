@@ -661,7 +661,7 @@ async function skFetchTranscript(id){
    var raw=j.text||j.transcript||j.captions||"";
    if(Array.isArray(raw))raw=raw.map(function(x){return typeof x==="string"?x:(x&&x.text)||""}).join("\n");
    if(Array.isArray(j.segments)&&!raw)raw=j.segments.map(function(x){return (x&&x.text)||""}).join("\n");
-   serverTitle=j.title||serverTitle;serverDesc=j.description||j.desc||serverDesc;
+   if(j.title&&!/^https?:\/\//.test(j.title))serverTitle=j.title;serverDesc=j.description||j.desc||serverDesc;
    if(wordsOf(String(raw)).length>=30)
     return {title:serverTitle,description:serverDesc,text:skCleanTranscript(raw),from:"server"}}
  }catch(e){}
@@ -737,3 +737,272 @@ function loadDemo(){var existing=S.docs.filter(function(d){return d.demo})[0],d=
 
 `));setActive(d.id);show("lesson")};renderLibrary();renderLesson();paintAI();renderQuizStart();renderGame();renderSuggest();renderWizard()})();SK_LOADED.study=1;var savedAI;
 
+
+/* ============================================================
+   سكندر — خانة الموضوع: اكتب اسم الدرس، فيبحث في مصادر مفتوحة
+   حقيقية ويشرح منها ويختبرك ويذكر مصادره بروابطها وتواريخها.
+   وإصلاح الفيديو: التفريغ قبل تشغيل الفيديو، مهلة طويلة،
+   إعادة محاولة، ومعالجة على دفعات بمؤشر تقدم لا تجمّد الهاتف.
+   ============================================================ */
+function skTick(){return new Promise(function(r){setTimeout(r,16)})}
+function skProgress(el,msg,pct){
+ if(!el)return;
+ el.innerHTML='<div class="sk-working" role="status"><span class="sk-spin" aria-hidden="true"></span><span>'+
+  esc(msg)+(pct==null?"":" <b>"+Math.round(pct)+"%</b>")+'</span>'+
+  '<i style="animation:none;background:linear-gradient(90deg,var(--amber) '+(pct==null?35:clamp(pct,2,100))+'%,var(--card2) '+(pct==null?35:clamp(pct,2,100))+'%)"></i></div>'}
+
+/* ---------- ١) الفيديو: لا يخنقه الفيديو نفسه بعد اليوم ---------- */
+/* السبب الحقيقي للعطل: كان إطار يوتيوب يبدأ التحميل أولاً فيبتلع
+   النت الضعيف كله، وتنتهي مهلة التفريغ (15 ثانية) قبل وصول النص.
+   الآن التفريغ أولاً ووحده، بمهلة دقيقة وثلاث محاولات، والفيديو
+   لا يُشغَّل إلا بزرّ يضغطه الطالب. */
+async function skFetchTranscript(id,onP){
+ var serverTitle="",serverDesc="";
+ for(var attempt=0;attempt<9;attempt++){
+  if(onP)onP(attempt===0
+   ?L("أجلب تفريغ الفيديو من خادم المنصة… النت الضعيف قد يأخذ وقتاً، وأنا صابر معه دقيقة كاملة","Fetching the transcript from the platform's server…")
+   :L("ما وصل بعد، يوتيوب يخنق الخادم أحياناً فيرجع فارغاً، فأعيد المحاولة ("+(attempt+1)+" من 9) حتى يصل — لا تغلق الصفحة","Not through yet, retrying ("+(attempt+1)+" of 9)…"),
+   8+attempt*5);
+  try{
+   var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
+   var killer=ctl?setTimeout(function(){ctl.abort()},60000):0;
+   var r=await fetch("https://iskandar-bot.bassnet553.workers.dev/transcript?v="+encodeURIComponent(id)+
+     (attempt?"&retry="+attempt+"-"+Date.now():""),
+     {headers:{"Accept":"application/json"},cache:attempt?"no-store":"default",
+      signal:ctl?ctl.signal:undefined});
+   if(killer)clearTimeout(killer);
+   var j=await r.json().catch(function(){return null});
+   if(j){
+    var raw=j.text||j.transcript||j.captions||"";
+    if(Array.isArray(raw))raw=raw.map(function(x){return typeof x==="string"?x:(x&&x.text)||""}).join("\n");
+    if(Array.isArray(j.segments)&&!raw)raw=j.segments.map(function(x){return (x&&x.text)||""}).join("\n");
+    serverTitle=j.title||serverTitle;serverDesc=j.description||j.desc||serverDesc;
+    if(wordsOf(String(raw)).length>=30)return {title:serverTitle,description:serverDesc,raw:String(raw),from:"server"}}
+  }catch(e){}
+  if(attempt<8)await new Promise(function(r){setTimeout(r,1100)})}
+ /* ترجمة يوتيوب مباشرة، إن سمح المتصفح */
+ var title=serverTitle,description=serverDesc;
+ try{var o=await skRace(fetch("https://www.youtube.com/oembed?format=json&url="+
+   encodeURIComponent("https://www.youtube.com/watch?v="+id)),8000);
+  if(o.ok){var oj=await o.json();title=title||oj.title||""}}catch(e){}
+ var langs=lang==="en"?["en","ar"]:["ar","en"];
+ for(var k=0;k<langs.length;k++){
+  try{
+   var c=await skRace(fetch("https://www.youtube.com/api/timedtext?v="+id+"&lang="+langs[k]),8000);
+   if(!c.ok)continue;
+   var xml=await c.text(),doc=new DOMParser().parseFromString(xml,"text/xml"),parts=[];
+   doc.querySelectorAll("text").forEach(function(nd){parts.push(nd.textContent)});
+   if(wordsOf(parts.join(" ")).length>=30)
+    return {title:title,description:description,raw:parts.join("\n"),from:"captions"};
+  }catch(e){}}
+ return {title:title,description:description,raw:"",from:""}}
+/* تفريغ محاضرة طويلة قد يكون 27 ألف كلمة بلا ترقيم. يُقطَّع هنا
+   أجزاءً مرقّمة بعناوين من كلماته هو، على دفعات تتنفس بينها
+   الواجهة، فلا يتجمد الهاتف ولا يظن الطالب أن الصفحة ماتت. */
+async function skPrepareTranscript(raw,onP){
+ var t=skCleanTranscript(raw);
+ var words=t.split(/\s+/).filter(Boolean);
+ if(words.length<1600)return t;
+ var per=1150,out=[],total=Math.ceil(words.length/per);
+ for(var i=0;i<total;i++){
+  var chunk=words.slice(i*per,(i+1)*per);
+  var fr={},disp={};
+  chunk.forEach(function(w){if(!isContent(w)||w.length<4)return;
+   var n=normWord(w);fr[n]=(fr[n]||0)+1;disp[n]=disp[n]||w});
+  var top=Object.keys(fr).sort(function(a,b){return fr[b]-fr[a]}).slice(0,3)
+   .map(function(k){return disp[k]});
+  out.push("## "+L("الجزء ","Part ")+(i+1)+(top.length?": "+top.join(L("، ",", ")):"")+
+   "\n\n"+chunk.join(" "));
+  if(onP)onP(L("وصل التفريغ كاملاً ("+num(words.length)+" كلمة). أرتّبه أجزاءً للدرس والاختبار…",
+    "Full transcript arrived. Organising it into lesson parts…"),55+(i+1)/total*32);
+  await skTick()}
+ return out.join("\n\n")}
+async function summariseVideoLink(){
+ var url=$("videoUrl").value.trim(),note=$("dictateNote");
+ if(!url){note.innerHTML='<b>'+L("الصق رابط الفيديو أولاً.","Paste the video link first.")+'</b> '+L("مثال:","Example:")+' <span dir="ltr">youtube.com/watch?v=…</span>';$("videoUrl").focus();return}
+ var yt=url.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{6,})/),vimeo=url.match(/vimeo\.com\/(\d+)/);
+ if($("pasteText").value.trim()&&wordsOf($("pasteText").value).length>=30){addPasted();return}
+ if(!yt&&!vimeo){note.innerHTML='<b>'+L("ما عرفت هذا الرابط.","I did not recognise that link.")+'</b> '+L("أعطني رابط يوتيوب أو فيميو، أو الصق نص المحاضرة في الخانة بجانبه.","Give me a YouTube or Vimeo link, or paste the lecture text beside it.");return}
+ var id=yt?yt[1]:vimeo[1];
+ /* لا إطار فيديو الآن: تشغيله هو ما كان يخنق النت ويُسقط التفريغ */
+ $("mediaBox").innerHTML="";
+ var onP=function(m,p){skProgress(note,m,p)};
+ onP(L("بدأت. أجلب التفريغ وحده أولاً، والفيديو تشغّله أنت متى شئت…","Started. Fetching the transcript on its own first…"),4);
+ var title=$("pasteTitle").value.trim(),got={title:"",description:"",raw:""};
+ if(yt)got=await skFetchTranscript(id,onP);
+ title=title||got.title||"";
+ if(title)$("pasteTitle").value=title;
+ if(got.raw){
+  var text=await skPrepareTranscript(got.raw,onP);
+  onP(L("أبني الفصول والملخص والاختبارات والمختبر من كلام المحاضر نفسه…","Building chapters, summary, tests and the lab…"),92);
+  await skTick();await skTick();
+  var d=addDoc(title||L("محاضرة من يوتيوب","YouTube lecture"),L("فيديو مفرّغ","Transcribed video"),text);
+  setActive(d.id);
+  note.innerHTML='<div class="idea" style="margin:10px 0"><b>'+L("✓ جبت التفريغ كاملاً وصار درساً","✓ Full transcript fetched and turned into a lesson")+'</b>'+
+   '<p>'+esc(title)+" · "+num(S.A?S.A.words:0)+" "+L("كلمة","words")+" · "+(S.A?S.A.sections.length:0)+" "+L("جزءاً. الفيديو نفسه ما شغّلته عمداً حتى لا يخنق نتّك — شغّله بالزر متى أردت.","parts. I did not auto-play the video, so it cannot choke your connection.")+'</p>'+
+   '<div class="row" style="margin-top:10px"><button class="btn btn-teal btn-sm" type="button" id="skVidLesson">'+L("افتح الدرس","Open the lesson")+'</button>'+
+   '<button class="btn btn-ghost btn-sm" type="button" id="skVidPlay">'+L("شغّل الفيديو هنا","Play the video here")+'</button></div></div>';
+  $("skVidLesson").onclick=function(){show("lesson")};
+  $("skVidPlay").onclick=function(){$("mediaBox").innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'" title="video" allowfullscreen loading="lazy"></iframe>'};
+  show("lesson");
+  toast(esc(L("جبت تفريغ الفيديو كاملاً، وصار درساً وملخصاً واختبارات ومختبراً.","Full transcript fetched — lesson, summary, tests and lab are ready.")));
+  award(30,L("الفيديو صار درساً وملخصاً واختبارات","The video is now a lesson, summary and tests"));return}
+ note.innerHTML='<div class="idea" style="margin:10px 0"><b>'+esc(title||L("فيديوك جاهز","Your video is ready"))+'</b><p>'+
+  L("حاولت تسع مرات بمهلة دقيقة لكل واحدة، وخادم المنصة وترجمة يوتيوب معاً، وهذا الفيديو لا تفريغ متاحاً له أو النت انقطع في الطريق. جرّب مرة أخرى أولاً، فغالباً تنجح، أو اختر:","I tried three times with a full minute each. Try once more first — it usually works — or choose:")+'</p>'+
+  '<div class="row" style="margin:10px 0"><button class="btn btn-teal btn-sm" type="button" id="skVidRetry">'+L("حاول جلب التفريغ مرة أخرى","Retry the transcript")+'</button>'+
+  '<button class="btn btn-ghost btn-sm" type="button" id="skTopic2">'+L("ابنِ لي درساً تأسيسياً في موضوعه","Build a foundation lesson on its topic")+'</button>'+
+  '<button class="btn btn-ghost btn-sm" type="button" id="skPasteFocus2">'+L("عندي التفريغ، ألصقه بنفسي","I have the transcript")+"</button></div></div>";
+ $("skVidRetry").onclick=function(){summariseVideoLink()};
+ $("skTopic2").onclick=function(){skTopicLesson(title||url,got.description,url,note)};
+ $("skPasteFocus2").onclick=function(){$("pasteText").focus();$("pasteText").scrollIntoView({behavior:"smooth",block:"center"})}}
+
+/* ---------- ٢) خانة الموضوع: بحث حي من مصادر مفتوحة ---------- */
+var SK_WIKI_SKIP=/^(مراجع|المراجع|انظر أيضاً|انظر أيضا|وصلات خارجية|روابط خارجية|ملاحظات|هوامش|قراءات إضافية|مصادر|الحواشي|references|see also|external links|notes|further reading|bibliography|sources)$/i;
+async function skWiki(lg,params){
+ var u="https://"+lg+".wikipedia.org/w/api.php?format=json&origin=*&"+params;
+ var r=await skRace(fetch(u,{headers:{"Accept":"application/json"}}),30000);
+ if(!r.ok)throw Error("wiki "+r.status);
+ return r.json()}
+async function skWikiSearch(lg,q,n){
+ var j=await skWiki(lg,"action=query&list=search&srnamespace=0&srlimit="+(n||4)+
+  "&srsearch="+encodeURIComponent(q));
+ return ((j.query||{}).search||[]).map(function(x){return x.title})}
+async function skWikiPage(lg,title,introOnly){
+ var j=await skWiki(lg,"action=query&redirects=1&prop=extracts%7Cinfo%7Crevisions"+
+  "&explaintext=1&exsectionformat=wiki&exlimit=1"+(introOnly?"&exintro=1":"")+
+  "&inprop=url&rvprop=timestamp&rvlimit=1&titles="+encodeURIComponent(title));
+ var pages=(j.query||{}).pages||{},p=pages[Object.keys(pages)[0]];
+ if(!p||!p.extract)return null;
+ return {title:p.title,url:p.fullurl||("https://"+lg+".wikipedia.org/wiki/"+encodeURIComponent(p.title.replace(/ /g,"_"))),
+  extract:p.extract,lang:lg,
+  modified:((p.revisions||[])[0]||{}).timestamp||"",
+  site:lg==="ar"?"ويكيبيديا العربية":"English Wikipedia"}}
+function skWikiSections(extract,capSections,capChars){
+ var parts=String(extract||"").split(/^==+\s*(.+?)\s*==+\s*$/m);
+ var out=[];
+ var intro=(parts[0]||"").trim();
+ if(intro)out.push({title:L("الفكرة الأساسية","The core idea"),body:intro});
+ for(var i=1;i<parts.length;i+=2){
+  var t=(parts[i]||"").trim(),b=(parts[i+1]||"").trim();
+  if(!t||!b||SK_WIKI_SKIP.test(t)||wordsOf(b).length<25)continue;
+  out.push({title:t,body:b})}
+ out=out.slice(0,capSections||9);
+ out.forEach(function(s){
+  if(s.body.length>(capChars||2600)){
+   var cut=s.body.slice(0,capChars||2600),k=Math.max(cut.lastIndexOf(". "),cut.lastIndexOf("؟"),cut.lastIndexOf("\n"));
+   s.body=(k>400?cut.slice(0,k+1):cut).trim()}});
+ return out}
+function skDateAr(iso){
+ if(!iso)return "";
+ try{return new Intl.DateTimeFormat(lang==="en"?"en-GB":"ar",{year:"numeric",month:"long",day:"numeric"}).format(new Date(iso))}
+ catch(e){return String(iso).slice(0,10)}}
+async function skTopicSearch(){
+ var q=($("topicInput").value||"").trim(),box=$("topicResult");
+ if(q.length<2){box.innerHTML='<p class="hint"><b>'+L("اكتب اسم الدرس أو الموضوع أولاً","Write the lesson or topic first")+'</b> — '+L("مثال: التمثيل الضوئي، قوانين نيوتن، أمن الشبكات.","e.g. photosynthesis, Newton's laws.")+'</p>';$("topicInput").focus();return}
+ var level=$("topicLevel")?$("topicLevel").value:"school";
+ var btn=$("topicGo");if(btn)btn.disabled=!0;
+ var onP=function(m,p){skProgress(box,m,p)};
+ try{
+  var first=lang==="en"?"en":"ar",second=first==="ar"?"en":"ar";
+  onP(L("أبحث عن «"+q+"» في ويكيبيديا العربية والإنجليزية…","Searching Wikipedia for “"+q+"”…"),10);
+  var titles=await skWikiSearch(first,q,5).catch(function(){return[]});
+  var main=null,usedLang=first;
+  if(titles.length)main=await skWikiPage(first,titles[0],!1).catch(function(){return null});
+  if(!main||wordsOf(main.extract).length<120){
+   onP(L("المادة العربية قصيرة، أجرّب ويكيبيديا الإنجليزية أيضاً…","Trying the other Wikipedia too…"),26);
+   var t2=await skWikiSearch(second,q,3).catch(function(){return[]});
+   if(t2.length){var m2=await skWikiPage(second,t2[0],!1).catch(function(){return null});
+    if(m2&&(!main||wordsOf(m2.extract)>wordsOf(main.extract))){main=m2;usedLang=second;titles=t2}}}
+  if(!main){
+   box.innerHTML='<div class="idea"><b>'+L("ما وجدت مادة موثوقة بهذا الاسم","No reliable article under that name")+'</b><p>'+
+    L("جرّب اسماً أدق أو بصيغة الكتاب، مثل «تركيب ضوئي» بدل «النبات والشمس». ما أخترع لك شرحاً من عندي وألبسه ثوب العلم.","Try the textbook name for it. I will not invent an explanation and dress it up as science.")+'</p></div>';
+   return}
+  onP(L("وجدت «"+main.title+"». أجمع المصادر المساندة وأرتّب الشرح…","Found “"+main.title+"”. Gathering supporting sources…"),48);
+  var sources=[main];
+  var rest=titles.slice(1,4);
+  for(var i=0;i<rest.length;i++){
+   var p=await skWikiPage(usedLang,rest[i],!0).catch(function(){return null});
+   if(p&&wordsOf(p.extract).length>=40)sources.push(p);
+   onP(L("أجمع المصادر المساندة…","Gathering supporting sources…"),48+(i+1)*10);
+   await skTick()}
+  /* المقابل الإنجليزي مصدر مساند حين تكون المادة عربية */
+  if(usedLang==="ar"){
+   try{var et=await skWikiSearch("en",q,1);
+    if(et.length){var ep=await skWikiPage("en",et[0],!0);
+     if(ep&&wordsOf(ep.extract).length>=40)sources.push(ep)}}catch(e){}}
+  var secs=skWikiSections(main.extract,level==="uni"?11:8,level==="uni"?3400:2400);
+  if(!secs.length)secs=[{title:main.title,body:main.extract.slice(0,3000)}];
+  var today=new Date().toISOString();
+  var srcLines=sources.map(function(s,k){
+   return (k+1)+". "+s.title+" — "+s.site+
+    (s.modified?L("، آخر تحديث "," · last updated ")+skDateAr(s.modified):"")+
+    L("، اطّلعت عليه "," · accessed ")+skDateAr(today)+"\n"+s.url});
+  var docText=secs.map(function(s){return "## "+s.title+"\n\n"+s.body}).join("\n\n")+
+   "\n\n## "+L("من أين أخذت هذه المعلومات؟","Where did this information come from?")+"\n\n"+
+   L("الشرح فوق مأخوذ من المصادر المفتوحة التالية كما هي منشورة، رتّبتها فصولاً واختصرت الأقسام الطويلة جداً، وما أضفت معلومة من عندي. افتح أي رابط لتتحقق بنفسك وتقرأ المادة كاملة بمراجعها الأصلية.","The explanation above comes from these open sources as published; I organised it into chapters and trimmed very long sections, adding nothing of my own. Open any link to check it yourself.")+
+   "\n\n"+srcLines.join("\n\n");
+  onP(L("أبني الدرس والاختبار والمختبر من هذه المصادر…","Building the lesson, test and lab from these sources…"),88);
+  await skTick();
+  var d=addDoc(main.title,L("درس من بحث حي","Live-researched lesson"),docText);
+  setActive(d.id);
+  var qs=(typeof buildQuestions==="function")?buildQuestions(12):[];
+  box.innerHTML=
+   '<div class="panel" style="margin-top:18px;text-align:start">'+
+   '<p class="hint">'+L("بحث حي · "+sources.length+" مصادر مفتوحة · "+num(S.A.words)+" كلمة","Live research · "+sources.length+" open sources")+'</p>'+
+   '<h3 style="font-size:1.55rem">'+esc(main.title)+'</h3>'+
+   '<div id="topicSimple"></div>'+
+   secs.map(function(s,k){
+    return '<details class="fold"'+(k<2?" open":"")+'><summary>'+esc((k+1)+". "+s.title)+'</summary>'+
+     '<div class="in lesson-body">'+s.body.split(/\n+/).filter(Boolean).map(function(p){return "<p>"+esc(p)+"</p>"}).join("")+"</div></details>"}).join("")+
+   '<div class="row" style="margin:18px 0 6px">'+
+   '<button class="btn btn-teal" type="button" id="topicQuiz">'+L("اختبرني فيها الآن","Test me on it now")+(qs.length?" ("+Math.min(qs.length,10)+" "+L("أسئلة","questions")+")":"")+'</button>'+
+   '<button class="btn btn-ghost" type="button" id="topicReader">'+L("افتحها في القارئ","Open in the reader")+'</button>'+
+   '<button class="btn btn-ghost" type="button" id="topicLab">'+L("مختبر من هذا الدرس","A lab from this lesson")+'</button></div>'+
+   '<div class="keybox" style="margin-top:18px"><b>'+L("من أين أخذت هذه المعلومات؟","Where did this information come from?")+'</b>'+
+   '<p class="hint" style="margin-bottom:10px">'+L("من المصادر المفتوحة التالية كما هي منشورة — رتّبتها فصولاً واختصرت الطويل جداً منها، وما أضفت معلومة من عندي. افتح أي رابط لتتحقق بنفسك وتقرأ المادة كاملة بمراجعها الأصلية.","From these open sources as published. Open any link to verify it yourself.")+'</p>'+
+   '<ol style="margin:0;padding-inline-start:22px;display:grid;gap:10px">'+
+   sources.map(function(s){
+    return '<li><a href="'+esc(s.url)+'" target="_blank" rel="noopener"><b>'+esc(s.title)+'</b></a> — '+esc(s.site)+
+     '<br><span class="hint">'+(s.modified?L("آخر تحديث للمادة: ","Last updated: ")+esc(skDateAr(s.modified))+" · ":"")+
+     L("اطّلعت عليه اليوم: ","Accessed: ")+esc(skDateAr(today))+'</span>'+
+     '<br><span class="hint" dir="ltr" style="overflow-wrap:anywhere">'+esc(s.url)+"</span></li>"}).join("")+
+   "</ol></div></div>";
+  $("topicReader").onclick=function(){show("lesson")};
+  $("topicLab").onclick=function(){show("lab")};
+  $("topicQuiz").onclick=function(){
+   show("quiz");
+   skDo(["practice"],function(){
+    renderQuizStart();
+    var q2=buildQuestions(12).slice(0,10);
+    if(q2.length>=3)startQuiz(q2)})};
+  award(20,L("درس كامل من بحث حي بمصادره","A full lesson from live research, with its sources"));
+  box.scrollIntoView({behavior:"smooth",block:"start"});
+  /* التبسيط بالنموذج يأتي بعد الدرس ولا يعطّله، ومقيّد بالمصادر وحدها */
+  skTopicSimplify(q,main,secs,level);
+ }catch(e){
+  box.innerHTML='<div class="idea"><b>'+L("ما وصل البحث هذه المرة","The search did not get through")+'</b><p>'+
+   L("غالباً النت انقطع في الطريق. اضغط الزر مرة أخرى، وبحثك مكتوب كما هو.","Most likely the connection dropped. Press the button again — your topic is still written there.")+'</p></div>';
+ }finally{if(btn)btn.disabled=!1}}
+async function skTopicSimplify(q,main,secs,level){
+ var el=$("topicSimple");if(!el)return;
+ el.innerHTML='<p class="hint" style="margin:10px 0">'+L("الدرس كامل تحتك من مصادره. أطلب الآن تبسيطاً إضافياً من نموذج المنصة، مقيّداً بهذه المصادر وحدها — إن تأخر النت فالدرس ما ينقصه شيء…","The full lesson is below. Asking the platform's model for a simpler pass, grounded only in these sources…")+'</p>';
+ var who=level==="uni"?L("طالب جامعي","a university student")
+  :level==="easy"?L("طالب يبدأ من الصفر","a student starting from zero")
+  :L("طالب مدرسة","a school student");
+ try{
+  var src=secs.map(function(s){return "## "+s.title+"\n"+s.body}).join("\n\n").slice(0,14000);
+  var r=await skRace(gemini(
+   "بسّط الدرس التالي لـ"+who+"، مستخدماً المعلومات الواردة في المصادر أدناه وحدها. "+
+   "لا تضف أي معلومة أو رقم أو اسم غير موجود فيها، وإن نقصتها نقطة فقل إن المصادر لم تذكرها. "+
+   "اكتب شرحاً علمياً دقيقاً يستوعبه الطالب: ابدأ بالفكرة في سطرين، ثم خطوات أو أجزاء مرقّمة قصيرة، "+
+   "ومثالاً من الحياة إن سمحت المصادر، واختم بثلاثة أخطاء شائعة أو نقاط تأتي في الاختبار. "+
+   "بلا مقدمات إنشائية، وبلغة الطالب نفسه.\n\nالموضوع: "+q+"\n\nالمصادر:\n\"\"\"\n"+src+"\n\"\"\"",
+   {max:2048,temp:.3,_timed:1}),70000);
+  if(!$("topicSimple"))return;
+  if(r&&wordsOf(r).length>=50){
+   $("topicSimple").innerHTML='<div class="idea"><b>'+L("ببساطة، ومن المصادر نفسها","In plain words, from the same sources")+'</b>'+
+    '<div class="lesson-body">'+mdToHtml(r)+"</div></div>"}
+  else $("topicSimple").innerHTML="";
+ }catch(e){
+  if($("topicSimple"))$("topicSimple").innerHTML='<p class="hint" style="margin:10px 0">'+
+   L("نموذج المنصة ما ردّ هذه المرة، فبقي الشرح كما نشرته المصادر — وهو الأصل الذي كان سيبسّطه أصلاً.","The model did not answer this time, so the explanation stays exactly as the sources published it.")+"</p>"}}
