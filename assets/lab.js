@@ -169,7 +169,7 @@ function renderLabBuilder(){var box=$("labBuilder");if(!box)return;var d=activeD
    '</textarea><p class="hint" id="llCount" style="margin-top:7px"></p>';
  }else{
   input='<div class="ll-file" style="margin-top:0"><div><b>'+esc(d.title)+'</b><p class="hint">'+
-   esc(num(wordsOf(d.text).length)+" "+L("كلمة مفتوحة عندك الآن في المنصة","words open in the platform right now"))+"</p></div></div>";
+   esc(num(wordsOf(d.labText||d.text).length)+" "+L("كلمة من هذا الدرس جاهزة للمختبر","words open in the platform right now"))+"</p></div></div>";
  }
  box.innerHTML='<section class="ll-builder" aria-labelledby="llBuilderTitle"><div class="ll-head"><span class="ll-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 21 7.5v9L12 21.5 3 16.5v-9z"/><path d="M3 7.5 12 12.5l9-5M12 12.5v9"/></svg></span><div><h3 id="llBuilderTitle">'+
   esc(L("حوّل درسك إلى مختبر","Turn your lesson into a lab"))+"</h3><p>"+
@@ -218,12 +218,20 @@ async function llBuild(){if(LL.busy)return;LL.busy=!0;renderLabBuilder();
    title=LL.title.trim()||llGuessTitle(text);
   }else{
    var d=activeDoc();if(!d||!d.text)throw Error(L("لا مادة مفتوحة الآن. ارفع PDF أو الصق نصاً هنا.","No material is open right now. Upload a PDF or paste text here."));
-   existing=d;title=d.title;text=d.text;kind=d.kind||"";
+   existing=d;title=d.title;text=d.labText||d.text;kind=d.kind||"";
   }
   text=cleanText(text);
   var A=analyse(text,title),why="";
   llSay(L("أبني المشاهد على جهازك من نصك نفسه، فوراً وبلا انتظار نت…","Building scenes on your device from your text, instantly…"),!1,!0);
   var plan=llLocalPlan(A,title);plan.localWhy=L("بنيته على جهازك فوراً","built instantly on your device");
+  if(existing&&existing.researched){
+   plan.intro=L("بنيت ","I built ")+plan.scenes.length+L(" مشهداً من درس «"," scenes from the lesson “")+title+
+    L("» الذي بحثت عنه لك، بترتيب فصوله من أولها إلى آخرها. كل مشهد من مفاهيم فصله وجمله الأساسية كما جاءت في مصادره، وبلا قائمة المراجع، فالمشاهد من العلم نفسه لا من روابطه. اسحب المشهد بيدك لتديره داخل عالمه، وحرّك المنزلقات وانظر ما يتغير.","” that I researched for you, in the order of its chapters from first to last. Every scene comes from its chapter's concepts and key sentences as its sources have them, with the reference list left out, so the scenes are made of the science itself. Drag a scene to turn it, and move the sliders to see what changes.");
+   plan.scenes.forEach(function(sc){
+    sc.coverage=String(sc.coverage||"").replace(/من ملفك/g,"من الدرس").replace(/of your file/g,"of the lesson");
+    sc.experiment=String(sc.experiment||"").replace(/نصك/g,"نص الدرس").replace(/ملفك/g,"درسك").replace(/your text/g,"the lesson").replace(/your file/g,"your lesson");
+    sc.scaleNote=String(sc.scaleNote||"").replace(/ملفك/g,"الدرس").replace(/your file/g,"the lesson");
+    if(sc.question)sc.question.prompt=String(sc.question.prompt||"").replace(/في نصك/g,"في هذا الدرس").replace(/نصك/g,"نص الدرس").replace(/your text/g,"this lesson")})}
   LL._enhance=(navigator.onLine!==!1&&aiOn()&&A.words<=2600&&plan.scenes.length<=6)?{A:A,title:title}:null; /* الملف الطويل يبقى كاملاً: النموذج يرى مختارات فقط وكان يقلّصه إلى خمسة مشاهد */
   if(!existing){
    var same=S.docs.filter(function(x){return x.text===text})[0];

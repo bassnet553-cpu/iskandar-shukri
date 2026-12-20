@@ -571,7 +571,7 @@ function analyse(text,title){text=cleanText(text);
 
 مهم جداً: أعد JSON صالحاً فقط، بلا Markdown وبلا أي كلام قبله أو بعده.`;var res;try{res=await fetch(aiProxyUrl(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:full})})}catch(e){throw Error(L("النموذج لم يرد، فنتيجة جهازك هي المعتمدة.","I could not reach the platform's proxy. The connection may have dropped, the proxy may not be deployed, or its CORS may not allow this domain."))}var data=await res.json().catch(function(){return{}});if(!res.ok){var msg=typeof data.error==="string"?data.error:data.error&&data.error.message||data.message||"";throw Error(msg||"HTTP "+res.status)}var text=typeof data.text==="string"?data.text.trim():"";if(!text)throw Error(L("النموذج رجع بجواب فارغ.","The platform's proxy returned an empty answer, or not in the agreed {text} shape."));AI_LAST_SOURCE="proxy";return text}async function groqCall(prompt,opts){if(opts.parts&&opts.parts.length)throw Error(L("هذه الميزة تحتاج Gemini، لأنه وحده يشاهد الفيديو ويسمع التسجيل. Groq يشرح النصوص ويلخصها ويكتب الاختبارات.","This feature needs Gemini, because only it can watch video and hear recordings. Groq explains and summarises text and writes tests."));var body={model:aiModelName(),messages:[{role:"system",content:aiSystem()},{role:"user",content:prompt}],temperature:opts.temp!=null?opts.temp:0.4,max_tokens:Math.min(opts.max||4096,8000)};if(opts.json)body.response_format={type:"json_object"};var res=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+AI.key},body:JSON.stringify(body)}),data=await res.json().catch(function(){return{}});if(!res.ok)throw Error(data.error&&data.error.message||"HTTP "+res.status);var text=((((data.choices||[])[0]||{}).message||{}).content||"").trim();if(!text)throw Error(L("رجع النموذج بجواب فارغ","The model returned an empty answer"));AI.verified=!0;AI_LAST_SOURCE=aiModelName();saveAI();return text}async function personalAI(prompt,opts){opts=opts||{};if(!AI.key)throw Error(L("لا مفتاح شخصي محفوظ في هذا المتصفح","No personal key is saved in this browser"));if(AI.provider==="groq")return groqCall(prompt,opts);var url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(aiModelName())+":generateContent",body={systemInstruction:{parts:[{text:aiSystem()}]},contents:[{role:"user",parts:(opts.parts||[]).concat([{text:prompt}])}],generationConfig:{temperature:opts.temp!=null?opts.temp:0.4,maxOutputTokens:opts.max||4096}};if(opts.json)body.generationConfig.responseMimeType="application/json";var res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":AI.key},body:JSON.stringify(body)}),data=await res.json().catch(function(){return{}});if(!res.ok){var msg=data.error&&data.error.message||"HTTP "+res.status;throw Error(msg)}var parts=(((data.candidates||[])[0]||{}).content||{}).parts||[],text=parts.map(function(p){return p.text||""}).join("").trim();if(!text)throw Error(L("رجع النموذج بجواب فارغ","The model returned an empty answer"));AI.verified=!0;AI_LAST_SOURCE=aiModelName();saveAI();return text}async function gemini(prompt,opts){opts=opts||{};if(!opts._timed){opts._timed=1;return skRace(gemini(prompt,opts),opts.parts&&opts.parts.length?120000:15000)}var hasParts=!!(opts.parts&&opts.parts.length);if(!hasParts&&!opts.personalOnly&&aiProxyOn())try{return await proxyAI(prompt,opts)}catch(e){if(opts.proxyOnly||!AI.key)throw e}if(opts.proxyOnly)throw Error(L("النموذج غير متاح الآن.","The shared model is not switched on yet, because its proxy link has not been put into the platform."));return personalAI(prompt,opts)}function materialForAI(maxChars){if(!S.A)return"";var t=S.A.text,cap=maxChars||180000;return t.length<=cap?t:t.slice(0,cap)+`
 
-[اقتُطع باقي النص لطوله — اطلب من الطالب تقسيم المادة إن احتاج الباقي]`}async function testSharedAI(){var note=$("aiProxyNote")||$("aiNote");if(!aiProxyOn()){note.textContent=L("لا رابط وسيط صالح في AI_PROXY_URL بعد، فلا شيء أختبره. ضع رابط Worker مرة واحدة وانشر الصفحة، ثم ارجع هنا.","There is no valid proxy link in AI_PROXY_URL yet, so there is nothing to test. Put the Worker link in once, publish the page, then come back here.");return}note.textContent=L("أختبر وسيط المنصة الآن… على نت ضعيف قد يأخذ ثواني.","Testing the platform's proxy now… on a weak connection it may take a few seconds.");try{var r=await gemini(L("قل جملة واحدة قصيرة ترحّب فيها بطالب بدأ للتو.","Say one short sentence welcoming a student who has just started."),{max:200,temp:0.7,proxyOnly:!0});note.textContent="✓ "+L("النموذج المشترك يعمل لكل زائر. يقول: ","The shared model works for every visitor. It says: ")+r}catch(e){note.textContent=L("لم ينجح اختبار الوسيط: ","The proxy test failed: ")+e.message+" — "+L("تأكد أن Worker منشور، وأن سرّ المفتاح مضبوط فيه، وأن CORS يسمح لهذا النطاق، وأنه يردّ بـ {text}. المحرك المدمج والمفتاح الشخصي لم يتأثرا.","Check the Worker is deployed, its key secret is set, its CORS allows this domain, and it replies with {text}. The built-in engine and any personal key are untouched.")}}async function testAI(){var note=$("aiNote");if(!AI.key){if(aiProxyOn()){note.textContent=L("ما تحتاج مفتاحاً شخصياً أصلاً، فالنموذج المشترك مفعّل للجميع. أختبره لك في الخانة فوق.","You do not need a personal key at all, because the shared model is on for everyone. I am testing it for you in the box above.");return testSharedAI()}note.textContent=L("الصق مفتاحك أولاً في الخانة فوق، أو انتظر تفعيل النموذج المشترك فلا تحتاج مفتاحاً.","Paste your key in the box above first, or wait for the shared model and you will need no key.");return}note.textContent=L("أختبر مفتاحك الشخصي مع "+aiModelName()+" …","Testing your personal key with "+aiModelName()+" …");try{var r=await gemini(L("قل جملة واحدة قصيرة ترحّب فيها بطالب بدأ للتو.","Say one short sentence welcoming a student who has just started."),{max:200,temp:0.7,personalOnly:!0});note.textContent="✓ "+L("مفتاحك الشخصي يعمل. النموذج يقول: ","Your personal key works. The model says: ")+r+(aiProxyOn()?L(" وسيبقى النموذج المشترك هو الافتراضي للنصوص، ومفتاحك للفيديو والتسجيلات وبديلاً إن تعذّر الوسيط."," The shared model stays the default for text, with your key for video and recordings and as a fallback if the proxy cannot be reached."):"");award(20,L("ربطت نموذجاً حقيقياً","You connected a real model"))}catch(e){AI.verified=!1;saveAI();note.textContent=L("لم ينجح الاتصال بمفتاحك: ","The connection with your key failed: ")+e.message+" — "+L("تأكد أن المفتاح منسوخ كاملاً، وأن النموذج متاح في حسابك، وأن عندك اتصالاً.","Check the key is copied in full, the model is available to your account, and you are online.")+" "+(aiProxyOn()?L("والنموذج المشترك يعمل للجميع كما هو، فلم يفتك شيء من الشرح.","The shared model keeps working for everyone meanwhile, so you have missed no explanations."):L("والمنصة تعمل الآن بمحركها المدمج كما هي.","The platform keeps working on its built-in engine meanwhile."))}paintAI()}function retrieve(question,n){if(!S.A)return[];var qw=wordsOf(question).filter(isContent).map(normWord);if(!qw.length)qw=wordsOf(question).map(normWord);return S.A.sentences.map(function(sn){var ws=wordsOf(sn.text).map(normWord),hits=0;qw.forEach(function(q){if(ws.indexOf(q)>=0)hits+=3;else if(ws.some(function(w){return w.length>3&&q.length>3&&(w.indexOf(q)>=0||q.indexOf(w)>=0)}))hits+=1.5});return{sn,sc:hits+sn.score*0.15}}).filter(function(x){return x.sc>1}).sort(function(a,b){return b.sc-a.sc}).slice(0,n||4).sort(function(a,b){return a.sn.order-b.sn.order}).map(function(x){return x.sn})}function addDoc(title,kind,text,extra){var d={id:uid++,title,kind,text:cleanText(text),notes:[]};if(extra)Object.keys(extra).forEach(function(k){d[k]=extra[k]});S.docs.push(d);return d}async function readFile(file){var name=file.name.replace(/\.[^.]+$/,""),ext=(file.name.split(".").pop()||"").toLowerCase();if(/^audio\//.test(file.type)||/^(mp3|m4a|wav|ogg|aac|opus)$/.test(ext))return addDoc(name,"audio","",{media:URL.createObjectURL(file),mediaType:"audio",file});if(/^video\//.test(file.type)||/^(mp4|webm|mov|mkv)$/.test(ext))return addDoc(name,"video","",{media:URL.createObjectURL(file),mediaType:"video",file});if(/^image\//.test(file.type))return addDoc(name,"image","",{media:URL.createObjectURL(file),mediaType:"image",file});if(ext==="pdf")return addDoc(name,"PDF",await extractPDF(await file.arrayBuffer()));if(ext==="docx"||ext==="pptx")return addDoc(name,ext.toUpperCase(),await extractOffice(await file.arrayBuffer(),ext));var text=await file.text();if(ext==="srt"||ext==="vtt")return addDoc(name,L("تفريغ فيديو","Video transcript"),extractSubs(text));if(ext==="rtf")return addDoc(name,"RTF",extractRTF(text));if(ext==="html"||ext==="htm"){var inert=new DOMParser().parseFromString(text,"text/html");inert.querySelectorAll("script,style,img,video,audio,iframe,object,embed,link").forEach(function(n){n.remove()});return addDoc(name,"HTML",inert.body?inert.body.textContent:"")}if(ext==="json")try{var j=JSON.parse(text);if(j&&j.sikandar){importProject(j);return null}}catch(e){}return addDoc(name,ext.toUpperCase()||L("نص","Text"),text)}async function handleFiles(list){var files=Array.prototype.slice.call(list||[]);if(!files.length)return;var status=$("uploadStatus"),added=[],failed=[];for(var i=0;i<files.length;i++){status.innerHTML=skWorking(L("أقرأ "+files[i].name+" على جهازك ("+(i+1)+" من "+files.length+")…","Reading "+files[i].name+" on your device ("+(i+1)+" of "+files.length+")…"));window.skPdfSay=function(n){status.innerHTML=skWorking(L("أقرأ "+files[i].name+": وصلت إلى الجزء "+n+" من الملف…","Reading "+files[i].name+": part "+n+" so far…"))};await new Promise(function(r){setTimeout(r,40)});try{var d=await readFile(files[i]);window.skPdfSay=null;if(!d)continue;if(!d.text&&!d.media){failed.push(files[i].name);S.docs=S.docs.filter(function(x){return x!==d})}else added.push(d)}catch(e){failed.push(files[i].name)}}var first=added.filter(function(d){return d.text})[0]||added[0];if(first)setActive(first.id);else renderLibrary();status.textContent=[added.length?L("أضفت "+added.length+" ملفاً، وكلها بقيت على جهازك.","Added "+added.length+" file(s), and all of them stayed on your device."):"",failed.length?L("لم أستطع قراءة نص من: "+failed.join("، ")+" — غالباً لأن الـPDF صور ممسوحة بلا طبقة نص. جرّب نسخة نصية، أو الصق النص، أو أمْلِه عليّ بصوتك.","I could not read text from: "+failed.join(", ")+" — usually because the PDF is scanned images with no text layer. Try a text copy, paste the text, or dictate it to me."):""].filter(Boolean).join(" ");if(added.length){award(15*added.length,L("مادة جديدة في مكتبتك","New material in your library"));show(first&&first.text?"lesson":"library")}}function emptyState(el,title,body){el.innerHTML='<div class="empty"><div class="big" aria-hidden="true">\uD83D\uDCDA</div><h3>'+esc(title)+"</h3><p>"+esc(body)+'</p><div class="row" style="justify-content:center"><button class="btn btn-teal" type="button" data-go="home">'+L("ارفع مادتي","Upload my material")+'</button><button class="btn btn-ghost" type="button" data-demo="1">'+L("جرّب درساً تجريبياً","Try a sample lesson")+"</button></div></div>";wireEmpty(el)}function wireEmpty(el){el.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){show(b.getAttribute("data-go"));window.scrollTo(0,0)}});el.querySelectorAll("[data-demo]").forEach(function(b){b.onclick=loadDemo})}function renderLibrary(){var has=S.docs.length>0;$("libBody").hidden=!has;if(!has){emptyState($("libEmpty"),L("مكتبتك فارغة بعد","Your library is still empty"),L("ارفع محاضراتك أو كتابك أو تفريغ فيديو، وسأبني منها الدرس والملخص والاختبارات والألعاب.","Upload your lectures, your book, or a video transcript, and I will build the lesson, the summary, the tests and the games from it."));$("mediaPanel").innerHTML="";return}$("libEmpty").innerHTML="";var totalWords=S.docs.reduce(function(a,d){return a+wordsOf(d.text).length},0);$("libStats").innerHTML=[[S.docs.length,L("مادة مرفوعة","materials")],[num(totalWords),L("كلمة من منهجك","words of your syllabus")],[S.A?S.A.sections.length:0,L("قسم في المادة النشطة","sections in the active one")],[S.A?S.A.concepts.length:0,L("مفهوماً أساسياً","key concepts")]].map(function(s){return'<div class="stat"><b>'+s[0]+"</b><span>"+esc(s[1])+"</span></div>"}).join("");if($("libSearch"))$("libSearch").oninput=function(){renderLibrary()};var skQ=(($("libSearch")||{}).value||"").trim().toLowerCase(),skDocs=S.docs.filter(function(d){return!skQ||(d.title+" "+d.kind).toLowerCase().indexOf(skQ)>=0});$("docList").innerHTML=(skDocs.length?"":'<p class="hint">'+L("لا مادة بهذا الاسم في مكتبتك.","Nothing by that name in your library.")+"</p>")+skDocs.map(function(d){var w=wordsOf(d.text).length,meta=d.mediaType==="audio"?L("تسجيل صوتي — شغّله واكتب ملاحظاتك بالوقت، أو أملِ التفريغ بصوتك","Audio recording — play it and take timestamped notes, or dictate the transcript"):d.mediaType==="video"?L("فيديو — شغّله هنا واكتب ملاحظاتك بالوقت، أو ارفع ملف ترجمته","Video — play it here and take timestamped notes, or upload its subtitles"):d.mediaType==="image"?L("صورة — اكتب نصها أو أملِه بصوتك فأشرحه لك","Image — type or dictate its text and I will explain it"):num(w)+" "+L("كلمة","words")+" · "+L("قراءة","about")+" "+Math.max(1,Math.round(w/150))+" "+L("دقيقة","min");return'<article class="doc'+(d.id===S.activeId?" on":"")+'"><div class="book-cover"><span class="bk">'+esc(String(d.kind).toUpperCase())+'</span><span class="bi" aria-hidden="true">'+esc((d.title.trim()[0]||"س"))+'</span></div><span class="grow"><b>'+esc(d.title)+"</b><small>"+esc(meta)+"</small></span>"+(d.text?'<div class="doc-actions"><button class="btn btn-teal btn-sm" type="button" data-study="'+d.id+'">'+L("افتح في القارئ","Open in reader")+'</button><button class="btn btn-ghost btn-sm" type="button" data-quizdoc="'+d.id+'">'+L("اختبرني","Test me")+'</button><button class="btn btn-ghost btn-sm" type="button" data-labdoc="'+d.id+'">'+L("المختبر","Lab")+'</button><button class="btn btn-ghost btn-sm" type="button" data-del="'+d.id+'" aria-label="'+L("احذف","Remove")+'">✕</button></div>':'<div class="doc-actions"><button class="btn btn-ghost btn-sm" type="button" data-del="'+d.id+'">✕</button></div>')+"</article>"}).join("");$("docList").querySelectorAll("[data-study]").forEach(function(b){b.onclick=function(){setActive(+b.getAttribute("data-study"));show("lesson")}});$("docList").querySelectorAll("[data-quizdoc]").forEach(function(b){b.onclick=function(){setActive(+b.getAttribute("data-quizdoc"));show("quiz")}});$("docList").querySelectorAll("[data-labdoc]").forEach(function(b){b.onclick=function(){setActive(+b.getAttribute("data-labdoc"));if(window.LL)LL.mode="current";show("lab")}});$("docList").querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){S.docs=S.docs.filter(function(d){return d.id!==+b.getAttribute("data-del")});if(!activeDoc()){var f=S.docs.filter(function(d){return d.text})[0];S.activeId=f?f.id:null;S.A=f?analyse(f.text,f.title):null}renderLibrary();renderLesson();renderQuizStart();renderGame()}});renderMedia()}function fmtTime(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}function renderMedia(){var media=S.docs.filter(function(d){return d.media}),box=$("mediaPanel");if(!media.length){box.innerHTML="";return}box.innerHTML=media.map(function(d){var player=d.mediaType==="image"?'<img src="'+d.media+'" alt="'+esc(d.title)+'" style="max-width:100%;border-radius:16px">':d.mediaType==="video"?'<video controls preload="metadata" src="'+d.media+'" id="pl-'+d.id+'"></video>':'<audio controls preload="metadata" src="'+d.media+'" id="pl-'+d.id+'"></audio>';return'<div class="panel media-box" style="margin-bottom:16px"><h3>'+esc(d.title)+"</h3>"+player+'<div class="row" style="margin-top:12px">'+(d.mediaType!=="image"?[0.75,1,1.25,1.5,2].map(function(r){return'<button class="chip" type="button" data-rate="'+r+'" data-id="'+d.id+'">'+r+"×</button>"}).join(""):"")+'</div><div class="row" style="margin-top:12px"><input type="text" class="grow" id="note-'+d.id+'" placeholder="'+esc(L("اكتب ملاحظة عن هذه اللحظة، وسأختمها بالوقت وحدي","Write a note about this moment; I will stamp the time myself"))+'"><button class="btn btn-teal btn-sm" type="button" data-note="'+d.id+'">'+L("أضف الملاحظة","Add note")+'</button></div><div id="notes-'+d.id+'" style="margin-top:8px"></div><div class="row" style="margin-top:14px"><button class="btn btn-amber btn-sm" type="button" data-notes-doc="'+d.id+'">'+L("حوّل ملاحظاتي إلى درس أذاكره","Turn my notes into a lesson")+'</button><button class="btn btn-teal btn-sm" type="button" data-transcribe="'+d.id+'">'+(d.mediaType==="image"?L("اقرأ الصورة وحوّلها درساً بالنموذج","Read the image into a lesson with the model"):L("فرّغه نصياً بالنموذج ثم اشرحه","Transcribe it with the model, then explain it"))+'</button></div><p class="hint" id="tr-note-'+d.id+'" style="margin-top:8px"></p></div>'}).join("");media.forEach(function(d){paintNotes(d)});box.querySelectorAll("[data-rate]").forEach(function(b){b.onclick=function(){var p=$("pl-"+b.getAttribute("data-id"));if(p)p.playbackRate=+b.getAttribute("data-rate")}});box.querySelectorAll("[data-note]").forEach(function(b){b.onclick=function(){var d=S.docs.filter(function(x){return x.id===+b.getAttribute("data-note")})[0],inp=$("note-"+d.id),p=$("pl-"+d.id);if(!inp.value.trim())return;d.notes.push({t:p?p.currentTime:0,text:inp.value.trim()});d.notes.sort(function(a,c){return a.t-c.t});inp.value="";paintNotes(d);award(4,L("ملاحظة ذكية","A sharp note"))}});box.querySelectorAll("[data-transcribe]").forEach(function(b){b.onclick=function(){transcribeDoc(S.docs.filter(function(x){return x.id===+b.getAttribute("data-transcribe")})[0])}});box.querySelectorAll("[data-notes-doc]").forEach(function(b){b.onclick=function(){var d=S.docs.filter(function(x){return x.id===+b.getAttribute("data-notes-doc")})[0];if(!d.notes.length){toast(esc(L("اكتب ملاحظة واحدة على الأقل أولاً","Write at least one note first")));return}d.text=cleanText(d.notes.map(function(n){return"["+fmtTime(n.t)+"] "+n.text}).join(`
+[اقتُطع باقي النص لطوله — اطلب من الطالب تقسيم المادة إن احتاج الباقي]`}async function testSharedAI(){var note=$("aiProxyNote")||$("aiNote");if(!aiProxyOn()){note.textContent=L("لا رابط وسيط صالح في AI_PROXY_URL بعد، فلا شيء أختبره. ضع رابط Worker مرة واحدة وانشر الصفحة، ثم ارجع هنا.","There is no valid proxy link in AI_PROXY_URL yet, so there is nothing to test. Put the Worker link in once, publish the page, then come back here.");return}note.textContent=L("أختبر وسيط المنصة الآن… على نت ضعيف قد يأخذ ثواني.","Testing the platform's proxy now… on a weak connection it may take a few seconds.");try{var r=await gemini(L("قل جملة واحدة قصيرة ترحّب فيها بطالب بدأ للتو.","Say one short sentence welcoming a student who has just started."),{max:200,temp:0.7,proxyOnly:!0});note.textContent="✓ "+L("النموذج المشترك يعمل لكل زائر. يقول: ","The shared model works for every visitor. It says: ")+r}catch(e){note.textContent=L("لم ينجح اختبار الوسيط: ","The proxy test failed: ")+e.message+" — "+L("تأكد أن Worker منشور، وأن سرّ المفتاح مضبوط فيه، وأن CORS يسمح لهذا النطاق، وأنه يردّ بـ {text}. المحرك المدمج والمفتاح الشخصي لم يتأثرا.","Check the Worker is deployed, its key secret is set, its CORS allows this domain, and it replies with {text}. The built-in engine and any personal key are untouched.")}}async function testAI(){var note=$("aiNote");if(!AI.key){if(aiProxyOn()){note.textContent=L("ما تحتاج مفتاحاً شخصياً أصلاً، فالنموذج المشترك مفعّل للجميع. أختبره لك في الخانة فوق.","You do not need a personal key at all, because the shared model is on for everyone. I am testing it for you in the box above.");return testSharedAI()}note.textContent=L("الصق مفتاحك أولاً في الخانة فوق، أو انتظر تفعيل النموذج المشترك فلا تحتاج مفتاحاً.","Paste your key in the box above first, or wait for the shared model and you will need no key.");return}note.textContent=L("أختبر مفتاحك الشخصي مع "+aiModelName()+" …","Testing your personal key with "+aiModelName()+" …");try{var r=await gemini(L("قل جملة واحدة قصيرة ترحّب فيها بطالب بدأ للتو.","Say one short sentence welcoming a student who has just started."),{max:200,temp:0.7,personalOnly:!0});note.textContent="✓ "+L("مفتاحك الشخصي يعمل. النموذج يقول: ","Your personal key works. The model says: ")+r+(aiProxyOn()?L(" وسيبقى النموذج المشترك هو الافتراضي للنصوص، ومفتاحك للفيديو والتسجيلات وبديلاً إن تعذّر الوسيط."," The shared model stays the default for text, with your key for video and recordings and as a fallback if the proxy cannot be reached."):"");award(20,L("ربطت نموذجاً حقيقياً","You connected a real model"))}catch(e){AI.verified=!1;saveAI();note.textContent=L("لم ينجح الاتصال بمفتاحك: ","The connection with your key failed: ")+e.message+" — "+L("تأكد أن المفتاح منسوخ كاملاً، وأن النموذج متاح في حسابك، وأن عندك اتصالاً.","Check the key is copied in full, the model is available to your account, and you are online.")+" "+(aiProxyOn()?L("والنموذج المشترك يعمل للجميع كما هو، فلم يفتك شيء من الشرح.","The shared model keeps working for everyone meanwhile, so you have missed no explanations."):L("والمنصة تعمل الآن بمحركها المدمج كما هي.","The platform keeps working on its built-in engine meanwhile."))}paintAI()}function retrieve(question,n){if(!S.A)return[];var qw=wordsOf(question).filter(isContent).map(normWord);if(!qw.length)qw=wordsOf(question).map(normWord);return S.A.sentences.map(function(sn){var ws=wordsOf(sn.text).map(normWord),hits=0;qw.forEach(function(q){if(ws.indexOf(q)>=0)hits+=3;else if(ws.some(function(w){return w.length>3&&q.length>3&&(w.indexOf(q)>=0||q.indexOf(w)>=0)}))hits+=1.5});return{sn,sc:hits+sn.score*0.15}}).filter(function(x){return x.sc>1}).sort(function(a,b){return b.sc-a.sc}).slice(0,n||4).sort(function(a,b){return a.sn.order-b.sn.order}).map(function(x){return x.sn})}function addDoc(title,kind,text,extra){var d={id:uid++,title,kind,text:cleanText(text),notes:[]};if(extra)Object.keys(extra).forEach(function(k){d[k]=extra[k]});S.docs.push(d);return d}async function readFile(file){var name=file.name.replace(/\.[^.]+$/,""),ext=(file.name.split(".").pop()||"").toLowerCase();if(/^audio\//.test(file.type)||/^(mp3|m4a|wav|ogg|aac|opus)$/.test(ext))return addDoc(name,"audio","",{media:URL.createObjectURL(file),mediaType:"audio",file});if(/^video\//.test(file.type)||/^(mp4|webm|mov|mkv)$/.test(ext))return addDoc(name,"video","",{media:URL.createObjectURL(file),mediaType:"video",file});if(/^image\//.test(file.type))return addDoc(name,"image","",{media:URL.createObjectURL(file),mediaType:"image",file});if(ext==="pdf")return addDoc(name,"PDF",await extractPDF(await file.arrayBuffer()));if(ext==="docx"||ext==="pptx")return addDoc(name,ext.toUpperCase(),await extractOffice(await file.arrayBuffer(),ext));var text=await file.text();if(ext==="srt"||ext==="vtt")return addDoc(name,L("تفريغ فيديو","Video transcript"),extractSubs(text));if(ext==="rtf")return addDoc(name,"RTF",extractRTF(text));if(ext==="html"||ext==="htm"){var inert=new DOMParser().parseFromString(text,"text/html");inert.querySelectorAll("script,style,img,video,audio,iframe,object,embed,link").forEach(function(n){n.remove()});return addDoc(name,"HTML",inert.body?inert.body.textContent:"")}if(ext==="json")try{var j=JSON.parse(text);if(j&&j.sikandar){importProject(j);return null}}catch(e){}return addDoc(name,ext.toUpperCase()||L("نص","Text"),text)}async function handleFiles(list){var files=Array.prototype.slice.call(list||[]);if(!files.length)return;var status=$("uploadStatus"),added=[],failed=[];for(var i=0;i<files.length;i++){status.innerHTML=skWorking(L("أقرأ "+files[i].name+" على جهازك ("+(i+1)+" من "+files.length+")…","Reading "+files[i].name+" on your device ("+(i+1)+" of "+files.length+")…"));window.skPdfSay=function(n){status.innerHTML=skWorking(L("أقرأ "+files[i].name+": وصلت إلى الجزء "+n+" من الملف…","Reading "+files[i].name+": part "+n+" so far…"))};await new Promise(function(r){setTimeout(r,40)});try{var d=await readFile(files[i]);window.skPdfSay=null;if(!d)continue;if(!d.text&&!d.media){failed.push(files[i].name);S.docs=S.docs.filter(function(x){return x!==d})}else added.push(d)}catch(e){failed.push(files[i].name)}}var first=added.filter(function(d){return d.text})[0]||added[0];if(first)setActive(first.id);else renderLibrary();status.textContent=[added.length?L("أضفت "+added.length+" ملفاً، وكلها بقيت على جهازك.","Added "+added.length+" file(s), and all of them stayed on your device."):"",failed.length?L("لم أستطع قراءة نص من: "+failed.join("، ")+" — غالباً لأن الـPDF صور ممسوحة بلا طبقة نص. جرّب نسخة نصية، أو الصق النص، أو أمْلِه عليّ بصوتك.","I could not read text from: "+failed.join(", ")+" — usually because the PDF is scanned images with no text layer. Try a text copy, paste the text, or dictate it to me."):""].filter(Boolean).join(" ");if(added.length){award(15*added.length,L("مادة جديدة في مكتبتك","New material in your library"));show(first&&first.text?"lesson":"library")}}function emptyState(el,title,body){el.innerHTML='<div class="empty"><div class="big" aria-hidden="true">\uD83D\uDCDA</div><h3>'+esc(title)+"</h3><p>"+esc(body)+'</p><div class="row" style="justify-content:center"><button class="btn btn-teal" type="button" data-go="home">'+L("ارفع مادتي","Upload my material")+'</button><button class="btn btn-ghost" type="button" data-demo="1">'+L("جرّب درساً تجريبياً","Try a sample lesson")+"</button></div></div>";wireEmpty(el)}function wireEmpty(el){el.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){show(b.getAttribute("data-go"));window.scrollTo(0,0)}});el.querySelectorAll("[data-demo]").forEach(function(b){b.onclick=loadDemo})}function renderLibrary(){var has=S.docs.length>0;$("libBody").hidden=!has;if(!has){emptyState($("libEmpty"),L("مكتبتك فارغة بعد","Your library is still empty"),L("ارفع محاضراتك أو كتابك أو تفريغ فيديو، وسأبني منها الدرس والملخص والاختبارات والألعاب.","Upload your lectures, your book, or a video transcript, and I will build the lesson, the summary, the tests and the games from it."));$("mediaPanel").innerHTML="";return}$("libEmpty").innerHTML="";var totalWords=S.docs.reduce(function(a,d){return a+wordsOf(d.text).length},0);$("libStats").innerHTML=[[S.docs.length,L("مادة مرفوعة","materials")],[num(totalWords),L("كلمة من منهجك","words of your syllabus")],[S.A?S.A.sections.length:0,L("قسم في المادة النشطة","sections in the active one")],[S.A?S.A.concepts.length:0,L("مفهوماً أساسياً","key concepts")]].map(function(s){return'<div class="stat"><b>'+s[0]+"</b><span>"+esc(s[1])+"</span></div>"}).join("");if($("libSearch"))$("libSearch").oninput=function(){renderLibrary()};var skQ=(($("libSearch")||{}).value||"").trim().toLowerCase(),skDocs=S.docs.filter(function(d){return!skQ||(d.title+" "+d.kind).toLowerCase().indexOf(skQ)>=0});$("docList").innerHTML=(skDocs.length?"":'<p class="hint">'+L("لا مادة بهذا الاسم في مكتبتك.","Nothing by that name in your library.")+"</p>")+skDocs.map(function(d){var w=wordsOf(d.text).length,meta=d.mediaType==="audio"?L("تسجيل صوتي — شغّله واكتب ملاحظاتك بالوقت، أو أملِ التفريغ بصوتك","Audio recording — play it and take timestamped notes, or dictate the transcript"):d.mediaType==="video"?L("فيديو — شغّله هنا واكتب ملاحظاتك بالوقت، أو ارفع ملف ترجمته","Video — play it here and take timestamped notes, or upload its subtitles"):d.mediaType==="image"?L("صورة — اكتب نصها أو أملِه بصوتك فأشرحه لك","Image — type or dictate its text and I will explain it"):num(w)+" "+L("كلمة","words")+" · "+L("قراءة","about")+" "+Math.max(1,Math.round(w/150))+" "+L("دقيقة","min");return'<article class="doc'+(d.id===S.activeId?" on":"")+'"><div class="book-cover"><span class="bk">'+esc(String(d.kind).toUpperCase())+'</span><span class="bi" aria-hidden="true">'+esc((d.title.trim()[0]||"س"))+'</span></div><span class="grow"><b>'+esc(d.title)+"</b><small>"+esc(meta)+"</small></span>"+(d.text?'<div class="doc-actions"><button class="btn btn-teal btn-sm" type="button" data-study="'+d.id+'">'+L("افتح في القارئ","Open in reader")+'</button><button class="btn btn-ghost btn-sm" type="button" data-quizdoc="'+d.id+'">'+L("اختبرني","Test me")+'</button><button class="btn btn-ghost btn-sm" type="button" data-labdoc="'+d.id+'">'+L("المختبر","Lab")+'</button><button class="btn btn-ghost btn-sm" type="button" data-del="'+d.id+'" aria-label="'+L("احذف","Remove")+'">✕</button></div>':'<div class="doc-actions"><button class="btn btn-ghost btn-sm" type="button" data-del="'+d.id+'">✕</button></div>')+"</article>"}).join("");$("docList").querySelectorAll("[data-study]").forEach(function(b){b.onclick=function(){setActive(+b.getAttribute("data-study"));show("lesson")}});$("docList").querySelectorAll("[data-quizdoc]").forEach(function(b){b.onclick=function(){setActive(+b.getAttribute("data-quizdoc"));show("quiz")}});$("docList").querySelectorAll("[data-labdoc]").forEach(function(b){b.onclick=function(){skOpenLessonLab(+b.getAttribute("data-labdoc"))}});$("docList").querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){S.docs=S.docs.filter(function(d){return d.id!==+b.getAttribute("data-del")});if(!activeDoc()){var f=S.docs.filter(function(d){return d.text})[0];S.activeId=f?f.id:null;S.A=f?analyse(f.text,f.title):null}renderLibrary();renderLesson();renderQuizStart();renderGame()}});renderMedia()}function fmtTime(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}function renderMedia(){var media=S.docs.filter(function(d){return d.media}),box=$("mediaPanel");if(!media.length){box.innerHTML="";return}box.innerHTML=media.map(function(d){var player=d.mediaType==="image"?'<img src="'+d.media+'" alt="'+esc(d.title)+'" style="max-width:100%;border-radius:16px">':d.mediaType==="video"?'<video controls preload="metadata" src="'+d.media+'" id="pl-'+d.id+'"></video>':'<audio controls preload="metadata" src="'+d.media+'" id="pl-'+d.id+'"></audio>';return'<div class="panel media-box" style="margin-bottom:16px"><h3>'+esc(d.title)+"</h3>"+player+'<div class="row" style="margin-top:12px">'+(d.mediaType!=="image"?[0.75,1,1.25,1.5,2].map(function(r){return'<button class="chip" type="button" data-rate="'+r+'" data-id="'+d.id+'">'+r+"×</button>"}).join(""):"")+'</div><div class="row" style="margin-top:12px"><input type="text" class="grow" id="note-'+d.id+'" placeholder="'+esc(L("اكتب ملاحظة عن هذه اللحظة، وسأختمها بالوقت وحدي","Write a note about this moment; I will stamp the time myself"))+'"><button class="btn btn-teal btn-sm" type="button" data-note="'+d.id+'">'+L("أضف الملاحظة","Add note")+'</button></div><div id="notes-'+d.id+'" style="margin-top:8px"></div><div class="row" style="margin-top:14px"><button class="btn btn-amber btn-sm" type="button" data-notes-doc="'+d.id+'">'+L("حوّل ملاحظاتي إلى درس أذاكره","Turn my notes into a lesson")+'</button><button class="btn btn-teal btn-sm" type="button" data-transcribe="'+d.id+'">'+(d.mediaType==="image"?L("اقرأ الصورة وحوّلها درساً بالنموذج","Read the image into a lesson with the model"):L("فرّغه نصياً بالنموذج ثم اشرحه","Transcribe it with the model, then explain it"))+'</button></div><p class="hint" id="tr-note-'+d.id+'" style="margin-top:8px"></p></div>'}).join("");media.forEach(function(d){paintNotes(d)});box.querySelectorAll("[data-rate]").forEach(function(b){b.onclick=function(){var p=$("pl-"+b.getAttribute("data-id"));if(p)p.playbackRate=+b.getAttribute("data-rate")}});box.querySelectorAll("[data-note]").forEach(function(b){b.onclick=function(){var d=S.docs.filter(function(x){return x.id===+b.getAttribute("data-note")})[0],inp=$("note-"+d.id),p=$("pl-"+d.id);if(!inp.value.trim())return;d.notes.push({t:p?p.currentTime:0,text:inp.value.trim()});d.notes.sort(function(a,c){return a.t-c.t});inp.value="";paintNotes(d);award(4,L("ملاحظة ذكية","A sharp note"))}});box.querySelectorAll("[data-transcribe]").forEach(function(b){b.onclick=function(){transcribeDoc(S.docs.filter(function(x){return x.id===+b.getAttribute("data-transcribe")})[0])}});box.querySelectorAll("[data-notes-doc]").forEach(function(b){b.onclick=function(){var d=S.docs.filter(function(x){return x.id===+b.getAttribute("data-notes-doc")})[0];if(!d.notes.length){toast(esc(L("اكتب ملاحظة واحدة على الأقل أولاً","Write at least one note first")));return}d.text=cleanText(d.notes.map(function(n){return"["+fmtTime(n.t)+"] "+n.text}).join(`
 `));setActive(d.id);show("lesson")}})}function paintNotes(d){var el=$("notes-"+d.id);if(!el)return;el.innerHTML=d.notes.map(function(n){return'<div class="note"><span class="t">'+fmtTime(n.t)+"</span><span>"+esc(n.text)+"</span></div>"}).join("")}function wrapLines(ctx,text,maxW){var out=[];String(text).split(`
 `).forEach(function(para){if(!para.trim()){out.push("");return}var words=para.split(/\s+/),line="";words.forEach(function(w){var test=line?line+" "+w:w;if(ctx.measureText(test).width>maxW&&line){out.push(line);line=w}else line=test});if(line)out.push(line)});return out}function drawPages(title,body){var W=1240,H=1754,M=96,rtl=lang!=="en",probe=document.createElement("canvas").getContext("2d");probe.font="30px system-ui, Tahoma, Arial, sans-serif";var lines=wrapLines(probe,body,W-M*2),perPage=38,pages=[];for(var p=0;p<Math.max(1,Math.ceil(lines.length/perPage));p++){var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");x.fillStyle="#ffffff";x.fillRect(0,0,W,H);x.fillStyle="#07332f";x.fillRect(0,0,W,150);x.fillStyle="#e8a020";x.fillRect(0,150,W,7);x.direction=rtl?"rtl":"ltr";x.textAlign=rtl?"right":"left";var edge=rtl?W-M:M;x.fillStyle="#ffffff";x.font="800 40px system-ui, Tahoma, Arial, sans-serif";x.fillText(title.slice(0,60),edge,78);x.fillStyle="#ffd98a";x.font="600 25px system-ui, Tahoma, Arial, sans-serif";x.fillText(L("سكندر رفيقك التعليمي — لتسهيل رحلتك التعليمية","Sikandar, your study companion"),edge,122);x.fillStyle="#122b27";x.font="30px system-ui, Tahoma, Arial, sans-serif";var y=232;lines.slice(p*perPage,(p+1)*perPage).forEach(function(line){if(/^(#{1,3}\s|■|الفصل|القسم|اليوم|Section|Day)/.test(line)){x.font="800 33px system-ui, Tahoma, Arial, sans-serif";x.fillStyle="#0b7a68";x.fillText(line.replace(/^#{1,3}\s*/,""),edge,y);x.font="30px system-ui, Tahoma, Arial, sans-serif";x.fillStyle="#122b27"}else x.fillText(line,edge,y);y+=40});x.fillStyle="#7a918b";x.font="22px system-ui, Tahoma, Arial, sans-serif";x.textAlign="center";x.fillText(p+1+" / "+Math.max(1,Math.ceil(lines.length/perPage)),W/2,H-52);pages.push(c)}return pages}function download(blob,name){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}function safeName(s){return String(s||"sikandar").replace(/[\\/:*?"<>|]+/g,"-").slice(0,60).trim()||"sikandar"}function exportPNG(title,body){var pages=drawPages(title,body);pages.forEach(function(c,i){c.toBlob(function(b){download(b,safeName(title)+(pages.length>1?"-"+(i+1):"")+".png")},"image/png")});toast(esc(L("نزّلت الصورة، شاركها مع زملائك إن شئت","Image downloaded — share it with your classmates if you like")))}function exportPDF(title,body){var pages=drawPages(title,body),jpegs=pages.map(function(c){var b64=c.toDataURL("image/jpeg",0.88).split(",")[1],bin=atob(b64),u8=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return u8}),enc=new TextEncoder,chunks=[],offsets=[],len=0;function push(x){var u=typeof x==="string"?enc.encode(x):x;chunks.push(u);len+=u.length}function obj(n,content){offsets[n]=len;push(n+` 0 obj
 `);if(typeof content==="function")content();else push(content);push(`
@@ -856,153 +856,369 @@ async function summariseVideoLink(){
  $("skTopic2").onclick=function(){skTopicLesson(title||url,got.description,url,note)};
  $("skPasteFocus2").onclick=function(){$("pasteText").focus();$("pasteText").scrollIntoView({behavior:"smooth",block:"center"})}}
 
-/* ---------- ٢) خانة الموضوع: بحث حي من مصادر مفتوحة ---------- */
-var SK_WIKI_SKIP=/^(مراجع|المراجع|انظر أيضاً|انظر أيضا|وصلات خارجية|روابط خارجية|ملاحظات|هوامش|قراءات إضافية|مصادر|الحواشي|references|see also|external links|notes|further reading|bibliography|sources)$/i;
-async function skWiki(lg,params){
- var u="https://"+lg+".wikipedia.org/w/api.php?format=json&origin=*&"+params;
- var r=await skRace(fetch(u,{headers:{"Accept":"application/json"}}),30000);
+/* ---------- ٢) خانة الموضوع: بحث موسّع من مصادر مفتوحة حقيقية ----------
+   المادة الأساسية بفصولها كاملة تقريباً، ومقابلتها الدقيقة باللغة الأخرى
+   عبر روابط اللغات (لا بحثاً عربياً في ويكيبيديا الإنجليزية كما كان)،
+   ومواد مساندة، وكتب ويكي الكتب ومحاضرات ويكي الجامعة. التعريفات
+   والعلاقات السببية والأمثلة جمل حرفية من المصادر برقم مصدرها، فالدقة
+   هنا ليست وعداً بل طريقة البناء نفسها: لا جملة بلا مصدر. */
+var SK_WIKI_SKIP=/^(مراجع|المراجع|انظر أيضاً|انظر أيضا|وصلات خارجية|روابط خارجية|ملاحظات|هوامش|قراءات إضافية|مصادر|الحواشي|فهرس|المحتويات|روابط|references|see also|external links|notes|further reading|bibliography|sources|contents|navigation)$/i;
+var SK_PROJECTS={wikipedia:{ar:"ويكيبيديا العربية",en:"English Wikipedia"},
+ wikibooks:{ar:"ويكي الكتب العربية",en:"English Wikibooks"},
+ wikiversity:{ar:"ويكي الجامعة العربية",en:"English Wikiversity"}};
+async function skWiki(lg,params,project,ms){
+ var u="https://"+lg+"."+(project||"wikipedia")+".org/w/api.php?format=json&origin=*&"+params;
+ var r=await skRace(fetch(u,{headers:{"Accept":"application/json"}}),ms||30000);
  if(!r.ok)throw Error("wiki "+r.status);
  return r.json()}
-async function skWikiSearch(lg,q,n){
+async function skWikiSearch(lg,q,n,project,ms){
  var j=await skWiki(lg,"action=query&list=search&srnamespace=0&srlimit="+(n||4)+
-  "&srsearch="+encodeURIComponent(q));
+  "&srsearch="+encodeURIComponent(q),project,ms);
  return ((j.query||{}).search||[]).map(function(x){return x.title})}
-async function skWikiPage(lg,title,introOnly){
+async function skWikiPage(lg,title,introOnly,project,ms){
+ project=project||"wikipedia";
+ var other=lg==="ar"?"en":"ar";
  var j=await skWiki(lg,"action=query&redirects=1&prop=extracts%7Cinfo%7Crevisions"+
+  (project==="wikipedia"?"%7Clanglinks":"")+
   "&explaintext=1&exsectionformat=wiki&exlimit=1"+(introOnly?"&exintro=1":"")+
-  "&inprop=url&rvprop=timestamp&rvlimit=1&titles="+encodeURIComponent(title));
+  "&inprop=url&rvprop=timestamp&rvlimit=1&lllang="+other+"&lllimit=3&titles="+encodeURIComponent(title),project,ms);
  var pages=(j.query||{}).pages||{},p=pages[Object.keys(pages)[0]];
  if(!p||!p.extract)return null;
- return {title:p.title,url:p.fullurl||("https://"+lg+".wikipedia.org/wiki/"+encodeURIComponent(p.title.replace(/ /g,"_"))),
-  extract:p.extract,lang:lg,
+ var ll=(p.langlinks||[])[0];
+ return {title:p.title,url:p.fullurl||("https://"+lg+"."+project+".org/wiki/"+encodeURIComponent(p.title.replace(/ /g,"_"))),
+  extract:String(p.extract).replace(/\[\d+\]/g,""),lang:lg,project:project,
+  counterpart:ll?ll["*"]:"",
   modified:((p.revisions||[])[0]||{}).timestamp||"",
-  site:lg==="ar"?"ويكيبيديا العربية":"English Wikipedia"}}
+  site:(SK_PROJECTS[project]||{})[lg]||project}}
+function skTrimAtSentence(body,cap){
+ if(body.length<=cap)return {body:body,trimmed:!1};
+ var cut=body.slice(0,cap),k=Math.max(cut.lastIndexOf("\n\n"),cut.lastIndexOf(". "),cut.lastIndexOf("؟"),cut.lastIndexOf("\n"));
+ return {body:(k>cap*.45?cut.slice(0,k+1):cut).trim(),trimmed:!0}}
 function skWikiSections(extract,capSections,capChars){
  var parts=String(extract||"").split(/^==+\s*(.+?)\s*==+\s*$/m);
  var out=[];
  var intro=(parts[0]||"").trim();
- if(intro)out.push({title:L("الفكرة الأساسية","The core idea"),body:intro});
+ if(intro&&wordsOf(intro).length>=20)out.push({title:L("الفكرة الأساسية","The core idea"),body:intro,order:0});
  for(var i=1;i<parts.length;i+=2){
-  var t=(parts[i]||"").trim(),b=(parts[i+1]||"").trim();
+  var t=(parts[i]||"").trim().replace(/\s+/g," "),b=(parts[i+1]||"").trim();
   if(!t||!b||SK_WIKI_SKIP.test(t)||wordsOf(b).length<25)continue;
-  out.push({title:t,body:b})}
- out=out.slice(0,capSections||9);
+  out.push({title:t,body:b,order:out.length})}
+ out=out.slice(0,capSections||14);
  out.forEach(function(s){
-  if(s.body.length>(capChars||2600)){
-   var cut=s.body.slice(0,capChars||2600),k=Math.max(cut.lastIndexOf(". "),cut.lastIndexOf("؟"),cut.lastIndexOf("\n"));
-   s.body=(k>400?cut.slice(0,k+1):cut).trim()}});
+  var r=skTrimAtSentence(s.body,capChars||3600);s.body=r.body;s.trimmed=r.trimmed});
  return out}
+function skNormText(t){return String(t||"").toLowerCase()
+ .replace(/[ً-ٰٟ]/g,"").replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي")}
+function skTermsOf(){var seen={},out=[];
+ Array.prototype.slice.call(arguments).forEach(function(t){
+  wordsOf(String(t||"")).forEach(function(w){
+   if(!isContent(w)||w.length<3)return;
+   var n=skNormText(w).replace(/^ال/,"");
+   if(n.length>=3&&!seen[n]){seen[n]=1;out.push(n)}})});
+ return out.slice(0,8)}
+function skHits(text,terms){var n=skNormText(text),s=0,hit=0;
+ terms.forEach(function(t){
+  var c=n.split(t).length-1;
+  if(c>0){hit++;s+=Math.min(c,6)}});
+ return {score:s,hit:hit}}
+/* أقسام المصدر المساند الأقرب للموضوع فعلاً، بترتيبها الأصلي.
+   المصدر الذي لا يمسّ الموضوع يُترك، فلا تتضخم المنصة بحشو لا ينفع. */
+function skPickSections(page,terms,maxSecs,capChars,seenBodies){
+ var secs=skWikiSections(page.extract,40,capChars);
+ var scored=secs.map(function(s){
+  var th=skHits(s.title,terms),bh=skHits(s.body.slice(0,3000),terms);
+  return {s:s,score:th.score*5+bh.score+(s.order===0?2:0),hit:Math.max(th.hit,bh.hit)}})
+  .filter(function(x){
+   if(x.hit<1||x.score<3)return !1;
+   var k=skNormText(x.s.body).replace(/\s+/g," ").slice(0,180);
+   if(seenBodies[k])return !1;seenBodies[k]=1;return !0});
+ scored.sort(function(a,b){return b.score-a.score});
+ var picked=scored.slice(0,maxSecs);
+ picked.sort(function(a,b){return a.s.order-b.s.order});
+ return {secs:picked.map(function(x){return x.s}),
+  score:picked.reduce(function(a,x){return a+x.score},0)}}
+async function skProjectPages(lg,project,q,nFetch){
+ try{
+  var titles=await skWikiSearch(lg,q,5,project,16000);
+  titles=titles.filter(function(t){return !/^(تصنيف|قائمة|category|list of|index of)/i.test(t)}).slice(0,nFetch||2);
+  var pages=await Promise.all(titles.map(function(t){
+   return skWikiPage(lg,t,!1,project,18000).catch(function(){return null})}));
+  return pages.filter(function(p){return p&&wordsOf(p.extract).length>=80});
+ }catch(e){return []}}
+/* جمل حرفية من المصادر: تعريف، أو سبب ونتيجة، أو مثال، أو شرط.
+   كل جملة تحمل رقم مصدرها، والمكرر والغامض يُحذفان. */
+function skMineSentences(used,regex,limit,terms){
+ var seen={},out=[];
+ used.forEach(function(u,ui){
+  u.secs.forEach(function(s){
+   splitSentences(s.body).forEach(function(sn){
+    sn=sn.trim();
+    if(sn.length<45||sn.length>460||!regex.test(sn))return;
+    if(/https?:|انظر |راجع |^\d|\(بالإنجليزية/.test(sn))return;
+    var k=skNormText(sn).replace(/[^؀-ۿa-z0-9 ]/g,"").replace(/\s+/g," ").slice(0,120);
+    if(seen[k])return;seen[k]=1;
+    var rel=skHits(sn,terms).score;
+    out.push({text:sn,src:ui+1,srcTitle:u.page.title,lang:u.page.lang,
+     score:rel*2+(ui===0?4:0)+(u.page.lang===(lang==="en"?"en":"ar")?3:0)-Math.abs(sn.length-180)/220})})})});
+ out.sort(function(a,b){return b.score-a.score});
+ /* لا يستولي مصدر واحد على كل النقاط إن كانت المصادر أخرى غنية */
+ var per={},picked=[];
+ out.forEach(function(x){
+  if(picked.length>=limit)return;
+  if((per[x.src]||0)>=Math.ceil(limit*.7)&&used.length>1)return;
+  per[x.src]=(per[x.src]||0)+1;picked.push(x)});
+ if(picked.length<limit)out.forEach(function(x){
+  if(picked.length<limit&&picked.indexOf(x)<0)picked.push(x)});
+ return picked}
 function skDateAr(iso){
  if(!iso)return "";
  try{return new Intl.DateTimeFormat(lang==="en"?"en-GB":"ar",{year:"numeric",month:"long",day:"numeric"}).format(new Date(iso))}
  catch(e){return String(iso).slice(0,10)}}
+/* زر المختبر يجب أن يبني، لا أن يفتح القسم ويترك الطالب أمام خانة فارغة.
+   هذا هو الإصلاح: نفعّل الدرس نفسه، نحمّل المختبر إن لم يكن محمّلاً،
+   نمسح أي مختبر قديم لدرس آخر، ثم نبني المشاهد من نص هذا الدرس. */
+function skOpenLessonLab(docId){
+ if(docId)setActive(docId);
+ show("lab");
+ skDo(["study","lab"],function(){
+  LL.mode="current";LL.plan=null;LL.scene=0;LL.values={};LL.answers={};
+  LL.status="";LL.statusErr=!1;
+  if(typeof renderLessonLab==="function")renderLessonLab();
+  llBuild()})}
 async function skTopicSearch(){
  var q=($("topicInput").value||"").trim(),box=$("topicResult");
  if(q.length<2){box.innerHTML='<p class="hint"><b>'+L("اكتب اسم الدرس أو الموضوع أولاً","Write the lesson or topic first")+'</b> — '+L("مثال: التمثيل الضوئي، قوانين نيوتن، أمن الشبكات.","e.g. photosynthesis, Newton's laws.")+'</p>';$("topicInput").focus();return}
  var level=$("topicLevel")?$("topicLevel").value:"school";
  var btn=$("topicGo");if(btn)btn.disabled=!0;
  var onP=function(m,p){skProgress(box,m,p)};
+ var caps=level==="uni"?{secs:20,chars:5200,sup:4,supChars:3400,mine:8}
+  :level==="easy"?{secs:11,chars:3000,sup:2,supChars:2200,mine:5}
+  :{secs:15,chars:4000,sup:3,supChars:2800,mine:7};
  try{
   var first=lang==="en"?"en":"ar",second=first==="ar"?"en":"ar";
-  onP(L("أبحث عن «"+q+"» في ويكيبيديا العربية والإنجليزية…","Searching Wikipedia for “"+q+"”…"),10);
-  var titles=await skWikiSearch(first,q,5).catch(function(){return[]});
+  onP(L("أبحث عن «"+q+"» وأتحقق من المادة الأساسية أولاً…","Searching for “"+q+"” and checking the main article first…"),8);
+  var titles=await skWikiSearch(first,q,8).catch(function(){return[]});
+  titles=titles.filter(function(t){return !/^(تصنيف|قائمة|category|list of)/i.test(t)});
   var main=null,usedLang=first;
-  if(titles.length)main=await skWikiPage(first,titles[0],!1).catch(function(){return null});
+  for(var ti=0;ti<Math.min(3,titles.length);ti++){
+   var cand=await skWikiPage(first,titles[ti],!1).catch(function(){return null});
+   if(cand&&wordsOf(cand.extract).length>=120&&
+      !/قد تشير|قد يُقصد|قد يقصد|صفحة توضيح|may refer to/i.test(cand.extract.slice(0,350))){main=cand;break}
+   if(cand&&!main)main=cand}
   if(!main||wordsOf(main.extract).length<120){
-   onP(L("المادة العربية قصيرة، أجرّب ويكيبيديا الإنجليزية أيضاً…","Trying the other Wikipedia too…"),26);
-   var t2=await skWikiSearch(second,q,3).catch(function(){return[]});
-   if(t2.length){var m2=await skWikiPage(second,t2[0],!1).catch(function(){return null});
-    if(m2&&(!main||wordsOf(m2.extract)>wordsOf(main.extract))){main=m2;usedLang=second;titles=t2}}}
-  if(!main){
+   onP(L("ما وجدت مادة كافية بهذه اللغة، أجرّب اللغة الأخرى…","Not enough in this language, trying the other…"),20);
+   var t2=await skWikiSearch(second,q,5).catch(function(){return[]});
+   for(var tj=0;tj<Math.min(3,t2.length);tj++){
+    var c2=await skWikiPage(second,t2[tj],!1).catch(function(){return null});
+    if(c2&&wordsOf(c2.extract).length>=120){main=c2;usedLang=second;titles=t2;break}}}
+  if(!main||wordsOf(main.extract).length<60){
    box.innerHTML='<div class="idea"><b>'+L("ما وجدت مادة موثوقة بهذا الاسم","No reliable article under that name")+'</b><p>'+
     L("جرّب اسماً أدق أو بصيغة الكتاب، مثل «تركيب ضوئي» بدل «النبات والشمس». ما أخترع لك شرحاً من عندي وألبسه ثوب العلم.","Try the textbook name for it. I will not invent an explanation and dress it up as science.")+'</p></div>';
    return}
-  onP(L("وجدت «"+main.title+"». أجمع المصادر المساندة وأرتّب الشرح…","Found “"+main.title+"”. Gathering supporting sources…"),48);
-  var sources=[main];
-  var rest=titles.slice(1,4);
-  for(var i=0;i<rest.length;i++){
-   var p=await skWikiPage(usedLang,rest[i],!0).catch(function(){return null});
-   if(p&&wordsOf(p.extract).length>=40)sources.push(p);
-   onP(L("أجمع المصادر المساندة…","Gathering supporting sources…"),48+(i+1)*10);
-   await skTick()}
-  /* المقابل الإنجليزي مصدر مساند حين تكون المادة عربية */
-  if(usedLang==="ar"){
-   try{var et=await skWikiSearch("en",q,1);
-    if(et.length){var ep=await skWikiPage("en",et[0],!0);
-     if(ep&&wordsOf(ep.extract).length>=40)sources.push(ep)}}catch(e){}}
-  var secs=skWikiSections(main.extract,level==="uni"?11:8,level==="uni"?3400:2400);
-  if(!secs.length)secs=[{title:main.title,body:main.extract.slice(0,3000)}];
-  var today=new Date().toISOString();
-  var srcLines=sources.map(function(s,k){
-   return (k+1)+". "+s.title+" — "+s.site+
-    (s.modified?L("، آخر تحديث "," · last updated ")+skDateAr(s.modified):"")+
-    L("، اطّلعت عليه "," · accessed ")+skDateAr(today)+"\n"+s.url});
-  var docText=secs.map(function(s){return "## "+s.title+"\n\n"+s.body}).join("\n\n")+
-   "\n\n## "+L("من أين أخذت هذه المعلومات؟","Where did this information come from?")+"\n\n"+
-   L("الشرح فوق مأخوذ من المصادر المفتوحة التالية كما هي منشورة، رتّبتها فصولاً واختصرت الأقسام الطويلة جداً، وما أضفت معلومة من عندي. افتح أي رابط لتتحقق بنفسك وتقرأ المادة كاملة بمراجعها الأصلية.","The explanation above comes from these open sources as published; I organised it into chapters and trimmed very long sections, adding nothing of my own. Open any link to check it yourself.")+
-   "\n\n"+srcLines.join("\n\n");
-  onP(L("أبني الدرس والاختبار والمختبر من هذه المصادر…","Building the lesson, test and lab from these sources…"),88);
+  var other=usedLang==="ar"?"en":"ar";
+  var terms=skTermsOf(q,main.title);
+  onP(L("وجدت «"+main.title+"». الآن أوسّع البحث: مقابلتها باللغة الأخرى، ومواد مساندة، وكتب ومحاضرات مفتوحة…","Found “"+main.title+"”. Now widening the search: its counterpart, supporting articles, open textbooks and lectures…"),34);
+  var supportTitles=titles.filter(function(t){return t!==main.title}).slice(0,3);
+  var jobs=[
+   main.counterpart?skWikiPage(other,main.counterpart,!1,"wikipedia",22000).catch(function(){return null}):Promise.resolve(null),
+   Promise.all(supportTitles.map(function(t){
+    return skWikiPage(usedLang,t,!1,"wikipedia",18000).catch(function(){return null})})),
+   skProjectPages(usedLang,"wikibooks",q,2),
+   skProjectPages(usedLang,"wikiversity",q,1),
+   main.counterpart?skProjectPages(other,"wikibooks",main.counterpart,1):Promise.resolve([]),
+   main.counterpart&&level!=="easy"?skProjectPages(other,"wikiversity",main.counterpart,1):Promise.resolve([])];
+  var got=await Promise.all(jobs);
+  onP(L("وصلت المصادر. أرتّب الفصول، وأستخرج التعريفات والأسباب والأمثلة بنصها من مصادرها…","Sources are in. Organising chapters and lifting definitions, causes and examples word for word…"),68);
   await skTick();
-  var d=addDoc(main.title,L("درس من بحث حي","Live-researched lesson"),docText);
+  var seenBodies={},mainSecs=skWikiSections(main.extract,caps.secs,caps.chars);
+  if(!mainSecs.length)mainSecs=[{title:main.title,body:main.extract.slice(0,4000),order:0}];
+  mainSecs.forEach(function(s){
+   seenBodies[skNormText(s.body).replace(/\s+/g," ").slice(0,180)]=1});
+  var used=[{page:main,secs:mainSecs,role:L("المادة الأساسية","Main article")}];
+  var otherTerms=main.counterpart?skTermsOf(main.counterpart):terms;
+  function addUsed(page,role,maxSecs,pageTerms,force){
+   if(!page||used.length>=7)return;
+   if(used.some(function(u){return u.page.url===page.url}))return;
+   var picked=skPickSections(page,pageTerms||terms,maxSecs,caps.supChars,seenBodies);
+   if(!picked.secs.length&&force){
+    var fb=skWikiSections(page.extract,2,caps.supChars);
+    if(fb.length)picked={secs:fb,score:1}}
+   if(picked.secs.length)used.push({page:page,secs:picked.secs,role:role})}
+  (got[1]||[]).forEach(function(p){addUsed(p,L("مادة مساندة توسّع المفاهيم المرتبطة","Supporting article"),caps.sup,terms)});
+  (got[2]||[]).forEach(function(p){addUsed(p,L("كتاب دراسي مفتوح","Open textbook"),caps.sup,terms)});
+  (got[3]||[]).forEach(function(p){addUsed(p,L("محاضرة أو درس جامعي مفتوح","Open lecture"),caps.sup,terms)});
+  /* المقابلة الدقيقة باللغة الأخرى: مصدر التوسع الأغنى عادة، ويُستخدم
+     في الشرح المبسط أيضاً ولو قرأ الطالب العربية وحدها */
+  if(got[0])addUsed(got[0],usedLang==="ar"?L("المادة المقابلة بالإنجليزية، وهي أوسع عادة","The English counterpart, usually the fuller one")
+   :L("المادة المقابلة بالعربية","The Arabic counterpart"),
+   level==="uni"?6:4,otherTerms,!0);
+  (got[4]||[]).forEach(function(p){addUsed(p,L("كتاب دراسي مفتوح باللغة الأخرى","Open textbook in the other language"),2,otherTerms)});
+  (got[5]||[]).forEach(function(p){addUsed(p,L("درس جامعي مفتوح باللغة الأخرى","Open university lesson"),2,otherTerms)});
+  var sources=used.map(function(u){return u.page});
+  var allTerms=terms.concat(otherTerms);
+  var guide=[
+   {title:L("تعريفات ومصطلحات لا بد منها","Definitions you need"),
+    hint:L("كما عرّفتها المصادر بنصها، ورقم كل جملة هو رقم مصدرها في آخر الدرس.","Exactly as the sources define them; each number is its source below."),
+    items:skMineSentences(used,/(يُعرَّف|يعرّف|يُعرف|تعريف|يُقصد|يقصد بـ|المقصود|عبارة عن|تُسمى|تسمى|يُسمى|يسمى|تعني|يعني|هو عملية|هي عملية|هو مقدار|هي مقدار|هو نظام|هي ظاهرة|is defined as|refers to|is a process|is the process|is a measure|is a system|means that|known as|is called|consists of)/i,caps.mine,allTerms)},
+   {title:L("كيف ولماذا: السبب والنتيجة","How and why: cause and effect"),
+    hint:L("هذه الجمل التي تربط الفكرة ببعضها، وهي غالباً ما يُسأل عنه في الاختبار.","The sentences that tie the idea together — usually what exams ask about."),
+    items:skMineSentences(used,/(لأن|بسبب|نتيجةً|نتيجة ل|لذلك|بالتالي|يؤدي إلى|تؤدي إلى|ينتج عن|تنتج|عندما|كلما|يعتمد على|تتأثر|يؤثر في|تؤثر في|يتسبب|يزيد من|ينقص من|because|therefore|as a result|leads to|results in|depends on|causes|increases when|decreases when|is affected by)/i,caps.mine+2,allTerms)},
+   {title:L("أمثلة وتطبيقات من المصادر","Examples and applications from the sources"),
+    hint:L("مثال حقيقي من مصدر، لا مثال أخترعه لك.","A real example from a source, not one I made up."),
+    items:skMineSentences(used,/(على سبيل المثال|مثال على|من الأمثلة|مثلاً|يُستخدم|يستخدم في|تستخدم في|تُستخدم|تطبيق|في الحياة|في الطبيعة|في الطب|في الصناعة|for example|such as|used in|used to|application|in nature|in medicine|in everyday)/i,caps.mine,allTerms)},
+   {title:L("شروط وحدود تنتبه لها","Conditions and limits to watch"),
+    hint:L("أين تتوقف القاعدة أو تحتاج شرطاً، كما نبّهت المصادر.","Where the rule stops or needs a condition, as the sources warn."),
+    items:skMineSentences(used,/(لكن |إلا أن|غير أن|بشرط أن|يشترط|فقط عندما|لا يحدث|استثناء|يختلف عن|بينما|في المقابل|however|except when|only when|unless|in contrast|whereas|limited by)/i,5,allTerms)},
+   {title:L("أرقام وقوانين وردت في المصادر","Numbers and laws the sources state"),
+    hint:L("أي رقم هنا منقول، فارجع لمصدره إن احتجت دقته الكاملة.","Every number here is quoted, so check its source if you need full precision."),
+    items:skMineSentences(used,/(\d+\s*(٪|%|متر|كيلومتر|غرام|كيلوغرام|ثانية|دقيقة|ساعة|جول|نيوتن|واط|فولت|أمبير|درجة|مول|نانومتر|ميكرومتر|كيلوجول|km|kg|m\/s|nm|µm|mol|°C|K\b|J\b|N\b|W\b)|قانون|معادلة|equation|formula|=)/,6,allTerms)}
+  ].filter(function(g){return g.items.length>=2});
+  var today=new Date().toISOString();
+  var srcLines=used.map(function(u,k){
+   return (k+1)+". "+u.page.title+" — "+u.page.site+" ("+u.role+")"+
+    (u.page.modified?L("، آخر تحديث "," · last updated ")+skDateAr(u.page.modified):"")+
+    L("، اطّلعت عليه "," · accessed ")+skDateAr(today)+"\n"+u.page.url});
+  /* نص المختبر: فصول الدرس وحدها، بلا روابط المصادر ولا كلامي عنه،
+     حتى تخرج المشاهد من العلم نفسه لا من قائمة مراجع */
+  /* سطر قصير وحده داخل الفصل (معادلة أو «وبناء على ذلك») ليس عنواناً،
+     فيُلحم بفقرته حتى لا يخرج مشهد بعنوان غريب */
+  var labBody=function(b){
+   var out=[];
+   String(b).split(/\n+/).map(function(x){return x.trim()}).filter(Boolean).forEach(function(line){
+    if(out.length&&wordsOf(line).length<=7&&line.length<=80)out[out.length-1]+=" "+line;
+    else out.push(line)});
+   return out.join("\n\n")};
+  var labParts=mainSecs.map(function(s){return "## "+s.title+"\n\n"+labBody(s.body)});
+  /* المختبر من الدرس نفسه: فصوله وكتبه الدراسية. سيرة نيوتن توسّع
+     ينفع في القراءة، لكنها ليست مشهداً في مختبر قوانين الحركة.
+     المواد المساندة تدخل فقط إن كانت المادة الأساسية قصيرة. */
+  used.slice(1).forEach(function(u){
+   if(u.page.lang!==usedLang)return;
+   if(u.page.project==="wikipedia"&&mainSecs.length>=6)return;
+   u.secs.slice(0,u.page.project==="wikipedia"?2:3).forEach(function(s){
+    labParts.push("## "+s.title+" — "+u.page.title+"\n\n"+labBody(s.body))})});
+  var labText=labParts.join("\n\n");
+  var docText=guide.map(function(g){
+    return "## "+g.title+"\n\n"+g.items.map(function(x){return "- "+x.text+" ["+x.src+"]"}).join("\n")}).join("\n\n")+
+   (guide.length?"\n\n":"")+
+   used.map(function(u,k){
+    return u.secs.map(function(s){
+     return "## "+(k?s.title+" — "+u.page.title:s.title)+"\n\n"+s.body}).join("\n\n")}).join("\n\n")+
+   "\n\n## "+L("من أين أخذت هذه المعلومات؟","Where did this information come from?")+"\n\n"+
+   L("كل ما فوق من المصادر المفتوحة التالية كما هي منشورة: رتّبتها فصولاً، واختصرت الأقسام الطويلة جداً عند نهاية جملة ونبّهت على ذلك، وجمعت التعريفات والأسباب والأمثلة جملاً حرفية برقم مصدرها. ما أضفت معلومة من عندي. افتح أي رابط لتتحقق بنفسك وتقرأ المادة كاملة بمراجعها الأصلية.","Everything above comes from these open sources as published. I organised it into chapters, trimmed very long sections at a sentence end and said so, and gathered definitions, causes and examples as exact sentences with their source numbers. I added nothing of my own.")+
+   "\n\n"+srcLines.join("\n\n");
+  onP(L("أبني الدرس والاختبار، وأجهّز مختبر هذا الدرس نفسه…","Building the lesson and test, and preparing this lesson's own lab…"),90);
+  await skTick();
+  var d=addDoc(main.title,L("درس من بحث حي","Live-researched lesson"),docText,
+   {labText:labText,researched:!0,topicQuery:q});
   setActive(d.id);
+  if(typeof skWarm==="function")skWarm(["lab"]);
   var qs=(typeof buildQuestions==="function")?buildQuestions(12):[];
+  var chapterCount=used.reduce(function(a,u){return a+u.secs.length},0);
+  var labScenes=Math.max(1,Math.min(20,analyse(labText,main.title).sections.length));
+  var actions=function(){
+   return '<div class="row" style="margin:16px 0 6px">'+
+   '<button class="btn btn-amber" type="button" data-topic-lab="1">'+L("مختبر من هذا الدرس","A lab from this lesson")+" · "+labScenes+" "+L("مشاهد","scenes")+'</button>'+
+   '<button class="btn btn-teal" type="button" data-topic-quiz="1">'+L("اختبرني فيها الآن","Test me on it now")+(qs.length?" ("+Math.min(qs.length,10)+" "+L("أسئلة","questions")+")":"")+'</button>'+
+   '<button class="btn btn-ghost" type="button" data-topic-reader="1">'+L("افتحها في القارئ","Open in the reader")+'</button></div>'};
+  var secHtml=function(s,k,open,page){
+   var rtl=page.lang!=="en";
+   return '<details class="fold"'+(open?" open":"")+'><summary>'+esc(k)+'</summary>'+
+    '<div class="in lesson-body" '+(rtl?'dir="rtl" lang="ar"':'dir="ltr" lang="en" style="text-align:left"')+'>'+
+    s.body.split(/\n+/).filter(Boolean).map(function(p){return "<p>"+esc(p)+"</p>"}).join("")+
+    (s.trimmed?'<p class="hint">'+L("اختصرت هذا القسم الطويل عند نهاية جملة حتى يبقى الدرس خفيفاً على نتّك، وكامله في رابط مصدره آخر الدرس.","I trimmed this long section at a sentence end to keep the lesson light; the full text is at its source link below.")+"</p>":"")+
+    "</div></details>"};
   box.innerHTML=
    '<div class="panel" style="margin-top:18px;text-align:start">'+
-   '<p class="hint">'+L("بحث حي · "+sources.length+" مصادر مفتوحة · "+num(S.A.words)+" كلمة","Live research · "+sources.length+" open sources")+'</p>'+
+   '<p class="hint">'+L("بحث حي موسّع","Expanded live research")+" · "+sources.length+" "+L("مصادر مفتوحة","open sources")+
+    " · "+chapterCount+" "+L("فصلاً وقسماً","chapters and sections")+" · "+num(S.A.words)+" "+L("كلمة","words")+
+    " · "+L("قراءة نحو ","about ")+S.A.readMin+" "+L("دقيقة","min")+'</p>'+
    '<h3 style="font-size:1.55rem">'+esc(main.title)+'</h3>'+
+   '<p class="hint">'+L("بحثت في "+sources.map(function(s){return s.site}).filter(function(v,i,a){return a.indexOf(v)===i}).join("، ")+". التعريفات والأسباب والأمثلة جمل حرفية برقم مصدرها، فلا معلومة هنا بلا مصدر ترجع إليه.","I searched open sources in both languages. Definitions, causes and examples are exact sentences with their source numbers, so nothing here lacks a source you can check.")+"</p>"+
+   actions()+
    '<div id="topicSimple"></div>'+
-   secs.map(function(s,k){
-    return '<details class="fold"'+(k<2?" open":"")+'><summary>'+esc((k+1)+". "+s.title)+'</summary>'+
-     '<div class="in lesson-body">'+s.body.split(/\n+/).filter(Boolean).map(function(p){return "<p>"+esc(p)+"</p>"}).join("")+"</div></details>"}).join("")+
-   '<div class="row" style="margin:18px 0 6px">'+
-   '<button class="btn btn-teal" type="button" id="topicQuiz">'+L("اختبرني فيها الآن","Test me on it now")+(qs.length?" ("+Math.min(qs.length,10)+" "+L("أسئلة","questions")+")":"")+'</button>'+
-   '<button class="btn btn-ghost" type="button" id="topicReader">'+L("افتحها في القارئ","Open in the reader")+'</button>'+
-   '<button class="btn btn-ghost" type="button" id="topicLab">'+L("مختبر من هذا الدرس","A lab from this lesson")+'</button></div>'+
+   guide.map(function(g){
+    return '<div class="keybox" style="margin:16px 0"><b>'+esc(g.title)+'</b>'+
+     '<p class="hint" style="margin-bottom:10px">'+esc(g.hint)+'</p><ul style="margin:0;padding-inline-start:20px;display:grid;gap:10px">'+
+     g.items.map(function(x){
+      return '<li '+(x.lang==="en"?'dir="ltr" lang="en" style="text-align:left"':'')+'>'+esc(x.text)+
+       ' <span class="hint">['+x.src+"]</span></li>"}).join("")+"</ul></div>"}).join("")+
+   '<h4 style="margin:22px 0 4px;font-size:1.15rem">'+L("فصول المادة الأساسية","The main article's chapters")+' <span class="hint">[1] '+esc(main.site)+"</span></h4>"+
+   mainSecs.map(function(s,k){return secHtml(s,(k+1)+". "+s.title,k<2,main)}).join("")+
+   used.slice(1).map(function(u,k){
+    return '<h4 style="margin:24px 0 4px;font-size:1.1rem">'+L("توسّع: ","Going deeper: ")+esc(u.page.title)+
+     ' <span class="hint">['+(k+2)+"] "+esc(u.page.site)+" · "+esc(u.role)+"</span></h4>"+
+     u.secs.map(function(s,j){return secHtml(s,(j+1)+". "+s.title,!1,u.page)}).join("")}).join("")+
+   actions()+
    '<div class="keybox" style="margin-top:18px"><b>'+L("من أين أخذت هذه المعلومات؟","Where did this information come from?")+'</b>'+
-   '<p class="hint" style="margin-bottom:10px">'+L("من المصادر المفتوحة التالية كما هي منشورة — رتّبتها فصولاً واختصرت الطويل جداً منها، وما أضفت معلومة من عندي. افتح أي رابط لتتحقق بنفسك وتقرأ المادة كاملة بمراجعها الأصلية.","From these open sources as published. Open any link to verify it yourself.")+'</p>'+
+   '<p class="hint" style="margin-bottom:10px">'+L("الأرقام بين الأقواس في الدرس تشير إلى هذه القائمة. المادة الأساسية هي العمود، والباقي توسّع اخترت منه الأقسام الأقرب لموضوعك وتركت ما لا يمسّه، والأقسام الطويلة جداً مختصرة عند نهاية جملة مع التنبيه. افتح أي رابط لتتحقق بنفسك وتقرأ المادة كاملة بمراجعها الأصلية.","The bracketed numbers in the lesson point to this list. Open any link to verify it yourself and read the full article with its original references.")+'</p>'+
    '<ol style="margin:0;padding-inline-start:22px;display:grid;gap:10px">'+
-   sources.map(function(s){
+   used.map(function(u){
+    var s=u.page;
     return '<li><a href="'+esc(s.url)+'" target="_blank" rel="noopener"><b>'+esc(s.title)+'</b></a> — '+esc(s.site)+
+     '<br><span class="hint">'+esc(u.role)+" · "+u.secs.length+" "+L("أقسام استخدمتها","sections used")+'</span>'+
      '<br><span class="hint">'+(s.modified?L("آخر تحديث للمادة: ","Last updated: ")+esc(skDateAr(s.modified))+" · ":"")+
      L("اطّلعت عليه اليوم: ","Accessed: ")+esc(skDateAr(today))+'</span>'+
      '<br><span class="hint" dir="ltr" style="overflow-wrap:anywhere">'+esc(s.url)+"</span></li>"}).join("")+
    "</ol></div></div>";
-  $("topicReader").onclick=function(){show("lesson")};
-  $("topicLab").onclick=function(){show("lab")};
-  $("topicQuiz").onclick=function(){
-   show("quiz");
-   skDo(["practice"],function(){
-    renderQuizStart();
-    var q2=buildQuestions(12).slice(0,10);
-    if(q2.length>=3)startQuiz(q2)})};
-  award(20,L("درس كامل من بحث حي بمصادره","A full lesson from live research, with its sources"));
+  box.querySelectorAll("[data-topic-reader]").forEach(function(b){
+   b.onclick=function(){setActive(d.id);show("lesson")}});
+  box.querySelectorAll("[data-topic-lab]").forEach(function(b){
+   b.onclick=function(){
+    b.disabled=!0;b.textContent=L("أبني مختبر هذا الدرس…","Building this lesson's lab…");
+    skOpenLessonLab(d.id);
+    setTimeout(function(){b.disabled=!1},2500)}});
+  box.querySelectorAll("[data-topic-quiz]").forEach(function(b){
+   b.onclick=function(){
+    setActive(d.id);show("quiz");
+    skDo(["practice"],function(){
+     renderQuizStart();
+     var q2=buildQuestions(12).slice(0,10);
+     if(q2.length>=3)startQuiz(q2)})}});
+  award(20,L("درس موسّع من بحث حي بمصادره","An expanded lesson from live research, with its sources"));
   box.scrollIntoView({behavior:"smooth",block:"start"});
-  /* التبسيط بالنموذج يأتي بعد الدرس ولا يعطّله، ومقيّد بالمصادر وحدها */
-  skTopicSimplify(q,main,secs,level);
+  /* الشرح المبسط بالنموذج يأتي بعد الدرس ولا يعطّله، ومقيّد بالمصادر
+     المرقّمة وحدها، فيستفيد من المادة الإنجليزية ويكتب بالعربية */
+  skTopicSimplify(q,used,guide,level);
  }catch(e){
   box.innerHTML='<div class="idea"><b>'+L("ما وصل البحث هذه المرة","The search did not get through")+'</b><p>'+
    L("غالباً النت انقطع في الطريق. اضغط الزر مرة أخرى، وبحثك مكتوب كما هو.","Most likely the connection dropped. Press the button again — your topic is still written there.")+'</p></div>';
  }finally{if(btn)btn.disabled=!1}}
-async function skTopicSimplify(q,main,secs,level){
+async function skTopicSimplify(q,used,guide,level){
  var el=$("topicSimple");if(!el)return;
- el.innerHTML='<p class="hint" style="margin:10px 0">'+L("الدرس كامل تحتك من مصادره. أطلب الآن تبسيطاً إضافياً من نموذج المنصة، مقيّداً بهذه المصادر وحدها — إن تأخر النت فالدرس ما ينقصه شيء…","The full lesson is below. Asking the platform's model for a simpler pass, grounded only in these sources…")+'</p>';
- var who=level==="uni"?L("طالب جامعي","a university student")
-  :level==="easy"?L("طالب يبدأ من الصفر","a student starting from zero")
-  :L("طالب مدرسة","a school student");
+ el.innerHTML='<p class="hint" style="margin:10px 0">'+L("الدرس كامل تحتك من مصادره. أكتب الآن شرحاً مبسطاً موسّعاً من هذه المصادر نفسها، العربية والإنجليزية معاً، وكل فقرة برقم مصدرها — إن تأخر النت فالدرس ما ينقصه شيء…","The full lesson is below. Writing an expanded plain explanation from these same numbered sources…")+'</p>';
+ var who=level==="uni"?L("طالب جامعي يريد العمق والمصطلح الدقيق","a university student who wants depth and precise terms")
+  :level==="easy"?L("طالب يبدأ من الصفر، بجمل قصيرة ومصطلح واحد في كل مرة","a student starting from zero, in short sentences")
+  :L("طالب مدرسة يستعد لاختبار","a school student preparing for a test");
  try{
-  var src=secs.map(function(s){return "## "+s.title+"\n"+s.body}).join("\n\n").slice(0,14000);
+  /* مختارات ممثلة من كل مصدر، لا أول المصادر فقط، وعلى قدر ما يقبله الوسيط */
+  var budget=8800,parts=[];
+  used.forEach(function(u,k){
+   var share=k===0?budget*.46:(budget*.54)/Math.max(1,used.length-1);
+   var per=Math.max(280,Math.floor(share/Math.max(1,u.secs.length))-60);
+   parts.push("["+(k+1)+"] "+u.page.title+" — "+u.page.site+"\n"+
+    u.secs.map(function(s){return "## "+s.title+"\n"+skTrimAtSentence(s.body,per).body}).join("\n"))});
+  var src=parts.join("\n\n").slice(0,9200);
   var r=await skRace(gemini(
-   "بسّط الدرس التالي لـ"+who+"، مستخدماً المعلومات الواردة في المصادر أدناه وحدها. "+
-   "لا تضف أي معلومة أو رقم أو اسم غير موجود فيها، وإن نقصتها نقطة فقل إن المصادر لم تذكرها. "+
-   "اكتب شرحاً علمياً دقيقاً يستوعبه الطالب: ابدأ بالفكرة في سطرين، ثم خطوات أو أجزاء مرقّمة قصيرة، "+
-   "ومثالاً من الحياة إن سمحت المصادر، واختم بثلاثة أخطاء شائعة أو نقاط تأتي في الاختبار. "+
-   "بلا مقدمات إنشائية، وبلغة الطالب نفسه.\n\nالموضوع: "+q+"\n\nالمصادر:\n\"\"\"\n"+src+"\n\"\"\"",
-   {max:2048,temp:.3,_timed:1}),70000);
+   "اكتب شرحاً علمياً موسّعاً ودقيقاً لـ"+who+"، من المصادر المرقّمة أدناه وحدها، العربية والإنجليزية معاً. "+
+   "قواعد الدقة، وهي أهم من جمال الأسلوب: لا معلومة ولا رقم ولا اسم ولا مثال من خارج المصادر، "+
+   "واختم كل فقرة أو نقطة برقم مصدرها مثل [1] أو [1][4]، وإن اختلفت المصادر في نقطة فقل إنها اختلفت واعرض القولين، "+
+   "وإن لم تذكر المصادر شيئاً يلزم القسم فاكتب «المصادر التي وجدتها لم تذكر هذا» بدل أن تكمّله من عندك. "+
+   "لا تقدّم تبسيطك أو استنتاجك على أنه نص المصدر.\n"+
+   "رتّب الشرح بهذه العناوين، واحذف أي عنوان لا تسنده المصادر:\n"+
+   "## الفكرة ببساطة\n## تعريفات لا بد منها\n## كيف يحدث؟ خطوة خطوة\n"+
+   "## لماذا يحدث؟ السبب والنتيجة\n## مثال أو أرقام تثبّت الفكرة\n"+
+   "## شروط وحدود وما يلتبس على الطلاب\n## خلاصة تحفظها ليلة الاختبار\n"+
+   "اشرح بعمق: اربط الخطوات ببعضها، وبيّن ما الذي يتغير إن تغيّر شرط، وعرّف كل مصطلح جديد أول مرة يظهر. "+
+   "ترجم ما تأخذه من المصدر الإنجليزي إلى لغة الطالب مع إبقاء المصطلح الإنجليزي بين قوسين عند الحاجة. "+
+   "بلا مقدمات إنشائية وبلا تكرار، وبلغة الطالب نفسه.\n\nالموضوع: "+q+"\n\nالمصادر:\n\"\"\"\n"+src+"\n\"\"\"",
+   {max:4096,temp:.2,_timed:1}),90000);
   if(!$("topicSimple"))return;
-  if(r&&wordsOf(r).length>=50){
-   $("topicSimple").innerHTML='<div class="idea"><b>'+L("ببساطة، ومن المصادر نفسها","In plain words, from the same sources")+'</b>'+
+  if(r&&wordsOf(r).length>=80){
+   $("topicSimple").innerHTML='<div class="idea"><b>'+L("الشرح المبسط الموسّع، وكل فقرة بمصدرها","The expanded explanation, every paragraph sourced")+'</b>'+
+    '<p class="hint">'+L("كتبته من المصادر المرقّمة آخر الدرس وحدها، والأرقام بين الأقواس ترجعك إليها. النص الأصلي تحت هذا الشرح كما نشرته المصادر، وهو المرجع إن اختلف عليك شيء.","Written only from the numbered sources below. The original text follows it exactly as published, and that is the reference if anything seems off.")+'</p>'+
     '<div class="lesson-body">'+mdToHtml(r)+"</div></div>"}
   else $("topicSimple").innerHTML="";
  }catch(e){
   if($("topicSimple"))$("topicSimple").innerHTML='<p class="hint" style="margin:10px 0">'+
-   L("نموذج المنصة ما ردّ هذه المرة، فبقي الشرح كما نشرته المصادر — وهو الأصل الذي كان سيبسّطه أصلاً.","The model did not answer this time, so the explanation stays exactly as the sources published it.")+"</p>"}}
+   L("نموذج المنصة ما ردّ هذه المرة، فبقي الدرس كاملاً كما نشرته مصادره، بتعريفاته وأسبابه وأمثلته وأرقامها — وهو الأصل الذي كان سيبسّطه أصلاً.","The model did not answer this time, so the lesson stays complete exactly as its sources published it, definitions, causes, examples and all.")+"</p>"}}
