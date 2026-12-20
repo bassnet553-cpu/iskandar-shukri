@@ -30,15 +30,26 @@ const QUIZ = [
 ];
 
 async function tg(env, method, payload) {
-  const r = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/${method}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload || {}),
-  });
-  return r.json().catch(() => ({}));
+  const call = async (body) => {
+    const r = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/${method}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body || {}),
+    });
+    return r.json().catch(() => ({}));
+  };
+  const first = await call(payload);
+  if (!first.ok && JSON.stringify(payload || {}).includes('"style"')) {
+    const clean = JSON.parse(JSON.stringify(payload));
+    const strip = (rows) => (rows || []).forEach((row) => row.forEach((b) => delete b.style));
+    strip(clean.reply_markup?.inline_keyboard);
+    strip(clean.reply_markup?.keyboard);
+    return call(clean);
+  }
+  return first;
 }
 
-async function ai(prompt, timeoutMs = 22000) {
+async function ai(prompt, timeoutMs = 45000) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -55,20 +66,23 @@ async function ai(prompt, timeoutMs = 22000) {
   }
 }
 
-const btn = (text, callback_data) => ({ text, callback_data });
-const urlBtn = (text, url) => ({ text, url });
-const appBtn = (text = "🚀 افتح المنصة") => ({ text, web_app: { url: PLATFORM } });
+const STYLES = ["primary", "success", "danger"];
+const styleFor = (text) => STYLES[[...String(text)].reduce((a, c) => a + c.codePointAt(0), 0) % 3];
+const btn = (text, callback_data, style) => ({ text, callback_data, style: style || styleFor(text) });
+const urlBtn = (text, url) => ({ text, url, style: "primary" });
+const appBtn = (text = "🚀 افتح المنصة") => ({ text, web_app: { url: PLATFORM }, style: "success" });
 
 function mainMenu() {
   return {
     inline_keyboard: [
-      [btn("🔎 ابحث واشرح", "search"), btn("🤖 اسأل سكندر", "ask")],
-      [btn("📚 دروس جاهزة", "lessons"), btn("🧪 المختبر 3D", "lab")],
-      [btn("✏️ اختبار سريع", "quiz"), btn("🎮 سباق المعرفة", "game")],
-      [btn("📝 لخّص نصاً", "summary"), btn("🌳 مخطط شجري", "tree")],
-      [btn("🌐 ترجم", "translate"), btn("📅 جدول مذاكرة", "plan")],
-      [btn("🧰 أدوات ذكية وأقوى", "tools"), btn("❓ المساعدة", "help")],
+      [btn("🔎 ابحث واشرح بعمق", "search", "primary")],
+      [btn("🤖 اسأل سكندر", "ask", "success"), btn("📚 دروس جاهزة", "lessons", "primary")],
+      [btn("🧪 المختبر 3D", "lab", "danger"), btn("🧰 أدوات ذكية وأقوى", "tools", "success")],
+      [btn("✏️ اختبار من الدرس", "quiz", "primary"), btn("🎮 سباق المعرفة", "game", "danger")],
+      [btn("📝 لخّص نصاً", "summary", "success"), btn("🌳 مخطط شجري", "tree", "primary")],
+      [btn("🌐 ترجم", "translate", "danger"), btn("📅 جدول مذاكرة", "plan", "success")],
       [appBtn("🚀 افتح المنصة كاملة")],
+      [btn("❓ المساعدة", "help", "primary")],
     ],
   };
 }
@@ -144,6 +158,26 @@ async function send(env, chat_id, text, reply_markup = mainMenu()) {
     reply_markup,
     disable_web_page_preview: true,
   });
+}
+
+async function sendLong(env, chat_id, text, reply_markup = mainMenu()) {
+  const full = String(text || "");
+  if (full.length <= 3900) return send(env, chat_id, full, reply_markup);
+  const chunks = [];
+  let rest = full;
+  while (rest.length > 3900) {
+    let cut = rest.lastIndexOf("\n\n", 3900);
+    if (cut < 1500) cut = rest.lastIndexOf("\n", 3900);
+    if (cut < 1500) cut = 3900;
+    chunks.push(rest.slice(0, cut));
+    rest = rest.slice(cut).trim();
+  }
+  if (rest) chunks.push(rest);
+  let last = null;
+  for (let i = 0; i < chunks.length; i++) {
+    last = await send(env, chat_id, chunks[i], i === chunks.length - 1 ? reply_markup : { inline_keyboard: [] });
+  }
+  return last;
 }
 
 async function edit(env, chat_id, message_id, text, reply_markup = mainMenu()) {
@@ -237,6 +271,7 @@ async function searchSources(query) {
     wikiSearch("en", query, "wikipedia").catch(() => []),
     wikiSearch("ar", query, "wikibooks").catch(() => []),
     wikiSearch("ar", query, "wikiversity").catch(() => []),
+    wikiSearch("en", query, "wikibooks").catch(() => []),
   ];
   const groups = await Promise.all(jobs);
   const seen = new Set();
@@ -258,7 +293,7 @@ async function getPage(lang, host, pageid) {
     prop: "extracts|info|pageimages",
     pithumbsize: "900",
     explaintext: "1",
-    exchars: "9000",
+    exchars: "20000",
     inprop: "url",
     format: "json",
     origin: "*",
@@ -328,25 +363,55 @@ function sourceButtons(item) {
   };
 }
 
+
+async function scholarly(query) {
+  const out = [];
+  try {
+    const r = await fetch(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(query)}&format=json&pageSize=3&resultType=core`);
+    const d = await r.json().catch(() => ({}));
+    for (const x of d.resultList?.result || []) {
+      if (x.title) out.push({ title: x.title, text: cleanText(x.abstractText || "").slice(0, 1200), url: x.doi ? `https://doi.org/${x.doi}` : `https://europepmc.org/article/${x.source}/${x.id}` });
+    }
+  } catch {}
+  try {
+    const r = await fetch(`https://api.openalex.org/works?search=${encodeURIComponent(query)}&per-page=3`);
+    const d = await r.json().catch(() => ({}));
+    for (const x of d.results || []) {
+      if (x.display_name) out.push({ title: x.display_name, text: "", url: x.doi || x.id });
+    }
+  } catch {}
+  return out.slice(0, 5);
+}
+
+const DEEP_FORMAT = `نسّق الرد لتلجرام مثل بوتات تعليمية قوية: عنوان رئيسي، ثم أقسام متتالية بعناوين قصيرة وإيموجي مناسبة للموضوع (مقدمة، التعريف، الآلية أو الأسباب، الخصائص أو الأعراض، الأدلة أو التشخيص، التطبيقات أو العلاج إن انطبق، نقاط ذهبية للامتحان، أخطاء شائعة، مثال تطبيقي، أسئلة تحقق مع إجابات قصيرة، مراجع). تحت كل عنوان: عناوين فرعية تبدأ بـ ▪️ ونقاط تبدأ بـ •، واذكر المصطلح الإنجليزي بين قوسين عند الحاجة، وميّز الأرقام والقيم المهمة. كن شاملاً وعميقاً لا مختصراً، لكن بلا حشو وبلا جداول، وسيحوّلها البوت إلى اقتباسات قابلة للطي.`;
+
 async function doSearch(env, chat_id, query) {
   await typing(env, chat_id);
-  const results = await searchSources(query);
-  if (!results.length) {
-    const answer = await ai(`أنت سكندر، رفيق تعليمي عربي. اشرح الموضوع التالي شرحاً علمياً مبسطاً ومنظماً بنقاط، مع مثال وسؤال تحقق، واذكر أنك لم تجد مصدراً مباشراً في البحث: ${query}`).catch(() => "");
-    return send(env, chat_id, answer || `لم أجد نتيجة مباشرة عن «${query}». جرّب كلمات أبسط أو افتح المنصة للبحث الموسع.`, {
-      inline_keyboard: [[btn("🔎 بحث آخر", "search"), appBtn()], [btn("🏠 القائمة", "menu")]],
+  const [results, papers] = await Promise.all([searchSources(query), scholarly(query).catch(() => [])]);
+  if (!results.length && !papers.length) {
+    const answer = await ai(`أنت سكندر، رفيق تعليمي عربي خبير. اشرح الموضوع التالي شرحاً علمياً شاملاً وعميقاً، واذكر أنك لم تجد مصدراً مباشراً في البحث. ${DEEP_FORMAT}\nالموضوع: ${query}`).catch(() => "");
+    return sendLong(env, chat_id, answer || `لم أجد نتيجة مباشرة عن «${query}». جرّب كلمات أبسط أو افتح المنصة للبحث الموسع.`, {
+      inline_keyboard: [[btn("🔎 بحث آخر", "search", "primary"), appBtn()], [btn("🏠 القائمة", "menu", "success")]],
     });
   }
   const top = results[0];
-  const sentences = cleanText(top.extract).split(/(?<=[.!؟])\s+/).filter((s) => s.length > 25).slice(0, 5);
-  let text = `🔎 ${top.title}\n\n> ${firstSentences(top.extract, 650)}\n\n📌 أهم النقاط من المصدر:\n` +
-    sentences.map((s) => `• ${firstSentences(s, 260)}`).join("\n");
-  if (results.length > 1) {
-    text += "\n\n📚 مصادر أخرى وجدتها:\n" + results.slice(1, 5).map((r, i) => `• ${i + 2}. ${r.title}`).join("\n");
+  const full = top ? await getPage(top.lang, top.host, top.pageid).catch(() => null) : null;
+  const mainText = full?.extract || top?.extract || papers.map((x) => x.text).join(" ");
+  const otherText = results.slice(1, 4).map((r) => `[${r.title}] ${r.extract.slice(0, 900)}`).join("\n");
+  const paperText = papers.map((x) => `[${x.title}] ${x.text}`).join("\n");
+  const answer = await ai(
+    `أنت سكندر، رفيق تعليمي عربي خبير. اشرح الموضوع للطالب شرحاً شاملاً وعميقاً اعتماداً على المصادر التالية فقط، لا تخترع حقائق خارجها، وإن نقصت معلومة قل إن المصادر لا تذكرها. ${DEEP_FORMAT}\nالموضوع: ${query}\nالمصدر الأساسي (${full?.title || top?.title || ""}): ${mainText.slice(0, 6500)}\nمصادر مساندة: ${otherText.slice(0, 2200)}\nأبحاث: ${paperText.slice(0, 1800)}`
+  ).catch(() => "");
+  let text = answer;
+  if (!text) {
+    const sentences = cleanText(mainText).split(/(?<=[.!؟])\s+/).filter((x) => x.length > 25);
+    text = `🔎 ${full?.title || top?.title || query}\n\n> ${firstSentences(mainText, 900)}\n\n📌 أهم النقاط من المصادر:\n` +
+      sentences.slice(0, 12).map((x) => `• ${firstSentences(x, 320)}`).join("\n");
   }
-  text += `\n\n> 📖 المصدر الأساسي: ${top.url}`;
-  const sent = await send(env, chat_id, text, sourceButtons(top));
-  await sendLessonImages(env, chat_id, top.title, top.image).catch(() => {});
+  const refs = [...results.slice(0, 4).map((r) => `• ${r.title}: ${r.url}`), ...papers.slice(0, 3).map((x) => `• ${x.title}: ${x.url}`)];
+  if (refs.length) text += `\n\n📚 المراجع:\n${refs.join("\n")}`;
+  const sent = await sendLong(env, chat_id, text, top ? sourceButtons(top) : backMenu());
+  if (top) await sendLessonImages(env, chat_id, top.title, top.image).catch(() => {});
   return sent;
 }
 
@@ -354,12 +419,13 @@ async function explainPage(env, chat_id, lang, host, pageid) {
   await typing(env, chat_id);
   const page = await getPage(lang, host, pageid);
   if (!page) return send(env, chat_id, "تعذر جلب الدرس الآن، جرّب البحث مرة أخرى.", backMenu());
+  const papers = await scholarly(page.title).catch(() => []);
   const answer = await ai(
-    `أنت سكندر، رفيق تعليمي عربي. اشرح الدرس التالي للطالب ببساطة ودقة اعتماداً على النص المصدري فقط، لا تضف حقائق من خارج النص. نسّق الرد بشكل جميل لتلجرام: أقسام متتالية مثل: 🩸 مقدمة، 🧬 الآلية، 📌 أهم النقاط، 💡 مثال، ❓ سؤال تحقق؛ تحت كل عنوان قسم نقاط تبدأ بـ • وعناوين فرعية تبدأ بـ ▪️، وسيحوّلها البوت إلى اقتباسات قابلة للطي. لا تستخدم جداول.\nالعنوان: ${page.title}\nالنص: ${page.extract.slice(0, 8000)}`
+    `أنت سكندر، رفيق تعليمي عربي خبير. اشرح الدرس التالي للطالب شرحاً شاملاً وعميقاً اعتماداً على النص المصدري والأبحاث التالية فقط، لا تضف حقائق من خارجها. ${DEEP_FORMAT}\nالعنوان: ${page.title}\nالنص: ${page.extract.slice(0, 7500)}\nأبحاث مساندة: ${papers.map((x) => `[${x.title}] ${x.text}`).join("\n").slice(0, 1800)}`
   ).catch(() => "");
   const text = answer || `💡 ${page.title}\n\n> ${firstSentences(page.extract, 700)}\n\n📌 أهم النقاط:\n` +
     cleanText(page.extract).split(/(?<=[.!؟])\s+/).filter((s) => s.length > 25).slice(0, 6).map((s) => `• ${firstSentences(s, 300)}`).join("\n");
-  const sent = await send(env, chat_id, `${text}\n\n> 📖 المصدر: ${page.url}`, sourceButtons(page));
+  const sent = await sendLong(env, chat_id, `${text}\n\n> 📖 المصدر: ${page.url}`, sourceButtons(page));
   await sendLessonImages(env, chat_id, page.title, page.image).catch(() => {});
   return sent;
 }
@@ -508,14 +574,17 @@ async function doCase(env, chat_id) {
 
 async function doAsk(env, chat_id, question) {
   await typing(env, chat_id);
+  const [results, papers] = await Promise.all([searchSources(question).catch(() => []), scholarly(question).catch(() => [])]);
+  const grounding = [...results.slice(0, 3).map((r) => `[${r.title}] ${r.extract.slice(0, 1600)} (${r.url})`), ...papers.map((x) => `[${x.title}] ${x.text} (${x.url})`)].join("\n");
   const answer = await ai(
-    `أنت سكندر، رفيق تعليمي عربي ودود. أجب عن سؤال الطالب بدقة وبساطة، ونسّق الرد لتلجرام بشكل جميل: أقسام بعناوين قصيرة وإيموجي، وتحت كل قسم نقاط تبدأ بـ • وعناوين فرعية تبدأ بـ ▪️، مع مثال وسؤال تحقق قصير في النهاية؛ سيحوّلها البوت إلى اقتباسات قابلة للطي. لا جداول. السؤال: ${question}`
+    `أنت سكندر، رفيق تعليمي عربي خبير. أجب عن سؤال الطالب إجابة شاملة وعميقة ودقيقة، مستنداً إلى المصادر التالية إن وجدت ولا تخترع خارجها. ${DEEP_FORMAT}\nالسؤال: ${question}\nالمصادر: ${grounding.slice(0, 8000)}`
   ).catch(() => "");
   if (answer) {
-    return send(env, chat_id, answer, {
+    const refs = [...results.slice(0, 3).map((r) => `• ${r.title}: ${r.url}`), ...papers.slice(0, 2).map((x) => `• ${x.title}: ${x.url}`)];
+    return sendLong(env, chat_id, refs.length ? `${answer}\n\n📚 المراجع:\n${refs.join("\n")}` : answer, {
       inline_keyboard: [
-        [btn("🔎 ابحث في المصادر", "search"), btn("✏️ اختبرني", "quiz")],
-        [appBtn(), btn("🏠 القائمة", "menu")],
+        [btn("🔎 ابحث في المصادر", "search", "primary"), btn("✏️ اختبرني", "quiz", "success")],
+        [appBtn(), btn("🏠 القائمة", "menu", "danger")],
       ],
     });
   }
@@ -527,7 +596,7 @@ async function doSummary(env, chat_id, text) {
   const answer = await ai(
     `لخّص النص التالي للطالب بالعربية من النص فقط، ونسّق الرد لتلجرام: أقسام 📝 الفكرة العامة، 📌 أهم النقاط، 🧠 المصطلحات المهمة، ✅ الخلاصة؛ تحت كل قسم نقاط • وعناوين فرعية ▪️، وسيحوّلها البوت إلى اقتباسات قابلة للطي. لا تضف معلومات خارج النص ولا جداول.\n\n${text.slice(0, 9000)}`
   ).catch(() => "");
-  return send(env, chat_id, answer || `📝 ملخص سريع:\n\n${firstSentences(text, 1800)}`, {
+  return sendLong(env, chat_id, answer || `📝 ملخص سريع:\n\n${firstSentences(text, 1800)}`, {
     inline_keyboard: [[btn("✏️ اختبار سريع", "quiz"), appBtn()], [btn("🏠 القائمة", "menu")]],
   });
 }
@@ -883,7 +952,7 @@ export default {
         cmds: cmds.ok,
         desc: desc.ok,
         short: short.ok,
-        version: "stronger-tools-images-7",
+        version: "deep-color-8",
       });
     }
 
