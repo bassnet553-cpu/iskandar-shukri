@@ -204,7 +204,8 @@ async function wikiSearch(lang, query, host = "wikipedia") {
     generator: "search",
     gsrsearch: query,
     gsrlimit: "5",
-    prop: "extracts|info",
+    prop: "extracts|info|pageimages",
+    pithumbsize: "900",
     exintro: "1",
     explaintext: "1",
     exchars: "2400",
@@ -226,6 +227,7 @@ async function wikiSearch(lang, query, host = "wikipedia") {
       title: p.title,
       extract: cleanText(p.extract),
       url: p.fullurl || `https://${lang}.${host}.org/?curid=${p.pageid}`,
+      image: p.thumbnail?.source || "",
     }));
 }
 
@@ -253,7 +255,8 @@ async function getPage(lang, host, pageid) {
   const params = new URLSearchParams({
     action: "query",
     pageids: String(pageid),
-    prop: "extracts|info",
+    prop: "extracts|info|pageimages",
+    pithumbsize: "900",
     explaintext: "1",
     exchars: "9000",
     inprop: "url",
@@ -273,7 +276,43 @@ async function getPage(lang, host, pageid) {
     title: p.title,
     extract: cleanText(p.extract),
     url: p.fullurl || `https://${lang}.${host}.org/?curid=${p.pageid}`,
+    image: p.thumbnail?.source || "",
   };
+}
+
+
+async function lessonImages(title, seedImage = "") {
+  const urls = [];
+  if (seedImage) urls.push(seedImage);
+  try {
+    const params = new URLSearchParams({
+      action: "query", generator: "search", gsrsearch: `${title} filetype:bitmap`,
+      gsrnamespace: "6", gsrlimit: "12", prop: "imageinfo",
+      iiprop: "url|size|mime", iiurlwidth: "900", format: "json", origin: "*",
+    });
+    const r = await fetch(`https://commons.wikimedia.org/w/api.php?${params}`, { headers: { "User-Agent": "IskandarStudyBot/2.0" } });
+    const d = await r.json().catch(() => ({}));
+    for (const page of Object.values(d.query?.pages || {}).sort((a,b)=>(a.index||99)-(b.index||99))) {
+      const info = page.imageinfo?.[0];
+      const u = info?.thumburl || info?.url;
+      if (u && /image\/(jpeg|png)/.test(info.mime || "") && (info.width || 0) >= 350 && !urls.includes(u)) urls.push(u);
+      if (urls.length >= 5) break;
+    }
+  } catch {}
+  return urls.slice(0, 5);
+}
+
+async function sendLessonImages(env, chat_id, title, seedImage = "") {
+  const urls = await lessonImages(title, seedImage).catch(() => []);
+  if (!urls.length) return null;
+  await tg(env, "sendChatAction", { chat_id, action: "upload_photo" }).catch(() => {});
+  if (urls.length === 1) {
+    return tg(env, "sendPhoto", { chat_id, photo: urls[0], caption: `🖼 ${title}\nصورة توضيحية من ويكيميديا كومنز` });
+  }
+  return tg(env, "sendMediaGroup", {
+    chat_id,
+    media: urls.map((u, i) => ({ type: "photo", media: u, ...(i === 0 ? { caption: `🖼 ${title}\nصور توضيحية من ويكيميديا كومنز` } : {}) })),
+  });
 }
 
 function sourceButtons(item) {
@@ -282,7 +321,8 @@ function sourceButtons(item) {
       [btn("💡 اشرحه ببساطة", `ex:${item.lang}:${item.host}:${item.pageid}`), btn("✏️ اختبار من الدرس", `qz:${item.lang}:${item.host}:${item.pageid}`)],
       [btn("🌳 مخطط شجري للدرس", `tr:${item.lang}:${item.host}:${item.pageid}`), btn("🧠 جملة حفظ", `mn:${item.lang}:${item.host}:${item.pageid}`)],
       [btn("📝 لخّص لي", `sm:${item.lang}:${item.host}:${item.pageid}`), btn("💡 بسّط لي", `si:${item.lang}:${item.host}:${item.pageid}`)],
-      [urlBtn("📖 المصدر", item.url), appBtn("🧪 مختبر ومنصة")],
+      [btn("🖼 صور توضيحية", `im:${item.lang}:${item.host}:${item.pageid}`), urlBtn("📖 المصدر", item.url)],
+      [appBtn("🧪 مختبر ومنصة"), btn("🧰 أدوات ذكية", "tools")],
       [btn("🔎 بحث آخر", "search"), btn("🏠 القائمة", "menu")],
     ],
   };
@@ -305,7 +345,9 @@ async function doSearch(env, chat_id, query) {
     text += "\n\n📚 مصادر أخرى وجدتها:\n" + results.slice(1, 5).map((r, i) => `• ${i + 2}. ${r.title}`).join("\n");
   }
   text += `\n\n> 📖 المصدر الأساسي: ${top.url}`;
-  return send(env, chat_id, text, sourceButtons(top));
+  const sent = await send(env, chat_id, text, sourceButtons(top));
+  await sendLessonImages(env, chat_id, top.title, top.image).catch(() => {});
+  return sent;
 }
 
 async function explainPage(env, chat_id, lang, host, pageid) {
@@ -317,7 +359,9 @@ async function explainPage(env, chat_id, lang, host, pageid) {
   ).catch(() => "");
   const text = answer || `💡 ${page.title}\n\n> ${firstSentences(page.extract, 700)}\n\n📌 أهم النقاط:\n` +
     cleanText(page.extract).split(/(?<=[.!؟])\s+/).filter((s) => s.length > 25).slice(0, 6).map((s) => `• ${firstSentences(s, 300)}`).join("\n");
-  return send(env, chat_id, `${text}\n\n> 📖 المصدر: ${page.url}`, sourceButtons(page));
+  const sent = await send(env, chat_id, `${text}\n\n> 📖 المصدر: ${page.url}`, sourceButtons(page));
+  await sendLessonImages(env, chat_id, page.title, page.image).catch(() => {});
+  return sent;
 }
 
 function normalizeAr(s) {
@@ -652,6 +696,14 @@ async function handleCallback(env, cb) {
     const [, lang, host, pageid] = data.split(":");
     return explainPage(env, chat_id, lang, host, pageid);
   }
+  if (data.startsWith("im:")) {
+    const [, lang, host, pageid] = data.split(":");
+    const page = await getPage(lang, host, pageid);
+    if (!page) return send(env, chat_id, "تعذر جلب الصور الآن.", backMenu());
+    const r = await sendLessonImages(env, chat_id, page.title, page.image).catch(() => null);
+    if (!r) return send(env, chat_id, "🖼 لم أجد صوراً توضيحية حرة لهذا الدرس في ويكيميديا كومنز.", sourceButtons(page));
+    return r;
+  }
   if (data.startsWith("qz:")) {
     const [, lang, host, pageid] = data.split(":");
     return topicQuiz(env, chat_id, lang, host, pageid);
@@ -831,7 +883,7 @@ export default {
         cmds: cmds.ok,
         desc: desc.ok,
         short: short.ok,
-        version: "stronger-tools-6",
+        version: "stronger-tools-images-7",
       });
     }
 
