@@ -67,7 +67,7 @@ function mainMenu() {
       [btn("✏️ اختبار سريع", "quiz"), btn("🎮 سباق المعرفة", "game")],
       [btn("📝 لخّص نصاً", "summary"), btn("🌳 مخطط شجري", "tree")],
       [btn("🌐 ترجم", "translate"), btn("📅 جدول مذاكرة", "plan")],
-      [btn("❓ المساعدة", "help")],
+      [btn("🧰 أدوات ذكية وأقوى", "tools"), btn("❓ المساعدة", "help")],
       [appBtn("🚀 افتح المنصة كاملة")],
     ],
   };
@@ -172,6 +172,12 @@ async function promptUser(env, chat_id, kind) {
     plan: "📅 اكتب موادك وعدد ساعات المذاكرة المتاحة يومياً، وسأصنع لك جدولاً:",
     quiztopic: "✏️ اكتب اسم الدرس الذي تريد اختباراً منه:",
     tree: "🌳 اكتب اسم الدرس أو المادة، أو الصق الملخص/النص الذي تريد تحويله إلى مخطط شجري:",
+    osce: "🩺 اكتب التخصص أو الحالة التي تريد محاكاة OSCE فيها، وسأبدأ بدور المريض دون كشف التشخيص:",
+    drug: "💊 اكتب اسم الدواء العلمي أو التجاري، وسأشرحه تعليمياً مع تنبيهات السلامة:",
+    mnemonic: "🧠 اكتب الدرس أو القائمة التي تريد جملة حفظ ذكية لها:",
+    abbrev: "🔤 اكتب الاختصار الذي تريد فكّه وشرحه:",
+    why: "❓ اكتب الظاهرة أو العرض، وسأشرح لماذا يحدث خطوة خطوة:",
+    compare: "⚖️ اكتب شيئين تريد المقارنة بينهما، مثل: الربو مقابل COPD:",
   };
   return tg(env, "sendMessage", {
     chat_id,
@@ -274,7 +280,8 @@ function sourceButtons(item) {
   return {
     inline_keyboard: [
       [btn("💡 اشرحه ببساطة", `ex:${item.lang}:${item.host}:${item.pageid}`), btn("✏️ اختبار من الدرس", `qz:${item.lang}:${item.host}:${item.pageid}`)],
-      [btn("🌳 مخطط شجري للدرس", `tr:${item.lang}:${item.host}:${item.pageid}`)],
+      [btn("🌳 مخطط شجري للدرس", `tr:${item.lang}:${item.host}:${item.pageid}`), btn("🧠 جملة حفظ", `mn:${item.lang}:${item.host}:${item.pageid}`)],
+      [btn("📝 لخّص لي", `sm:${item.lang}:${item.host}:${item.pageid}`), btn("💡 بسّط لي", `si:${item.lang}:${item.host}:${item.pageid}`)],
       [urlBtn("📖 المصدر", item.url), appBtn("🧪 مختبر ومنصة")],
       [btn("🔎 بحث آخر", "search"), btn("🏠 القائمة", "menu")],
     ],
@@ -411,6 +418,48 @@ function categoryMenu(index) {
   for (let i = 0; i < cat[1].length; i++) rows.push([btn(`📘 ${cat[1][i]}`, `topic:${index}:${i}`)]);
   rows.push([btn("⬅️ كل المواد", "lessons"), btn("🏠 القائمة", "menu")]);
   return { inline_keyboard: rows };
+}
+
+function toolsMenu() {
+  return {
+    inline_keyboard: [
+      [btn("🩺 محاكاة OSCE", "osce"), btn("✏️ سؤال حالة MCQ", "case")],
+      [btn("💊 دليل الأدوية التعليمي", "drug"), btn("🧠 جمل الحفظ", "mnemonic")],
+      [btn("❓ لماذا يحدث هذا؟", "why"), btn("⚖️ المقارن الذكي", "compare")],
+      [btn("🔤 فك الاختصارات", "abbrev"), btn("🌳 خريطة معرفية", "tree")],
+      [btn("🎮 تحدي المعرفة", "game"), btn("📅 جدول مذاكرة", "plan")],
+      [appBtn("📄 PDF وصور وصوت في المنصة")],
+      [btn("🏠 القائمة الرئيسية", "menu")],
+    ],
+  };
+}
+
+async function doTool(env, chat_id, kind, input) {
+  await typing(env, chat_id);
+  const instructions = {
+    osce: `ابدأ محاكاة OSCE تعليمية في: ${input}. تقمّص دور المريض فقط، لا تكشف التشخيص، واعرض الشكوى الرئيسية وبيانات البداية، ثم اطلب من الطالب أن يسألك التاريخ المرضي ويطلب الفحص والتحاليل. نسّق بأقسام إيموجي ونقاط داخل اقتباسات قابلة للطي.`,
+    drug: `اشرح الدواء التالي تعليمياً لطالب: ${input}. الأقسام: 💊 التصنيف، 🧬 آلية العمل، ✅ الاستطبابات، ⚠️ الآثار والتداخلات، 🚫 موانع الاستعمال، 📌 نقاط امتحانية. لا تعط جرعة شخصية، واختم بتنبيه أن هذا تعليم لا وصفة طبية. نسّق بنقاط داخل اقتباسات قابلة للطي.`,
+    mnemonic: `اصنع جملة حفظ ذكية سهلة للموضوع التالي، مع فك كل جزء منها وربطه بالمعلومة، ونسّق بأقسام إيموجي ونقاط: ${input}`,
+    abbrev: `فك الاختصار التالي واشرح معناه واستخدامه وأمثلة عليه، وإن كان له أكثر من معنى اذكرها مرتبة: ${input}`,
+    why: `اشرح لماذا يحدث التالي من الأساس إلى النتيجة، بسلسلة سبب ونتيجة واضحة ومثال، ونسّق بأقسام إيموجي ونقاط: ${input}`,
+    compare: `قارن بين الطرفين التاليين تعليمياً دون جدول Markdown خام: أوجه التشابه، الفروق الحاسمة، علامات التمييز، وأخطاء شائعة، ونسّق بأقسام إيموجي ونقاط: ${input}`,
+  };
+  const answer = await ai(`أنت سكندر، رفيق تعليمي عربي دقيق. ${instructions[kind] || instructions.why}`).catch(() => "");
+  return send(env, chat_id, answer || "تعذرت الأداة الآن بسبب ضغط النموذج، جرّب بعد قليل أو افتح المنصة.", {
+    inline_keyboard: [[btn("🧰 أدوات أخرى", "tools"), btn("🏠 القائمة", "menu")], [appBtn()]],
+  });
+}
+
+async function doCase(env, chat_id) {
+  await typing(env, chat_id);
+  const raw = await ai(`اصنع سؤال حالة سريرية تعليمي MCQ واحداً لطالب طب، بمستوى متوسط، مع دليل/تفسير في why. أعد JSON فقط: {"q":"الحالة والسؤال","options":["أ","ب","ج","د"],"correct":0,"why":"التفسير"}.`, 25000).catch(() => "");
+  try {
+    const q = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1));
+    if (!q.q || !Array.isArray(q.options) || q.options.length < 3) throw new Error("bad");
+    return tg(env, "sendPoll", { chat_id, question: `🩺 حالة سريرية: ${q.q}`.slice(0, 290), options: q.options.slice(0, 4).map((o) => String(o).slice(0, 95)), type: "quiz", correct_option_id: Math.min(Math.max(Number(q.correct) || 0, 0), q.options.length - 1), explanation: String(q.why || "").slice(0, 190), is_anonymous: false });
+  } catch {
+    return send(env, chat_id, "تعذر توليد حالة الآن، جرّب الاختبار السريع أو افتح المنصة.", toolsMenu());
+  }
 }
 
 async function doAsk(env, chat_id, question) {
@@ -569,7 +618,9 @@ async function handleCallback(env, cb) {
   if (!chat_id) return;
 
   if (data === "menu") return edit(env, chat_id, message_id, "ماذا تريد أن نفعل الآن؟ 👇", mainMenu());
-  if (["search", "ask", "summary", "translate", "plan", "tree"].includes(data)) return promptUser(env, chat_id, data);
+  if (data === "tools") return edit(env, chat_id, message_id, "🧰 أدوات سكندر الذكية\n\n> اختر أداة، وكل رد يأتيك بأقسام وإيموجي ونقاط داخل اقتباسات قابلة للطي.", toolsMenu());
+  if (data === "case") return doCase(env, chat_id);
+  if (["search", "ask", "summary", "translate", "plan", "tree", "osce", "drug", "mnemonic", "abbrev", "why", "compare"].includes(data)) return promptUser(env, chat_id, data);
   if (data === "lessons") return edit(env, chat_id, message_id, "📚 اختر المادة، ثم الدرس، وسأبحث عنه وأشرحه بالمصادر:", lessonsMenu());
   if (data.startsWith("cat:")) {
     const i = Number(data.split(":")[1]);
@@ -605,6 +656,14 @@ async function handleCallback(env, cb) {
     const [, lang, host, pageid] = data.split(":");
     return topicQuiz(env, chat_id, lang, host, pageid);
   }
+  if (/^(sm|si|mn):/.test(data)) {
+    const [kind, lang, host, pageid] = data.split(":");
+    const page = await getPage(lang, host, pageid);
+    if (!page) return send(env, chat_id, "تعذر جلب الدرس الآن.", backMenu());
+    if (kind === "sm") return doSummary(env, chat_id, page.extract);
+    if (kind === "mn") return doTool(env, chat_id, "mnemonic", `${page.title}: ${page.extract.slice(0, 2500)}`);
+    return explainPage(env, chat_id, lang, host, pageid);
+  }
   if (data.startsWith("tr:")) {
     const [, lang, host, pageid] = data.split(":");
     const page = await getPage(lang, host, pageid);
@@ -635,6 +694,12 @@ async function handleMessage(env, msg) {
   if (replyText.startsWith("🌐 اكتب النص")) return doTranslate(env, chat_id, text);
   if (replyText.startsWith("📅 اكتب موادك")) return doPlan(env, chat_id, text);
   if (replyText.startsWith("🌳 اكتب اسم الدرس")) return doTree(env, chat_id, text);
+  if (replyText.startsWith("🩺 اكتب التخصص")) return doTool(env, chat_id, "osce", text);
+  if (replyText.startsWith("💊 اكتب اسم الدواء")) return doTool(env, chat_id, "drug", text);
+  if (replyText.startsWith("🧠 اكتب الدرس")) return doTool(env, chat_id, "mnemonic", text);
+  if (replyText.startsWith("🔤 اكتب الاختصار")) return doTool(env, chat_id, "abbrev", text);
+  if (replyText.startsWith("❓ اكتب الظاهرة")) return doTool(env, chat_id, "why", text);
+  if (replyText.startsWith("⚖️ اكتب شيئين")) return doTool(env, chat_id, "compare", text);
 
   const lower = text.toLowerCase();
   const command = lower.split(/\s+/)[0].split("@")[0];
@@ -665,8 +730,14 @@ async function handleMessage(env, msg) {
   if (text === "🌳 مخطط شجري" || command === "/tree") return arg ? doTree(env, chat_id, arg) : promptUser(env, chat_id, "tree");
   if (command === "/translate") return arg ? doTranslate(env, chat_id, arg) : promptUser(env, chat_id, "translate");
   if (command === "/app") return send(env, chat_id, "🚀 منصتك الكاملة داخل تلجرام:", { inline_keyboard: [[appBtn()], [btn("🏠 القائمة", "menu")]] });
+  if (command === "/tools") return send(env, chat_id, "🧰 أدوات سكندر الذكية\n\n> اختر أداة، وكل رد يأتيك بأقسام وإيموجي ونقاط داخل اقتباسات قابلة للطي.", toolsMenu());
+  if (command === "/level") return send(env, chat_id, "🎚️ اختر مستوى الشرح:\n\n> 💡 شرح مبسط بأمثلة، أو 🔎 شرح علمي بالمصادر.", { inline_keyboard: [[btn("💡 شرح مبسط", "ask"), btn("🔎 شرح علمي بالمصادر", "search")], [btn("🏠 القائمة", "menu")]] });
+  if (command === "/profile") return send(env, chat_id, "👤 ملفك في سكندر\n\n> 🎓 رفيقك التعليمي جاهز.\n> ✏️ اختبار من درسك، 🌳 مخطط شجري، 🧰 OSCE وأدوية وجمل حفظ.", mainMenu());
+  if (command === "/language") return send(env, chat_id, "🌐 اللغة\n\n> أرد عليك بالعربية، وأترجم لك من زر 🌐 ترجم أو أمر /translate.", mainMenu());
+  if (command === "/history" || command === "/clear") return send(env, chat_id, "🧹 الذاكرة\n\n> سكندر لا يحتفظ بسجل محادثة داخل البوت؛ كل طلب مستقل، وملفاتك ونتائجك تحفظها في المنصة.", mainMenu());
+  if (command === "/support") return send(env, chat_id, "🛟 الدعم\n\n> اكتب ملاحظتك لشكري صاحب المنصة، أو جرّب /menu للعودة للقائمة.", mainMenu());
   if (command === "/help" || text === "❓ المساعدة") {
-    return send(env, chat_id, "اكتب اسم درس للبحث والشرح، أو سؤالاً للإجابة، أو رابط يوتيوب للتلخيص، أو استخدم الأزرار. لرفع الملفات افتح المنصة كاملة.", mainMenu());
+    return send(env, chat_id, "❓ كيف تستخدم سكندر؟\n\n> • اكتب اسم درس للبحث والشرح بالمصادر.\n> • اكتب سؤالاً للإجابة، أو رابط يوتيوب للتلخيص.\n> • استخدم 🧰 الأدوات الذكية لـ OSCE والأدوية وجمل الحفظ والمقارنة.\n> • لرفع PDF وصور وصوت افتح المنصة كاملة.", mainMenu());
   }
 
   const vid = youtubeId(text);
@@ -734,6 +805,12 @@ export default {
           { command: "plan", description: "جدول مذاكرة" },
           { command: "summary", description: "تلخيص نص أو درس" },
           { command: "tree", description: "مخطط شجري للملخص أو المادة" },
+          { command: "tools", description: "أدوات ذكية: OSCE وأدوية وحفظ ومقارنة" },
+          { command: "level", description: "مستوى الشرح مبسط أو علمي" },
+          { command: "profile", description: "ملفك في سكندر" },
+          { command: "language", description: "اللغة والترجمة" },
+          { command: "clear", description: "ذاكرة البوت" },
+          { command: "support", description: "الدعم والملاحظات" },
           { command: "translate", description: "ترجمة نص" },
           { command: "app", description: "فتح المنصة داخل تلجرام" },
           { command: "help", description: "المساعدة" },
@@ -754,7 +831,7 @@ export default {
         cmds: cmds.ok,
         desc: desc.ok,
         short: short.ok,
-        version: "grounded-quiz-sections-5",
+        version: "stronger-tools-6",
       });
     }
 
