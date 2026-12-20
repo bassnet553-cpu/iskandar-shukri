@@ -65,8 +65,9 @@ function mainMenu() {
       [btn("🔎 ابحث واشرح", "search"), btn("🤖 اسأل سكندر", "ask")],
       [btn("📚 دروس جاهزة", "lessons"), btn("🧪 المختبر 3D", "lab")],
       [btn("✏️ اختبار سريع", "quiz"), btn("🎮 سباق المعرفة", "game")],
-      [btn("📝 لخّص نصاً", "summary"), btn("🌐 ترجم", "translate")],
-      [btn("📅 جدول مذاكرة", "plan"), btn("❓ المساعدة", "help")],
+      [btn("📝 لخّص نصاً", "summary"), btn("🌳 مخطط شجري", "tree")],
+      [btn("🌐 ترجم", "translate"), btn("📅 جدول مذاكرة", "plan")],
+      [btn("❓ المساعدة", "help")],
       [appBtn("🚀 افتح المنصة كاملة")],
     ],
   };
@@ -77,8 +78,8 @@ function replyKeyboard() {
     keyboard: [
       [{ text: "🔎 ابحث واشرح" }, { text: "🤖 اسأل سكندر" }],
       [{ text: "📚 دروس جاهزة" }, { text: "🧪 المختبر 3D" }],
-      [{ text: "✏️ اختبار سريع" }, { text: "📅 جدول مذاكرة" }],
-      [{ text: "🏠 القائمة الرئيسية" }],
+      [{ text: "✏️ اختبار سريع" }, { text: "🌳 مخطط شجري" }],
+      [{ text: "📅 جدول مذاكرة" }, { text: "🏠 القائمة الرئيسية" }],
     ],
     resize_keyboard: true,
     is_persistent: true,
@@ -120,6 +121,7 @@ async function promptUser(env, chat_id, kind) {
     translate: "🌐 اكتب النص الذي تريد ترجمته، واذكر اللغة إن أردت لغة معينة:",
     plan: "📅 اكتب موادك وعدد ساعات المذاكرة المتاحة يومياً، وسأصنع لك جدولاً:",
     quiztopic: "✏️ اكتب اسم الدرس الذي تريد اختباراً منه:",
+    tree: "🌳 اكتب اسم الدرس أو المادة، أو الصق الملخص/النص الذي تريد تحويله إلى مخطط شجري:",
   };
   return tg(env, "sendMessage", {
     chat_id,
@@ -222,6 +224,7 @@ function sourceButtons(item) {
   return {
     inline_keyboard: [
       [btn("💡 اشرحه ببساطة", `ex:${item.lang}:${item.host}:${item.pageid}`), btn("✏️ اختبار من الدرس", `qz:${item.lang}:${item.host}:${item.pageid}`)],
+      [btn("🌳 مخطط شجري للدرس", `tr:${item.lang}:${item.host}:${item.pageid}`)],
       [urlBtn("📖 المصدر", item.url), appBtn("🧪 مختبر ومنصة")],
       [btn("🔎 بحث آخر", "search"), btn("🏠 القائمة", "menu")],
     ],
@@ -354,6 +357,48 @@ async function doSummary(env, chat_id, text) {
   });
 }
 
+function fallbackTree(title, text) {
+  const sentences = cleanText(text).split(/(?<=[.!؟])\s+/).filter((s) => s.length > 18).slice(0, 12);
+  const branches = [];
+  for (let i = 0; i < sentences.length; i += 3) branches.push(sentences.slice(i, i + 3));
+  let out = `🌳 ${title}\n`;
+  branches.forEach((branch, i) => {
+    out += `${i === branches.length - 1 ? "└─" : "├─"} فرع ${i + 1}\n`;
+    branch.forEach((s, j) => {
+      out += `${i === branches.length - 1 ? "   " : "│  "}${j === branch.length - 1 ? "└─" : "├─"} ${firstSentences(s, 150)}\n`;
+    });
+  });
+  return out.trim();
+}
+
+async function doTree(env, chat_id, input, page = null) {
+  await typing(env, chat_id);
+  let title = page?.title || input.slice(0, 80);
+  let sourceText = page?.extract || "";
+  let sourceUrl = page?.url || "";
+  if (!sourceText && input.length <= 120) {
+    const results = await searchSources(input).catch(() => []);
+    if (results.length) {
+      title = results[0].title;
+      sourceText = results[0].extract;
+      sourceUrl = results[0].url;
+      page = results[0];
+    }
+  }
+  if (!sourceText) sourceText = input;
+  const answer = await ai(
+    `حوّل المادة التالية إلى مخطط شجري نصي واضح للطالب باستخدام رموز ├─ و└─ و│. ابدأ بعنوان رئيسي، ثم 4 إلى 7 فروع رئيسية، وتحت كل فرع نقاط قصيرة دقيقة من المحتوى فقط. لا تستخدم جدولاً ولا شرحاً طويلاً خارج المخطط.\nالعنوان: ${title}\nالمحتوى: ${sourceText.slice(0, 9000)}`,
+    25000
+  ).catch(() => "");
+  const tree = answer && answer.includes("├") ? answer : fallbackTree(title, sourceText);
+  return send(env, chat_id, `${tree}${sourceUrl ? `\n\n📖 المصدر: ${sourceUrl}` : ""}`, {
+    inline_keyboard: [
+      [btn("🌳 مخطط آخر", "tree"), btn("✏️ اختبار سريع", "quiz")],
+      [appBtn("🌳 مخطط بصري في المنصة"), btn("🏠 القائمة", "menu")],
+    ],
+  });
+}
+
 async function doTranslate(env, chat_id, text) {
   await typing(env, chat_id);
   const answer = await ai(
@@ -442,7 +487,7 @@ async function handleCallback(env, cb) {
   if (!chat_id) return;
 
   if (data === "menu") return edit(env, chat_id, message_id, "ماذا تريد أن نفعل الآن؟ 👇", mainMenu());
-  if (["search", "ask", "summary", "translate", "plan"].includes(data)) return promptUser(env, chat_id, data);
+  if (["search", "ask", "summary", "translate", "plan", "tree"].includes(data)) return promptUser(env, chat_id, data);
   if (data === "lessons") return edit(env, chat_id, message_id, "📚 اختر المادة، ثم الدرس، وسأبحث عنه وأشرحه بالمصادر:", lessonsMenu());
   if (data.startsWith("cat:")) {
     const i = Number(data.split(":")[1]);
@@ -478,8 +523,14 @@ async function handleCallback(env, cb) {
     const [, lang, host, pageid] = data.split(":");
     return topicQuiz(env, chat_id, lang, host, pageid);
   }
+  if (data.startsWith("tr:")) {
+    const [, lang, host, pageid] = data.split(":");
+    const page = await getPage(lang, host, pageid);
+    if (!page) return send(env, chat_id, "تعذر جلب الدرس لصنع المخطط الآن.", backMenu());
+    return doTree(env, chat_id, page.title, page);
+  }
   if (data === "help") {
-    return edit(env, chat_id, message_id, "❓ كيف تستخدم سكندر؟\n\n• اكتب اسم درس: أبحث عنه وأشرحه بالمصادر.\n• اكتب سؤالاً: أشرحه خطوة خطوة.\n• الصق رابط يوتيوب: ألخص المحاضرة إن توفر تفريغها.\n• الصق نصاً طويلاً: ألخصه لك.\n• استخدم الأزرار للدروس والمختبر والاختبارات والجدول والترجمة.\n• لرفع PDF أو صورة واجب أو صوت: افتح المنصة كاملة من الزر.\n\nالأوامر: /menu /search /ask /lessons /lab /quiz /plan /app", backMenu());
+    return edit(env, chat_id, message_id, "❓ كيف تستخدم سكندر؟\n\n• اكتب اسم درس: أبحث عنه وأشرحه بالمصادر.\n• اكتب سؤالاً: أشرحه خطوة خطوة.\n• الصق رابط يوتيوب: ألخص المحاضرة إن توفر تفريغها.\n• الصق نصاً طويلاً: ألخصه لك.\n• استخدم الأزرار للدروس والمختبر والاختبارات والجدول والترجمة والمخطط الشجري.\n• لرفع PDF أو صورة واجب أو صوت: افتح المنصة كاملة من الزر.\n\nالأوامر: /menu /search /ask /lessons /lab /quiz /tree /plan /app", backMenu());
   }
   return edit(env, chat_id, message_id, "اختر من القائمة 👇", mainMenu());
 }
@@ -501,6 +552,7 @@ async function handleMessage(env, msg) {
   if (replyText.startsWith("📝 الصق النص")) return doSummary(env, chat_id, text);
   if (replyText.startsWith("🌐 اكتب النص")) return doTranslate(env, chat_id, text);
   if (replyText.startsWith("📅 اكتب موادك")) return doPlan(env, chat_id, text);
+  if (replyText.startsWith("🌳 اكتب اسم الدرس")) return doTree(env, chat_id, text);
 
   const lower = text.toLowerCase();
   const command = lower.split(/\s+/)[0].split("@")[0];
@@ -528,6 +580,7 @@ async function handleMessage(env, msg) {
   }
   if (text === "📅 جدول مذاكرة" || command === "/plan") return arg ? doPlan(env, chat_id, arg) : promptUser(env, chat_id, "plan");
   if (command === "/summary") return arg ? doSummary(env, chat_id, arg) : promptUser(env, chat_id, "summary");
+  if (text === "🌳 مخطط شجري" || command === "/tree") return arg ? doTree(env, chat_id, arg) : promptUser(env, chat_id, "tree");
   if (command === "/translate") return arg ? doTranslate(env, chat_id, arg) : promptUser(env, chat_id, "translate");
   if (command === "/app") return send(env, chat_id, "🚀 منصتك الكاملة داخل تلجرام:", { inline_keyboard: [[appBtn()], [btn("🏠 القائمة", "menu")]] });
   if (command === "/help" || text === "❓ المساعدة") {
@@ -543,6 +596,8 @@ async function handleMessage(env, msg) {
   if (summaryMatch) return doSummary(env, chat_id, summaryMatch[1]);
   const translateMatch = text.match(/^(?:ترجم)\s*[:：]?\s+([\s\S]+)$/);
   if (translateMatch) return doTranslate(env, chat_id, translateMatch[1]);
+  const treeMatch = text.match(/^(?:مخطط شجري|اعمل مخطط|حوّل إلى مخطط|حول إلى مخطط)\s*[:：]?\s+([\s\S]+)$/);
+  if (treeMatch) return doTree(env, chat_id, treeMatch[1]);
 
   if (text.length > 700) return doSummary(env, chat_id, text);
   if (text.split(/\s+/).length <= 6 && !text.includes("؟") && !text.includes("?")) return doSearch(env, chat_id, text);
@@ -596,13 +651,14 @@ export default {
           { command: "game", description: "سباق المعرفة" },
           { command: "plan", description: "جدول مذاكرة" },
           { command: "summary", description: "تلخيص نص أو درس" },
+          { command: "tree", description: "مخطط شجري للملخص أو المادة" },
           { command: "translate", description: "ترجمة نص" },
           { command: "app", description: "فتح المنصة داخل تلجرام" },
           { command: "help", description: "المساعدة" },
         ],
       });
       const desc = await tg(env, "setMyDescription", {
-        description: "سكندر رفيقك التعليمي داخل تلجرام: ابحث عن أي درس واشرحه بالمصادر، اسأل، لخّص، ترجم، اختبر نفسك، العب، اصنع جدولك، وافتح المنصة الكاملة للمختبر 3D ورفع ملفاتك. ابدأ بـ /start",
+        description: "سكندر رفيقك التعليمي داخل تلجرام: ابحث عن أي درس واشرحه بالمصادر، اسأل، لخّص، اصنع مخططاً شجرياً، ترجم، اختبر نفسك، العب، اصنع جدولك، وافتح المنصة الكاملة للمختبر 3D ورفع ملفاتك. ابدأ بـ /start",
       });
       const short = await tg(env, "setMyShortDescription", {
         short_description: "ابحث واشرح واختبر وتعلّم مع سكندر 🎓",
@@ -616,7 +672,7 @@ export default {
         cmds: cmds.ok,
         desc: desc.ok,
         short: short.ok,
-        version: "buttons-search-2",
+        version: "buttons-search-tree-3",
       });
     }
 
