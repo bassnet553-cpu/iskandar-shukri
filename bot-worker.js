@@ -88,10 +88,28 @@ function replyKeyboard() {
 
 const backMenu = () => ({ inline_keyboard: [[btn("🏠 القائمة الرئيسية", "menu"), appBtn()]] });
 
+function escapeHtml(s) {
+  return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function htmlFormat(text) {
+  const lines = String(text || "").split("\n");
+  return lines.map((line) => {
+    const t = line.trim();
+    if (!t) return "";
+    if (t.startsWith("> ")) return `<blockquote>${escapeHtml(t.slice(2))}</blockquote>`;
+    if (/^(🎓|🔎|📚|💡|🌳|📝|🌐|📅|✏️|🧪|🏆|❓|🤖|📖|✅|❌|📌|🎯|🧠|🔬|⚗️|🌍|💻|📐|🧬|🏛️|📜)/u.test(t) && t.length <= 90 && !t.includes("http")) {
+      return `<b>${escapeHtml(line)}</b>`;
+    }
+    return escapeHtml(line);
+  }).join("\n");
+}
+
 async function send(env, chat_id, text, reply_markup = mainMenu()) {
   return tg(env, "sendMessage", {
     chat_id,
-    text: String(text || "").slice(0, 4090),
+    text: htmlFormat(String(text || "").slice(0, 3900)),
+    parse_mode: "HTML",
     reply_markup,
     disable_web_page_preview: true,
   });
@@ -101,7 +119,8 @@ async function edit(env, chat_id, message_id, text, reply_markup = mainMenu()) {
   const r = await tg(env, "editMessageText", {
     chat_id,
     message_id,
-    text: String(text || "").slice(0, 4090),
+    text: htmlFormat(String(text || "").slice(0, 3900)),
+    parse_mode: "HTML",
     reply_markup,
     disable_web_page_preview: true,
   });
@@ -241,11 +260,13 @@ async function doSearch(env, chat_id, query) {
     });
   }
   const top = results[0];
-  let text = `🔎 ${top.title}\n\n${firstSentences(top.extract, 1700)}`;
+  const sentences = cleanText(top.extract).split(/(?<=[.!؟])\s+/).filter((s) => s.length > 25).slice(0, 5);
+  let text = `🔎 ${top.title}\n\n> ${firstSentences(top.extract, 650)}\n\n📌 أهم النقاط من المصدر:\n` +
+    sentences.map((s) => `• ${firstSentences(s, 260)}`).join("\n");
   if (results.length > 1) {
-    text += "\n\n📚 مصادر أخرى وجدتها:\n" + results.slice(1, 5).map((r, i) => `${i + 2}. ${r.title}`).join("\n");
+    text += "\n\n📚 مصادر أخرى وجدتها:\n" + results.slice(1, 5).map((r, i) => `• ${i + 2}. ${r.title}`).join("\n");
   }
-  text += `\n\nالمصدر الأساسي: ${top.url}`;
+  text += `\n\n> 📖 المصدر الأساسي: ${top.url}`;
   return send(env, chat_id, text, sourceButtons(top));
 }
 
@@ -254,35 +275,65 @@ async function explainPage(env, chat_id, lang, host, pageid) {
   const page = await getPage(lang, host, pageid);
   if (!page) return send(env, chat_id, "تعذر جلب الدرس الآن، جرّب البحث مرة أخرى.", backMenu());
   const answer = await ai(
-    `أنت سكندر، رفيق تعليمي عربي. اشرح الدرس التالي للطالب ببساطة ودقة اعتماداً على النص المصدري فقط، بعناوين قصيرة ونقاط ومثال وسؤال تحقق. لا تضف حقائق من خارج النص.\nالعنوان: ${page.title}\nالنص: ${page.extract.slice(0, 8000)}`
+    `أنت سكندر، رفيق تعليمي عربي. اشرح الدرس التالي للطالب ببساطة ودقة اعتماداً على النص المصدري فقط، لا تضف حقائق من خارج النص. نسّق الرد بشكل جميل لتلجرام: عنوان بإيموجي، ثم اقتباس قصير يبدأ بـ > من أهم جملة في النص، ثم نقاط تبدأ بـ • تحت عناوين قصيرة بإيموجي، ثم مثال، ثم سؤال تحقق. لا تستخدم جداول.\nالعنوان: ${page.title}\nالنص: ${page.extract.slice(0, 8000)}`
   ).catch(() => "");
-  const text = answer || `💡 ${page.title}\n\n${firstSentences(page.extract, 2200)}`;
-  return send(env, chat_id, `${text}\n\n📖 المصدر: ${page.url}`, sourceButtons(page));
+  const text = answer || `💡 ${page.title}\n\n> ${firstSentences(page.extract, 700)}\n\n📌 أهم النقاط:\n` +
+    cleanText(page.extract).split(/(?<=[.!؟])\s+/).filter((s) => s.length > 25).slice(0, 6).map((s) => `• ${firstSentences(s, 300)}`).join("\n");
+  return send(env, chat_id, `${text}\n\n> 📖 المصدر: ${page.url}`, sourceButtons(page));
+}
+
+function normalizeAr(s) {
+  return cleanText(s).replace(/[ً-ٰٟ]/g, "").replace(/[إأآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase();
+}
+
+function fallbackTopicQuiz(env, chat_id, page) {
+  const sentences = cleanText(page.extract).split(/(?<=[.!؟])\s+/).filter((x) => x.length >= 45 && x.length <= 260);
+  const sentence = sentences.find((x) => /\d/.test(x)) || sentences[0] || firstSentences(page.extract, 220);
+  const words = sentence.match(/[\u0600-\u06FF]{5,}/g) || [];
+  const answer = words.sort((a, b) => b.length - a.length)[0] || page.title.split(" ")[0];
+  const distractors = [...new Set((cleanText(page.extract).match(/[\u0600-\u06FF]{5,}/g) || []).filter((w) => normalizeAr(w) !== normalizeAr(answer)))].slice(0, 3);
+  while (distractors.length < 3) distractors.push(["الماء", "الطاقة", "الخلية"][distractors.length]);
+  const options = [answer, ...distractors].sort(() => 0.5 - Math.random());
+  const blanked = sentence.replace(answer, "_____");
+  return tg(env, "sendPoll", {
+    chat_id,
+    question: `✏️ من نص «${page.title}» نفسه: أكمل الفراغ\n${blanked}`.slice(0, 290),
+    options: options.map((o) => String(o).slice(0, 95)),
+    type: "quiz",
+    correct_option_id: options.indexOf(answer),
+    explanation: `الدليل من الدرس: ${sentence}`.slice(0, 190),
+    is_anonymous: false,
+  });
 }
 
 async function topicQuiz(env, chat_id, lang, host, pageid) {
   await typing(env, chat_id);
   const page = await getPage(lang, host, pageid);
-  if (!page) return send(env, chat_id, "تعذر تجهيز الاختبار الآن.", backMenu());
+  if (!page || !page.extract) return send(env, chat_id, "تعذر تجهيز الاختبار الآن.", backMenu());
   const raw = await ai(
-    `اصنع سؤال اختيار من متعدد واحداً من النص التالي. أعد JSON فقط بهذا الشكل: {"q":"السؤال","options":["أ","ب","ج","د"],"correct":0,"why":"شرح قصير"}. اجعل الخيارات معقولة والإجابة مستندة للنص.\nالعنوان: ${page.title}\nالنص: ${page.extract.slice(0, 7000)}`,
+    `اصنع سؤال اختيار من متعدد واحداً من النص المصدري التالي فقط، لا من معرفتك العامة. أعد JSON فقط: {"q":"السؤال","options":["أ","ب","ج","د"],"correct":0,"evidence":"اقتباس حرفي قصير من النص يثبت الإجابة"}. يجب أن يكون evidence منسوخاً حرفياً من النص، وأن تكون الإجابة الصحيحة مذكورة أو مستنتجة مباشرة منه. إن لم تجد حقيقة واضحة أعد {}.\nالعنوان: ${page.title}\nالنص: ${page.extract.slice(0, 7000)}`,
     25000
   ).catch(() => "");
   try {
     const json = raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1);
     const q = JSON.parse(json);
-    if (!q.q || !Array.isArray(q.options) || q.options.length < 2) throw new Error("bad quiz");
+    const options = Array.isArray(q.options) ? q.options.slice(0, 4).map(String) : [];
+    const correct = Number(q.correct);
+    const evidence = cleanText(q.evidence || "");
+    const evidenceOk = evidence.length >= 20 && normalizeAr(page.extract).includes(normalizeAr(evidence));
+    const answerOk = options[correct] && normalizeAr(evidence).includes(normalizeAr(options[correct]).split(" ")[0]);
+    if (!q.q || options.length < 3 || !evidenceOk || !answerOk) throw new Error("ungrounded quiz");
     return tg(env, "sendPoll", {
       chat_id,
-      question: String(q.q).slice(0, 290),
-      options: q.options.slice(0, 4).map((o) => String(o).slice(0, 95)),
+      question: `✏️ من «${page.title}»: ${q.q}`.slice(0, 290),
+      options: options.map((o) => o.slice(0, 95)),
       type: "quiz",
-      correct_option_id: Math.min(Math.max(Number(q.correct) || 0, 0), q.options.length - 1),
-      explanation: String(q.why || `من درس: ${page.title}`).slice(0, 190),
+      correct_option_id: correct,
+      explanation: `الدليل من الدرس: ${evidence}`.slice(0, 190),
       is_anonymous: false,
     });
   } catch {
-    return send(env, chat_id, `✏️ سؤال من «${page.title}»:\nما الفكرة الأساسية في الدرس؟\n\nاقرأ الشرح ثم جرّب الاختبار السريع من القائمة.`, sourceButtons(page));
+    return fallbackTopicQuiz(env, chat_id, page);
   }
 }
 
@@ -334,7 +385,7 @@ function categoryMenu(index) {
 async function doAsk(env, chat_id, question) {
   await typing(env, chat_id);
   const answer = await ai(
-    `أنت سكندر، رفيق تعليمي عربي ودود. أجب عن سؤال الطالب بدقة وبساطة، خطوة خطوة، مع مثال عند الحاجة وسؤال تحقق قصير في النهاية. السؤال: ${question}`
+    `أنت سكندر، رفيق تعليمي عربي ودود. أجب عن سؤال الطالب بدقة وبساطة، ونسّق الرد لتلجرام بشكل جميل: عنوان قصير بإيموجي، اقتباس يبدأ بـ > لأهم فكرة، نقاط تبدأ بـ •، مثال، وسؤال تحقق قصير في النهاية. لا جداول. السؤال: ${question}`
   ).catch(() => "");
   if (answer) {
     return send(env, chat_id, answer, {
@@ -350,7 +401,7 @@ async function doAsk(env, chat_id, question) {
 async function doSummary(env, chat_id, text) {
   await typing(env, chat_id);
   const answer = await ai(
-    `لخّص النص التالي للطالب بالعربية: الفكرة العامة، أهم النقاط، المصطلحات المهمة، وخلاصة من سطرين. لا تضف معلومات خارج النص.\n\n${text.slice(0, 9000)}`
+    `لخّص النص التالي للطالب بالعربية من النص فقط، ونسّق الرد لتلجرام: عنوان 📝، اقتباس يبدأ بـ > للفكرة العامة، نقاط • لأهم الأفكار، 📌 للمصطلحات المهمة، وخلاصة من سطرين. لا تضف معلومات خارج النص ولا جداول.\n\n${text.slice(0, 9000)}`
   ).catch(() => "");
   return send(env, chat_id, answer || `📝 ملخص سريع:\n\n${firstSentences(text, 1800)}`, {
     inline_keyboard: [[btn("✏️ اختبار سريع", "quiz"), appBtn()], [btn("🏠 القائمة", "menu")]],
@@ -391,7 +442,7 @@ async function doTree(env, chat_id, input, page = null) {
     25000
   ).catch(() => "");
   const tree = answer && answer.includes("├") ? answer : fallbackTree(title, sourceText);
-  return send(env, chat_id, `${tree}${sourceUrl ? `\n\n📖 المصدر: ${sourceUrl}` : ""}`, {
+  return send(env, chat_id, `${tree}${sourceUrl ? `\n\n> 📖 المصدر: ${sourceUrl}` : ""}`, {
     inline_keyboard: [
       [btn("🌳 مخطط آخر", "tree"), btn("✏️ اختبار سريع", "quiz")],
       [appBtn("🌳 مخطط بصري في المنصة"), btn("🏠 القائمة", "menu")],
@@ -410,7 +461,7 @@ async function doTranslate(env, chat_id, text) {
 async function doPlan(env, chat_id, text) {
   await typing(env, chat_id);
   const answer = await ai(
-    `اصنع جدول مذاكرة عملياً للطالب بناء على طلبه التالي. قسّمه أياماً وجلسات قصيرة مع فواصل ومراجعة واختبار ذاتي، واجعله واقعياً ومحفزاً.\nطلب الطالب: ${text}`
+    `اصنع جدول مذاكرة عملياً للطالب بناء على طلبه التالي، ونسّقه لتلجرام بعناوين أيام بإيموجي ونقاط • للجلسات والفواصل والمراجعة والاختبار الذاتي، بلا جداول.\nطلب الطالب: ${text}`
   ).catch(() => "");
   const fallback = `📅 خطة مذاكرة بسيطة بناء على: ${text}\n\n• جلسة 25 دقيقة تركيز + 5 دقائق راحة.\n• ابدأ بالمادة الأصعب وأنت نشيط.\n• بعد كل درس: لخّصه في 5 نقاط وحل 5 أسئلة.\n• آخر اليوم: مراجعة سريعة 15 دقيقة.\n• كل 3 أيام: اختبار شامل وتصحيح الأخطاء.\n\nافتح المنصة لصنع جدول مفصل من موادك وملفاتك.`;
   return send(env, chat_id, answer || fallback, {
@@ -672,7 +723,7 @@ export default {
         cmds: cmds.ok,
         desc: desc.ok,
         short: short.ok,
-        version: "buttons-search-tree-3",
+        version: "grounded-quiz-pretty-4",
       });
     }
 
