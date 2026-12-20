@@ -92,17 +92,48 @@ function escapeHtml(s) {
   return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
+function isHeadingLine(t) {
+  return /^(🎓|🔎|📚|💡|🌳|📝|🌐|📅|✏️|🧪|🏆|❓|🤖|📌|🎯|🧠|🔬|⚗️|🌍|💻|📐|🧬|🏛️|📜|🩸|🧫|🩺|💊|📖|✅|❌|🏁|🎮)/u.test(t) && t.length <= 90 && !t.includes("http");
+}
+
 function htmlFormat(text) {
-  const lines = String(text || "").split("\n");
-  return lines.map((line) => {
+  const raw = String(text || "");
+  const lines = raw.split("\n");
+  const headingCount = lines.filter((l) => isHeadingLine(l.trim())).length;
+  const sectioned = headingCount >= 2 || raw.length > 650;
+  const out = [];
+  let quote = [];
+  const flushQuote = () => {
+    const body = quote.join("\n").trim();
+    if (body) out.push(`<blockquote expandable>${body}</blockquote>`);
+    quote = [];
+  };
+  for (const line of lines) {
     const t = line.trim();
-    if (!t) return "";
-    if (t.startsWith("> ")) return `<blockquote>${escapeHtml(t.slice(2))}</blockquote>`;
-    if (/^(🎓|🔎|📚|💡|🌳|📝|🌐|📅|✏️|🧪|🏆|❓|🤖|📖|✅|❌|📌|🎯|🧠|🔬|⚗️|🌍|💻|📐|🧬|🏛️|📜)/u.test(t) && t.length <= 90 && !t.includes("http")) {
-      return `<b>${escapeHtml(line)}</b>`;
+    if (!t) {
+      if (sectioned && quote.length) quote.push("");
+      else if (out.length && out[out.length - 1] !== "") out.push("");
+      continue;
     }
-    return escapeHtml(line);
-  }).join("\n");
+    if (t.startsWith("> ")) {
+      flushQuote();
+      out.push(`<blockquote expandable>${escapeHtml(t.slice(2))}</blockquote>`);
+      continue;
+    }
+    if (isHeadingLine(t)) {
+      flushQuote();
+      out.push(`<b>${escapeHtml(line)}</b>`);
+      continue;
+    }
+    if (sectioned) {
+      const sub = /^(▪️|▫️|🔹|🔸)/u.test(t);
+      quote.push(sub ? `<b>${escapeHtml(line)}</b>` : escapeHtml(line));
+    } else {
+      out.push(escapeHtml(line));
+    }
+  }
+  flushQuote();
+  return out.join("\n").replace(/\n{3,}/g, "\n\n");
 }
 
 async function send(env, chat_id, text, reply_markup = mainMenu()) {
@@ -275,7 +306,7 @@ async function explainPage(env, chat_id, lang, host, pageid) {
   const page = await getPage(lang, host, pageid);
   if (!page) return send(env, chat_id, "تعذر جلب الدرس الآن، جرّب البحث مرة أخرى.", backMenu());
   const answer = await ai(
-    `أنت سكندر، رفيق تعليمي عربي. اشرح الدرس التالي للطالب ببساطة ودقة اعتماداً على النص المصدري فقط، لا تضف حقائق من خارج النص. نسّق الرد بشكل جميل لتلجرام: عنوان بإيموجي، ثم اقتباس قصير يبدأ بـ > من أهم جملة في النص، ثم نقاط تبدأ بـ • تحت عناوين قصيرة بإيموجي، ثم مثال، ثم سؤال تحقق. لا تستخدم جداول.\nالعنوان: ${page.title}\nالنص: ${page.extract.slice(0, 8000)}`
+    `أنت سكندر، رفيق تعليمي عربي. اشرح الدرس التالي للطالب ببساطة ودقة اعتماداً على النص المصدري فقط، لا تضف حقائق من خارج النص. نسّق الرد بشكل جميل لتلجرام: أقسام متتالية مثل: 🩸 مقدمة، 🧬 الآلية، 📌 أهم النقاط، 💡 مثال، ❓ سؤال تحقق؛ تحت كل عنوان قسم نقاط تبدأ بـ • وعناوين فرعية تبدأ بـ ▪️، وسيحوّلها البوت إلى اقتباسات قابلة للطي. لا تستخدم جداول.\nالعنوان: ${page.title}\nالنص: ${page.extract.slice(0, 8000)}`
   ).catch(() => "");
   const text = answer || `💡 ${page.title}\n\n> ${firstSentences(page.extract, 700)}\n\n📌 أهم النقاط:\n` +
     cleanText(page.extract).split(/(?<=[.!؟])\s+/).filter((s) => s.length > 25).slice(0, 6).map((s) => `• ${firstSentences(s, 300)}`).join("\n");
@@ -385,7 +416,7 @@ function categoryMenu(index) {
 async function doAsk(env, chat_id, question) {
   await typing(env, chat_id);
   const answer = await ai(
-    `أنت سكندر، رفيق تعليمي عربي ودود. أجب عن سؤال الطالب بدقة وبساطة، ونسّق الرد لتلجرام بشكل جميل: عنوان قصير بإيموجي، اقتباس يبدأ بـ > لأهم فكرة، نقاط تبدأ بـ •، مثال، وسؤال تحقق قصير في النهاية. لا جداول. السؤال: ${question}`
+    `أنت سكندر، رفيق تعليمي عربي ودود. أجب عن سؤال الطالب بدقة وبساطة، ونسّق الرد لتلجرام بشكل جميل: أقسام بعناوين قصيرة وإيموجي، وتحت كل قسم نقاط تبدأ بـ • وعناوين فرعية تبدأ بـ ▪️، مع مثال وسؤال تحقق قصير في النهاية؛ سيحوّلها البوت إلى اقتباسات قابلة للطي. لا جداول. السؤال: ${question}`
   ).catch(() => "");
   if (answer) {
     return send(env, chat_id, answer, {
@@ -401,7 +432,7 @@ async function doAsk(env, chat_id, question) {
 async function doSummary(env, chat_id, text) {
   await typing(env, chat_id);
   const answer = await ai(
-    `لخّص النص التالي للطالب بالعربية من النص فقط، ونسّق الرد لتلجرام: عنوان 📝، اقتباس يبدأ بـ > للفكرة العامة، نقاط • لأهم الأفكار، 📌 للمصطلحات المهمة، وخلاصة من سطرين. لا تضف معلومات خارج النص ولا جداول.\n\n${text.slice(0, 9000)}`
+    `لخّص النص التالي للطالب بالعربية من النص فقط، ونسّق الرد لتلجرام: أقسام 📝 الفكرة العامة، 📌 أهم النقاط، 🧠 المصطلحات المهمة، ✅ الخلاصة؛ تحت كل قسم نقاط • وعناوين فرعية ▪️، وسيحوّلها البوت إلى اقتباسات قابلة للطي. لا تضف معلومات خارج النص ولا جداول.\n\n${text.slice(0, 9000)}`
   ).catch(() => "");
   return send(env, chat_id, answer || `📝 ملخص سريع:\n\n${firstSentences(text, 1800)}`, {
     inline_keyboard: [[btn("✏️ اختبار سريع", "quiz"), appBtn()], [btn("🏠 القائمة", "menu")]],
@@ -723,7 +754,7 @@ export default {
         cmds: cmds.ok,
         desc: desc.ok,
         short: short.ok,
-        version: "grounded-quiz-pretty-4",
+        version: "grounded-quiz-sections-5",
       });
     }
 
