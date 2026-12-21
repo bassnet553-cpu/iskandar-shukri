@@ -405,7 +405,7 @@ function sourceButtons(item) {
 }
 
 
-async function scholarly(query) {
+async function scholarly(query) { const _q=query;
   const out = [];
   try {
     const r = await fetch(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(query)}&format=json&pageSize=3&resultType=core`);
@@ -645,7 +645,7 @@ async function doAsk(env, chat_id, question) {
     `أنت سكندر، رفيق تعليمي عربي خبير. أجب عن سؤال الطالب إجابة شاملة وعميقة ودقيقة، مستنداً إلى المصادر التالية إن وجدت ولا تخترع خارجها. ${DEEP_FORMAT}\nالسؤال: ${question}\nالمصادر: ${grounding.slice(0, 8000)}`
   ).catch(() => "");
   if (answer) {
-    const refs = [...results.slice(0, 3).map((r) => `• ${r.title}: ${r.url}`), ...papers.slice(0, 2).map((x) => `• ${x.title}: ${x.url}`)];
+    const qw=question.split(/\s+/).filter(w=>w.length>3); const rel=t=>qw.some(w=>t.includes(w)); const refs=[...results.filter(r=>rel(r.title)).slice(0,3).map(r=>`• ${r.title}: ${r.url}`),...papers.filter(x=>rel(x.title)).slice(0,2).map(x=>`• ${x.title}: ${x.url}`)];
     return sendLong(env, chat_id, refs.length ? `${answer}\n\n📚 المراجع:\n${refs.join("\n")}` : answer, {
       inline_keyboard: [
         [btn("🔎 ابحث في المصادر", "search", "primary"), btn("✏️ اختبرني", "quiz", "success")],
@@ -1049,7 +1049,7 @@ export default {
         cmds: cmds.ok,
         desc: desc.ok,
         short: short.ok,
-        version: "mega-global-16",
+        version: "mega-polite-17",
       });
     }
 
