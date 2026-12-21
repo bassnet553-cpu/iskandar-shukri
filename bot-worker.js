@@ -230,6 +230,10 @@ async function promptUser(env, chat_id, kind) {
     abbrev: "🔤 اكتب الاختصار الذي تريد فكّه وشرحه:",
     why: "❓ اكتب الظاهرة أو العرض، وسأشرح لماذا يحدث خطوة خطوة:",
     compare: "⚖️ اكتب شيئين تريد المقارنة بينهما، مثل: الربو مقابل COPD:",
+    studio: "🎬 الصق الدرس أو اكتب اسمه، وسأصنع سيناريو فيديو/صوت تعليمي من مادتك:",
+    cards: "🃏 الصق الدرس أو اكتب اسمه، وسأصنع فلاش كاردز من مادتك:",
+    scholar: "📑 الصق المقال أو النص البحثي، وسألخصه كبطاقة بحثية منظمة:",
+    anatomy: "🫀 اكتب العضو أو الجهاز، مثل: القلب، وسأشرحه طبقة طبقة:",
   };
   return tg(env, "sendMessage", {
     chat_id,
@@ -556,6 +560,8 @@ function toolsMenu() {
       [btn("❓ لماذا يحدث هذا؟", "why"), btn("⚖️ المقارن الذكي", "compare")],
       [btn("🔤 فك الاختصارات", "abbrev"), btn("🌳 خريطة معرفية", "tree")],
       [btn("🎮 تحدي المعرفة", "game"), btn("📅 جدول مذاكرة", "plan")],
+      [btn("🎬 استوديو فيديو/صوت", "studio"), btn("🃏 فلاش كاردز", "cards")],
+      [btn("📑 ملخص مقال Scholarcy", "scholar"), btn("🫀 تشريح تفاعلي", "anatomy")],
       [appBtn("📄 PDF وصور وصوت في المنصة")],
       [btn("🏠 القائمة الرئيسية", "menu")],
     ],
@@ -570,6 +576,10 @@ async function doTool(env, chat_id, kind, input) {
     mnemonic: `اصنع جملة حفظ ذكية سهلة للموضوع التالي، مع فك كل جزء منها وربطه بالمعلومة، ونسّق بأقسام إيموجي ونقاط: ${input}`,
     abbrev: `فك الاختصار التالي واشرح معناه واستخدامه وأمثلة عليه، وإن كان له أكثر من معنى اذكرها مرتبة: ${input}`,
     why: `اشرح لماذا يحدث التالي من الأساس إلى النتيجة، بسلسلة سبب ونتيجة واضحة ومثال، ونسّق بأقسام إيموجي ونقاط: ${input}`,
+    studio: `اصنع سيناريو فيديو تعليمي قصير من المادة التالية فقط: عنوان، 6 مشاهد مرقمة، لكل مشهد: ما يظهر على الشاشة، نص التعليق الصوتي، وسؤال تحقق سريع. اختم بخلاصة و3 أسئلة. نسّق بأقسام إيموجي ونقاط داخل اقتباسات قابلة للطي: ${input}`,
+    cards: `اصنع 10 فلاش كاردز من المادة التالية فقط: كل بطاقة وجهها سؤال/مصطلح وظهرها إجابة قصيرة مع دليل حرفي قصير من المادة. رقّمها ونسّقها بأقسام إيموجي: ${input}`,
+    scholar: `لخّص المقال/النص التالي بأسلوب بطاقة بحثية من النص فقط: 📌 أبرز النتائج، 🎯 الهدف، 🧪 المنهج، 📊 النتائج، ⚠️ القيود، 🧠 المفاهيم، 📚 المراجع المذكورة. لا تخترع خارج النص: ${input}`,
+    anatomy: `اشرح العضو/الجهاز التالي كتشريح تفاعلي تعليمي: 🫀 الموقع، 🧩 الأجزاء طبقة طبقة، 🔄 الوظيفة، 🩸 التروية/التعصيب إن وجد، ⚠️ أمراض شائعة، 📌 نقاط امتحانية، واختم بسؤال تحقق: ${input}`,
     compare: `قارن بين الطرفين التاليين تعليمياً دون جدول Markdown خام: أوجه التشابه، الفروق الحاسمة، علامات التمييز، وأخطاء شائعة، ونسّق بأقسام إيموجي ونقاط: ${input}`,
   };
   const answer = await ai(`أنت سكندر، رفيق تعليمي عربي دقيق. ${instructions[kind] || instructions.why}`).catch(() => "");
@@ -751,7 +761,7 @@ async function handleCallback(env, cb) {
   if (data === "menu") return edit(env, chat_id, message_id, "ماذا تريد أن نفعل الآن؟ 👇", mainMenu());
   if (data === "tools") return edit(env, chat_id, message_id, "🧰 أدوات سكندر الذكية\n\n> اختر أداة، وكل رد يأتيك بأقسام وإيموجي ونقاط داخل اقتباسات قابلة للطي.", toolsMenu());
   if (data === "case") return doCase(env, chat_id);
-  if (["search", "ask", "summary", "translate", "plan", "tree", "osce", "drug", "mnemonic", "abbrev", "why", "compare"].includes(data)) return promptUser(env, chat_id, data);
+  if (["search", "ask", "summary", "translate", "plan", "tree", "osce", "drug", "mnemonic", "abbrev", "why", "compare", "studio", "cards", "scholar", "anatomy"].includes(data)) return promptUser(env, chat_id, data);
   if (data === "lessons") return edit(env, chat_id, message_id, "📚 اختر المادة، ثم الدرس، وسأبحث عنه وأشرحه بالمصادر:", lessonsMenu());
   if (data.startsWith("cat:")) {
     const i = Number(data.split(":")[1]);
@@ -840,6 +850,10 @@ async function handleMessage(env, msg) {
   if (replyText.startsWith("🔤 اكتب الاختصار")) return doTool(env, chat_id, "abbrev", text);
   if (replyText.startsWith("❓ اكتب الظاهرة")) return doTool(env, chat_id, "why", text);
   if (replyText.startsWith("⚖️ اكتب شيئين")) return doTool(env, chat_id, "compare", text);
+  if (replyText.startsWith("🎬 الصق الدرس")) return doTool(env, chat_id, "studio", text);
+  if (replyText.startsWith("🃏 الصق الدرس")) return doTool(env, chat_id, "cards", text);
+  if (replyText.startsWith("📑 الصق المقال")) return doTool(env, chat_id, "scholar", text);
+  if (replyText.startsWith("🫀 اكتب العضو")) return doTool(env, chat_id, "anatomy", text);
 
   const lower = text.toLowerCase();
   const command = lower.split(/\s+/)[0].split("@")[0];
@@ -971,7 +985,7 @@ export default {
         cmds: cmds.ok,
         desc: desc.ok,
         short: short.ok,
-        version: "deep-color-react-9",
+        version: "studio-cards-anatomy-10",
       });
     }
 
