@@ -99,6 +99,30 @@ async function tryCloudflareAI(env, prompt) {
   return "";
 }
 
+async function tryOpenAICompat(env, prompt, keyName, url, models) {
+  const key = env[keyName];
+  if (!key) return "";
+  for (const model of models) {
+    try {
+      const r = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+        body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }], temperature: 0.4, max_tokens: 6000 }),
+      });
+      const d = await r.json().catch(() => ({}));
+      const text = d.choices?.[0]?.message?.content?.trim() || "";
+      if (r.ok && text) return text;
+    } catch {}
+  }
+  return "";
+}
+const tryCerebras = (env, prompt) => tryOpenAICompat(env, prompt, "CEREBRAS_API_KEY", "https://api.cerebras.ai/v1/chat/completions", ["gpt-oss-120b", "llama-3.3-70b", "qwen-3-32b"]);
+const trySambaNova = (env, prompt) => tryOpenAICompat(env, prompt, "SAMBANOVA_API_KEY", "https://api.sambanova.ai/v1/chat/completions", ["Meta-Llama-3.3-70B-Instruct", "DeepSeek-V3.1", "gpt-oss-120b"]);
+const tryNvidia = (env, prompt) => tryOpenAICompat(env, prompt, "NVIDIA_API_KEY", "https://integrate.api.nvidia.com/v1/chat/completions", ["meta/llama-3.3-70b-instruct", "deepseek-ai/deepseek-r1", "qwen/qwen3-235b-a22b"]);
+const tryMistral = (env, prompt) => tryOpenAICompat(env, prompt, "MISTRAL_API_KEY", "https://api.mistral.ai/v1/chat/completions", ["mistral-small-latest", "mistral-medium-latest", "codestral-latest"]);
+const tryCohere = (env, prompt) => tryOpenAICompat(env, prompt, "COHERE_API_KEY", "https://api.cohere.com/compatibility/v1/chat/completions", ["command-a-03-2025", "command-r-plus-08-2024", "c4ai-aya-expanse-32b"]);
+const tryHuggingFace = (env, prompt) => tryOpenAICompat(env, prompt, "HUGGINGFACE_API_KEY", "https://router.huggingface.co/v1/chat/completions", ["meta-llama/Llama-3.3-70B-Instruct", "Qwen/Qwen3-32B", "deepseek-ai/DeepSeek-R1"]);
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
@@ -108,7 +132,7 @@ export default {
       "Access-Control-Allow-Headers": "Content-Type",
     };
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
-    if (request.method !== "POST") return json({ ok: true, service: "iskandar-ai", providers: ["gemini", "openrouter", "cloudflare-ai", "groq"], mode: "parallel-race" }, 200, cors);
+    if (request.method !== "POST") return json({ ok: true, service: "iskandar-ai", providers: ["gemini", "openrouter", "cloudflare-ai", "groq", "cerebras", "sambanova", "nvidia", "mistral", "cohere", "huggingface"], mode: "parallel-race" }, 200, cors);
     let body;
     try { body = await request.json(); } catch { return json({ error: "طلب غير صالح" }, 400, cors); }
     const prompt = String(body.prompt || "").slice(0, MAX_CHARS);
@@ -120,6 +144,12 @@ export default {
       ["openrouter", tryOpenRouter],
       ["cloudflare-ai", tryCloudflareAI],
       ["groq", tryGroq],
+      ["cerebras", tryCerebras],
+      ["sambanova", trySambaNova],
+      ["nvidia", tryNvidia],
+      ["mistral", tryMistral],
+      ["cohere", tryCohere],
+      ["huggingface", tryHuggingFace],
     ];
     const timed = (name, fn, ms) => Promise.race([
       fn(env, fullPrompt).then((text) => (text && text.length > 20 ? { text, provider: name } : Promise.reject(new Error("empty")))),
