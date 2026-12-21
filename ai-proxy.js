@@ -120,6 +120,7 @@ const tryCerebras = (env, prompt) => tryOpenAICompat(env, prompt, "CEREBRAS_API_
 const trySambaNova = (env, prompt) => tryOpenAICompat(env, prompt, "SAMBANOVA_API_KEY", "https://api.sambanova.ai/v1/chat/completions", ["Meta-Llama-3.3-70B-Instruct", "DeepSeek-V3.1", "gpt-oss-120b"]);
 const tryNvidia = (env, prompt) => tryOpenAICompat(env, prompt, "NVIDIA_API_KEY", "https://integrate.api.nvidia.com/v1/chat/completions", ["meta/llama-3.3-70b-instruct", "deepseek-ai/deepseek-r1", "qwen/qwen3-235b-a22b"]);
 const tryMistral = (env, prompt) => tryOpenAICompat(env, prompt, "MISTRAL_API_KEY", "https://api.mistral.ai/v1/chat/completions", ["mistral-small-latest", "mistral-medium-latest", "codestral-latest"]);
+const tryPollinations=async(env,prompt)=>{const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt.slice(0,4000))+"?model=openai");const t=await r.text();if(!r.ok||t.length<20)throw new Error("pollinations");return t};
 const tryCohere = (env, prompt) => tryOpenAICompat(env, prompt, "COHERE_API_KEY", "https://api.cohere.com/compatibility/v1/chat/completions", ["command-a-03-2025", "command-r-plus-08-2024", "c4ai-aya-expanse-32b"]);
 const tryHuggingFace = (env, prompt) => tryOpenAICompat(env, prompt, "HUGGINGFACE_API_KEY", "https://router.huggingface.co/v1/chat/completions", ["meta-llama/Llama-3.3-70B-Instruct", "Qwen/Qwen3-32B", "deepseek-ai/DeepSeek-R1"]);
 
@@ -132,7 +133,7 @@ export default {
       "Access-Control-Allow-Headers": "Content-Type",
     };
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
-    if (request.method !== "POST") return json({ ok: true, service: "iskandar-ai", providers: ["gemini", "openrouter", "cloudflare-ai", "groq", "cerebras", "sambanova", "nvidia", "mistral", "cohere", "huggingface"], mode: "parallel-race" }, 200, cors);
+    if (request.method !== "POST") return json({ ok: true, service: "iskandar-ai", providers: ["gemini", "openrouter", "cloudflare-ai", "groq", "cerebras", "sambanova", "nvidia", "mistral", "cohere", "huggingface","pollinations"], mode: "parallel-race" }, 200, cors);
     let body;
     try { body = await request.json(); } catch { return json({ error: "طلب غير صالح" }, 400, cors); }
     const prompt = String(body.prompt || "").slice(0, MAX_CHARS);
@@ -148,7 +149,7 @@ export default {
       ["sambanova", trySambaNova],
       ["nvidia", tryNvidia],
       ["mistral", tryMistral],
-      ["cohere", tryCohere],
+      ["cohere", tryCohere],["pollinations",tryPollinations],
       ["huggingface", tryHuggingFace],
     ];
     const timed = (name, fn, ms) => Promise.race([
