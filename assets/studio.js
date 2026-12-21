@@ -69,6 +69,11 @@ st.textContent=[
 ".atl-live .atl-lungs{animation:atlBreath 4s ease-in-out infinite;transform-origin:200px 225px}",
 ".atl-live .atl-flow{stroke-dasharray:5 11;animation:atlDash 1.1s linear infinite}",
 "@keyframes atlDash{to{stroke-dashoffset:-32}}",
+".atl-labels text{font-family:system-ui,Tahoma,sans-serif;font-size:13px;font-weight:800;fill:#eaf6f8;paint-order:stroke;stroke:#06141b;stroke-width:4px;stroke-linejoin:round}",
+".atl-labels path{stroke:#ffd98a;stroke-width:1.6;opacity:.85}",
+".atl-labels circle{fill:#ffd98a}",
+"#atlCanvas{overflow:hidden}#atlCanvas svg{transition:transform .25s ease;transform-origin:50% 38%}",
+".atl-stage{background:radial-gradient(90% 60% at 50% 18%,#1d4a57 0%,#0d2a35 52%,#050f15 100%)}",
 "@media (prefers-reduced-motion:reduce){.atl-live *{animation:none!important}}"
 ].join("\n");
 document.head.appendChild(st);
@@ -118,15 +123,30 @@ function localScenes(A,level){
  return scenes;
 }
 function parseScenes(raw){
- var m=String(raw||"").match(/\{[\s\S]*\}/);if(!m)throw Error("no json");
- var j=JSON.parse(m[0]),arr=j.scenes||j.مشاهد||[];
- arr=arr.filter(function(s){return s&&(s.title||s.عنوان)}).map(function(s){
-  return {kind:s.kind||"idea",title:String(s.title||s.عنوان),
-   bullets:(s.bullets||s.نقاط||[]).slice(0,4).map(String),
-   terms:(s.terms||[]).slice(0,4).map(String),
-   say:String(s.say||s.narration||s.تعليق||"")};});
- if(arr.length<3)throw Error("few scenes");
- return arr;
+ var txt=String(raw||"").replace(/```(?:json)?/gi,"").trim();
+ var m=txt.match(/\{[\s\S]*\}/);
+ if(m){
+  var tries=[m[0],m[0].replace(/,\s*([}\]])/g,"$1").replace(/[“”]/g,'"')];
+  for(var ti=0;ti<tries.length;ti++){
+   try{
+    var j=JSON.parse(tries[ti]),arr=j.scenes||j.مشاهد||[];
+    arr=arr.filter(function(x){return x&&(x.title||x.عنوان)}).map(function(x){
+     return {kind:x.kind||"idea",title:String(x.title||x.عنوان),
+      bullets:(x.bullets||x.نقاط||[]).slice(0,4).map(String),
+      terms:(x.terms||[]).slice(0,4).map(String),
+      say:String(x.say||x.narration||x.تعليق||x.title||x.عنوان||"")};});
+    if(arr.length>=3)return arr;
+   }catch(e){}
+  }
+ }
+ /* النموذج كتب شرحاً لا JSON: نحوّل فقراته مشاهد بدل رمي شغله */
+ var paras=txt.split(/\n{2,}|(?=^#{1,3}\s)/m).map(function(x){return x.replace(/^#{1,3}\s*/,"").replace(/\*\*/g,"").trim()})
+  .filter(function(x){return x.length>60}).slice(0,9);
+ if(paras.length>=2)return paras.map(function(x,i){
+  var ss=sents(x),title=clip((ss[0]||x).split(/[.:：]/)[0],64);
+  return {kind:i===0?"intro":"idea",title:title||("المشهد "+(i+1)),
+   bullets:ss.slice(0,3).map(function(y){return clip(y,105)}),terms:[],say:clip(x,900)};});
+ throw Error("few scenes");
 }
 
 /* رسم المشهد على اللوحة */
@@ -287,8 +307,8 @@ async function buildVideo(){
             :("الموضوع: "+topic+". اشرحه من معرفتك شرحاً صحيحاً، وإن كان فيه خلاف علمي أو أرقام تتغير فنبّه في التعليق.");
    var prompt="اكتب سيناريو فيديو تعليمي بالعربية لمستوى "+level+"، بروح معلّم يشرح على سبورة لا بروح ملخّص.\n"+
     "أعد JSON فقط بهذا الشكل: {\"title\":\"...\",\"scenes\":[{\"kind\":\"intro|idea|example|recap|outro\",\"title\":\"عنوان قصير يظهر على الشاشة\",\"bullets\":[\"نقطة قصيرة تظهر على الشاشة، 12 كلمة كحد أقصى\"],\"terms\":[\"مصطلح\"],\"say\":\"التعليق الصوتي كاملاً: 45 إلى 80 كلمة، يشرح ويعطي مثالاً من الحياة ويربط بما قبله، بلا رموز وبلا عناوين لأنه سيُنطق\"}]}\n"+
-    "اجعلها 8 إلى 12 مشهداً: مقدمة فيها سؤال يشدّ الطالب، ثم مشهد لكل فكرة أساسية، ومشهد مثال محلول، ومشهد أخطاء شائعة، وخلاصة، وخاتمة فيها سؤال يختبر به نفسه. النقاط على الشاشة مختصرة، والشرح الحقيقي في التعليق الصوتي.\n"+src;
-   var raw=await gemini(prompt,{max:9000,json:true});
+    "اجعلها 7 إلى 10 مشاهد فقط حتى يكتمل الرد: مقدمة فيها سؤال يشدّ الطالب، ثم مشهد لكل فكرة أساسية، ومشهد مثال محلول، ومشهد أخطاء شائعة، وخلاصة، وخاتمة فيها سؤال يختبر به نفسه. التعليق 35 إلى 65 كلمة للمشهد. الدقة قبل الإطالة: لا رقم ولا حقيقة من خارج المادة إن أعطيتك مادة، وإن لم تعرف فقل ذلك في التعليق. النقاط على الشاشة مختصرة، والشرح الحقيقي في التعليق الصوتي.\n"+src;
+   var raw=await gemini(prompt,{max:7000,json:true,temp:0.2});
    VID.scenes=parseScenes(raw);VID.i=0;
    try{VID.title=JSON.parse(raw.match(/\{[\s\S]*\}/)[0]).title||VID.title||topic}catch(e){}
    renderScenes();paintVideo(3.2);
@@ -525,7 +545,7 @@ var ORGANS={
 };
 var SYSTEMS=[["all","الجسم كله"],["skeletal","🦴 الهيكلي"],["muscle","💪 العضلي"],["circ","🫀 الدوري"],
  ["resp","🫁 التنفسي"],["digest","🍽 الهضمي"],["nervous","🧠 العصبي"],["urinary","💧 البولي"]];
-var ATL={sys:"all",sel:null,quiz:null,score:0,asked:0,skin:35,rot:0};
+var ATL={sys:"all",sel:null,quiz:null,score:0,asked:0,skin:22,rot:0,zoom:1,labels:true};
 
 function bodySVG(){
  var ribs="",spine="",nerves="",gut="";
@@ -551,6 +571,9 @@ function bodySVG(){
  '<radialGradient id="gMuscle" cx="40%" cy="25%"><stop offset="0" stop-color="#d45a4e"/><stop offset="1" stop-color="#8a241c"/></radialGradient>'+
  '<radialGradient id="gGut" cx="40%" cy="25%"><stop offset="0" stop-color="#eda08c"/><stop offset="1" stop-color="#b05a44"/></radialGradient>'+
  '<filter id="atlSoft" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#000" flood-opacity=".45"/></filter>'+
+ '<filter id="atlGrain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .55 .55 .55 0 0"/></filter>'+
+ '<linearGradient id="gSheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".38" stop-color="#fff" stop-opacity=".20"/><stop offset=".62" stop-color="#fff" stop-opacity="0"/></linearGradient>'+
+ '<clipPath id="atlClip"><path d="M200 108 C160 108 128 122 116 150 C104 178 112 230 118 292 C122 340 130 392 140 430 L146 486 C148 512 172 522 200 522 C228 522 252 512 254 486 L260 430 C270 392 278 340 282 292 C288 230 296 178 284 150 C272 122 240 108 200 108Z"/><ellipse cx="200" cy="60" rx="43" ry="54"/><path d="M146 470 C140 560 142 650 150 728 L186 726 C192 650 194 570 196 500Z"/><path d="M254 470 C260 560 258 650 250 728 L214 726 C208 650 206 570 204 500Z"/></clipPath>'+
  '</defs>'+
  '<ellipse cx="200" cy="752" rx="118" ry="15" fill="#000" opacity=".38"/>'+
  '<g id="atlBody" filter="url(#atlSoft)">'+
@@ -652,6 +675,23 @@ function bodySVG(){
    '<ellipse cx="182" cy="214" rx="17" ry="12" fill="#b52a2a" opacity=".8"/><ellipse cx="220" cy="210" rx="15" ry="11" fill="#8e1712" opacity=".8"/>'+
   '</g>'+
  '</g>'+
+ '<g clip-path="url(#atlClip)" pointer-events="none">'+
+  '<rect x="100" y="0" width="200" height="760" filter="url(#atlGrain)" opacity=".16"/>'+
+  '<g fill="none" stroke="#7d1f16" stroke-width="2" opacity=".5"><path d="M150 160 q24 18 48 8M202 168 q24 10 48-8M160 520 q14 60 10 118M240 520 q-14 60-10 118M96 210 q-8 70-4 140M304 210 q8 70 4 140"/></g>'+
+  '<g fill="none" stroke="#ff8a7a" stroke-width="2.4" opacity=".65"><path d="M200 250 C170 270 150 300 142 340M200 250 C230 270 250 300 258 340M212 430 C190 500 182 590 180 690M212 430 C234 500 242 590 244 690"/></g>'+
+  '<rect x="105" y="0" width="190" height="760" fill="url(#gSheen)"/>'+
+ '</g>'+
+ '<g class="atl-labels" id="atlLabels" pointer-events="none">'+
+  '<path d="M168 52 L84 52"/><circle cx="168" cy="52" r="3.5"/><text x="80" y="57" text-anchor="end">الدماغ</text>'+
+  '<path d="M238 238 L322 238"/><circle cx="238" cy="238" r="3.5"/><text x="326" y="243">القلب</text>'+
+  '<path d="M132 262 L78 282"/><circle cx="132" cy="262" r="3.5"/><text x="74" y="287" text-anchor="end">الرئتان</text>'+
+  '<path d="M252 326 L324 318"/><circle cx="252" cy="326" r="3.5"/><text x="328" y="323">الكبد</text>'+
+  '<path d="M158 348 L80 366"/><circle cx="158" cy="348" r="3.5"/><text x="76" y="371" text-anchor="end">المعدة</text>'+
+  '<path d="M266 368 L326 392"/><circle cx="266" cy="368" r="3.5"/><text x="330" y="397">الكليتان</text>'+
+  '<path d="M150 430 L78 452"/><circle cx="150" cy="430" r="3.5"/><text x="74" y="457" text-anchor="end">الأمعاء</text>'+
+  '<path d="M228 500 L322 512"/><circle cx="228" cy="500" r="3.5"/><text x="326" y="517">المثانة</text>'+
+  '<path d="M170 560 L84 584"/><circle cx="170" cy="560" r="3.5"/><text x="80" y="589" text-anchor="end">عظم الفخذ</text>'+
+ '</g>'+
  '</g></svg>';
 }
 
@@ -748,6 +788,9 @@ function paintAtlas(){
  var body=$("atlBody");
  if(body){var c=Math.cos(ATL.rot*Math.PI/180);
   body.setAttribute("transform","translate(200 0) scale("+Math.max(.18,Math.abs(c)).toFixed(3)+" 1) translate(-200 0)");}
+ var lab=$("atlLabels");if(lab)lab.style.display=ATL.labels?"":"none";
+ var svg=document.querySelector("#atlCanvas svg");
+ if(svg)svg.style.transform="scale("+ATL.zoom+")";
  document.querySelectorAll("#atlSys .chip").forEach(function(b){
   b.setAttribute("aria-pressed",b.getAttribute("data-sys")===ATL.sys?"true":"false")});
 }
@@ -764,7 +807,7 @@ function buildAtlas(){
  var v=$("view-atlas");if(!v||v.dataset.built)return;v.dataset.built=1;
  v.innerHTML=
  '<div class="sec-head"><h2>🫀 الأطلس الطبي — تشريح تفاعلي بطبقات</h2>'+
- '<p>جسم كامل بطبقاته وأجهزته: قشّر الجلد، اعزل جهازاً، دوّر النموذج، واضغط أي عضو فيشرح لك نفسه. القلب ينبض والرئتان تتنفسان والدم يجري — وكل هذا على جهازك، يشتغل بلا نت وبسرعة على النت الضعيف. النموذج مرسوم بطبقات لا مسحٌ طبي مصوَّر مثل المواقع المدفوعة، وهذا قصد: تلك النماذج ثقيلة وما تفتح على نت ضعيف ولا بلا اشتراك، وهذا يفتح فوراً عند أي طالب.</p></div>'+
+ '<p>جسم كامل بطبقاته وأجهزته: قشّر الجلد، اعزل جهازاً، دوّر النموذج، واضغط أي عضو فيشرح لك نفسه. القلب ينبض والرئتان تتنفسان والدم يجري — وكل هذا على جهازك، يشتغل بلا نت وبسرعة على النت الضعيف. طبقاته بخامة عضلات وأوعية وإضاءة وأسماء بخطوط قيادية، وتقريب وتدوير وتقشير — ويفتح فوراً على جهازك بلا نت ولا اشتراك، بخلاف نماذج المسح المدفوعة الثقيلة على النت الضعيف.</p></div>'+
  '<div class="atl-sys" id="atlModel">'+
   '<button class="chip" type="button" data-model="body" aria-pressed="true">🧍 الجسم الكامل</button>'+
   '<button class="chip" type="button" data-model="heart" aria-pressed="false">🫀 القلب بحجراته</button>'+
@@ -776,11 +819,14 @@ function buildAtlas(){
   '<div class="atl-stage atl-live" id="atlStage"><div class="atl-head"><b id="atlTitle">جسم الإنسان — منظر أمامي</b>'+
   '<span class="hint">اضغط أي عضو لتعرفه</span></div><div id="atlCanvas">'+bodySVG()+"</div></div>"+
   '<div class="panel" style="margin-top:14px">'+
-   '<div class="atl-ctl"><label for="atlSkinR"><span>🔪 تقشير الطبقات — شفافية الجلد</span><span id="atlSkinV">٣٥٪</span></label>'+
-   '<input type="range" id="atlSkinR" min="0" max="100" value="35"></div>'+
+   '<div class="atl-ctl"><label for="atlSkinR"><span>🔪 تقشير الطبقات — شفافية الجلد</span><span id="atlSkinV">٢٢٪</span></label>'+
+   '<input type="range" id="atlSkinR" min="0" max="100" value="22"></div>'+
    '<div class="atl-ctl"><label for="atlRot"><span>🔄 تدوير النموذج</span><span id="atlRotV">أمامي</span></label>'+
    '<input type="range" id="atlRot" min="-80" max="80" value="0"></div>'+
-   '<div class="row"><button class="chip" type="button" id="atlLive" aria-pressed="true">❤️ النبض والتنفس</button>'+
+   '<div class="atl-ctl"><label for="atlZoom"><span>🔍 تقريب النموذج</span><span id="atlZoomV">١٠٠٪</span></label>'+
+   '<input type="range" id="atlZoom" min="100" max="230" value="100"></div>'+
+  '<div class="row"><button class="chip" type="button" id="atlLive" aria-pressed="true">❤️ النبض والتنفس</button>'+
+   '<button class="chip" type="button" id="atlLabelsBtn" aria-pressed="true">🏷️ أسماء الأعضاء</button>'+
    '<button class="chip" type="button" id="atlReset">↺ رجّع الجسم كله</button></div>'+
    '<div class="atl-quiz" id="atlQuizBox"><button class="btn btn-amber" type="button" id="atlQuizGo">🎯 اختبرني في التشريح</button>'+
    '<p class="hint" style="margin-top:8px">أسمّي لك العضو، وأنت تضغطه على النموذج. هكذا تُحفظ الخرائط، لا بقراءتها.</p></div>'+
@@ -843,10 +889,12 @@ function buildAtlas(){
  $("atlSkinR").oninput=function(){ATL.skin=+this.value;$("atlSkinV").textContent=this.value+"٪";paintAtlas()};
  $("atlRot").oninput=function(){ATL.rot=+this.value;
   $("atlRotV").textContent=Math.abs(ATL.rot)<8?"أمامي":(ATL.rot>0?"ميل لليمين ":"ميل لليسار ")+Math.abs(ATL.rot)+"°";paintAtlas()};
+ $("atlZoom").oninput=function(){ATL.zoom=+this.value/100;$("atlZoomV").textContent=this.value+"٪";paintAtlas()};
+ $("atlLabelsBtn").onclick=function(){ATL.labels=!ATL.labels;this.setAttribute("aria-pressed",ATL.labels?"true":"false");paintAtlas()};
  $("atlLive").onclick=function(){
   var on=$("atlStage").classList.toggle("atl-live");this.setAttribute("aria-pressed",on?"true":"false")};
- $("atlReset").onclick=function(){ATL.sys="all";ATL.skin=35;ATL.rot=0;
-  $("atlSkinR").value=35;$("atlRot").value=0;$("atlSkinV").textContent="٣٥٪";$("atlRotV").textContent="أمامي";paintAtlas()};
+ $("atlReset").onclick=function(){ATL.sys="all";ATL.skin=22;ATL.rot=0;ATL.zoom=1;ATL.labels=true;
+  $("atlSkinR").value=22;$("atlRot").value=0;$("atlZoom").value=100;$("atlZoomV").textContent="١٠٠٪";$("atlLabelsBtn").setAttribute("aria-pressed","true");$("atlSkinV").textContent="٢٢٪";$("atlRotV").textContent="أمامي";paintAtlas()};
  bindOrgans();bindQuiz();paintAtlas();atlInfo("heart");
 }
 
@@ -975,9 +1023,23 @@ function buildStudio(){
   if(!A){$("sumOut").innerHTML='<p class="hint">ما في مادة مفتوحة بعد. ارفع كتابك من الرئيسية أو ابحث عن درس، وارجع لي هنا.</p>';return}
   var r=makeSummary(A,$("sumLen").value,$("sumFmt").value);
   lastSum=A.title+"\n\n"+r.text;
-  $("sumOut").innerHTML=r.html;
+  $("sumOut").innerHTML=r.html+'<p class="hint" id="sumAI" style="margin-top:12px">⏳ هذا ملخص جهازك الفوري من نصك حرفياً. أطلب الآن من نماذج المنصة ملخصاً أعمق مرتباً…</p>';
   $("sumDl").hidden=$("sumCopy").hidden=false;
-  if(window.award)award(6,"ملخص جديد");};
+  if(window.award)award(6,"ملخص جديد");
+  var len=$("sumLen").value,fmt=$("sumFmt").value;
+  ensure(["study"]).then(function(){
+   var prompt="لخّص المادة التالية لطالب، من نصها وحده: لا تضف حقيقة ولا رقماً من خارجها، وإن نقص شيء قل «غير مذكور في المادة». حافظ على الأرقام والوحدات والتعريفات كما وردت. "+
+    (len==="line"?"الطول: 5 إلى 8 أسطر فقط. ":len==="deep"?"الطول: مفصّل لا ينقص معلومة أساسية. ":"الطول: مختصر وافٍ. ")+
+    (fmt==="qa"?"الشكل: أسئلة وأجوبتها تحتها. ":"الشكل: أقسام بعناوين ## ونقاط قصيرة، وفي آخره قسم «أهم ما يُسأل عنه». ")+
+    "\n\nالعنوان: "+A.title+"\n\"\"\"\n"+String(A.text).slice(0,60000)+"\n\"\"\"";
+   return gemini(prompt,{max:7000,temp:0.15});
+  }).then(function(t){
+   lastSum=A.title+"\n\n"+t;
+   $("sumOut").innerHTML='<div class="sk-md">'+(window.mdToHtml?mdToHtml(t):"<p>"+esc(t)+"</p>")+"</div>"+
+    '<p class="hint" style="margin-top:10px">✓ ملخص النماذج المربوطة، من مادتك وحدها. نزّله أو انسخه من الأزرار فوق.</p>';
+  }).catch(function(e){
+   var n=$("sumAI");if(n)n.innerHTML="النماذج ما ردّت هذه المرة ("+esc(clip(e.message,110))+") — وملخص جهازك فوقك كامل من نصك، فما ضاع عليك شيء.";
+  });};
  $("sumDl").onclick=function(){downloadText(lastSum,"sikandar-summary.txt")};
  $("sumCopy").onclick=function(){
   if(navigator.clipboard)navigator.clipboard.writeText(lastSum).then(function(){
