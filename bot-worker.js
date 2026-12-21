@@ -595,7 +595,7 @@ function megaMenu(){return{inline_keyboard:[
 [btn("🩺 دليل الأطباء","doctors","primary"),btn("🎓 تعليم واختبارات","lessons","success")],[btn("🤲 صدقة ومساعدات","sadaqa","primary"),btn("💊 أدوية وعلاج خيري","medicine","success")],
 [appBtn("📱 التطبيق المصغر")],[btn("🏠 القائمة","menu")]]}}
 async function doMega(env,chat_id,kind){
- if(kind==="mega")return send(env,chat_id,"🌍 بوت سكندر العالمي\n\n> كل البوتات في بوت واحد: تعليم وألعاب وتحميل وتعليقات وأذكار وأطباء وخدمات.",megaMenu());
+ if(kind==="mega")return send(env,chat_id,"🌍 سكندر العالم — كل شيء في بوت واحد\n\n> كل البوتات في بوت واحد: تعليم وألعاب وتحميل وتعليقات وأذكار وأطباء وخدمات.",megaMenu());
  if(kind==="games2")return send(env,chat_id,"🎮 ألعاب سكندر\n\n> 🃏 أونو: اكتب «اونو» في قروبك مع منشن صديقك وابدآ.\n> 🎲 تحدي معرفة ونقاط وتوب من زر التحدي.\n> 🤖 تدرب ضد سكندر بسؤال وجواب.",{inline_keyboard:[[btn("🎮 تحدي المعرفة","game")],[btn("🌍 العالمي","mega"),btn("🏠 القائمة","menu")]]});
  if(kind==="download")return promptUser(env,chat_id,"download");
  if(kind==="comments")return send(env,chat_id,"💬 تعليقات القنوات\n\n> أضف سكندر مشرفاً في قناتك وفعّل التعليقات من إعدادات القناة، وسيظهر زر التعليق تحت منشوراتك. علّق باسمك أو مجهولاً من داخل مجموعة النقاش.",{inline_keyboard:[[btn("🌍 العالمي","mega"),btn("🏠 القائمة","menu")]]});
