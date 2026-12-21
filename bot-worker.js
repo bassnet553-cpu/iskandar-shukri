@@ -374,6 +374,8 @@ async function lessonImages(title, seedImage = "") {
 }
 
 async function sendLessonImages(env, chat_id, title, seedImage = "") {
+  const aiImg = `https://image.pollinations.ai/prompt/${encodeURIComponent("clean educational scientific diagram illustration about "+title+", labeled parts, bright colors, textbook style")}?width=1024&height=768&nologo=true`;
+  await tg(env,"sendPhoto",{chat_id,photo:aiImg,caption:`🎨 رسم توضيحي مولّد لدرس: ${title}`}).catch(()=>{});
   const urls = await lessonImages(title, seedImage).catch(() => []);
   if (!urls.length) return null;
   await tg(env, "sendChatAction", { chat_id, action: "upload_photo" }).catch(() => {});
@@ -1023,7 +1025,7 @@ export default {
         cmds: cmds.ok,
         desc: desc.ok,
         short: short.ok,
-        version: "mega-smart-14",
+        version: "mega-images-15",
       });
     }
 
