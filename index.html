@@ -203,7 +203,7 @@ const AI_PROXY_URL="https://iskandar-ai.bassnet553.workers.dev/";var $=function(
 Databases, 12 lectures, 2
 Mathematics, 8 chapters, 3
 English, 60 pages, 1`]};function setLang(next){lang=next;document.documentElement.lang=lang;document.documentElement.dir=lang==="en"?"ltr":"rtl";document.querySelectorAll("[data-en]").forEach(function(el){if(el.dataset.ar==null)el.dataset.ar=el.textContent;el.textContent=lang==="en"?el.getAttribute("data-en"):el.dataset.ar});document.querySelectorAll("[data-en-html]").forEach(function(el){if(el.dataset.arHtml==null)el.dataset.arHtml=el.innerHTML;el.innerHTML=lang==="en"?el.getAttribute("data-en-html"):el.dataset.arHtml});Object.keys(PLACEHOLDERS).forEach(function(id){if($(id))$(id).placeholder=L(PLACEHOLDERS[id][0],PLACEHOLDERS[id][1])});$("langBtn").textContent=lang==="en"?"العربية":"English";$("greet").textContent=greeting();if(S.A)S.A=analyse(activeDoc().text,activeDoc().title);renderFeatures();renderLibrary();renderLesson();renderQuizStart();renderGame();renderSuggest();paintXP();paintQuote();paintTimer();paintAI();renderLab();renderWizard();if(typeof renderTree==="function"&&!$("view-tree").hidden)renderTree()}function greeting(){var h=new Date().getHours();if(h<5)return L("سهرة مذاكرة؟ أنا صاحي معك، بس نومك بعدها عليّ","Studying late? I am awake with you, but your sleep afterwards is on me");if(h<12)return L("صباح النور يا بطل، أنا سكندر","Good morning, champion. I am Sikandar");if(h<18)return L("أهلاً بك يا بطل، أنا سكندر","Welcome, champion. I am Sikandar");return L("مساء الهمة يا بطل، أنا سكندر","Good evening, champion. I am Sikandar")}function fmtTime(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}function mdToHtml(t){return esc(t).split(/\n{2,}/).map(function(block){var lines=block.split(`
-`).filter(Boolean);if(lines.every(function(l){return/^\s*([-*•]|\d+[\.\)])\s+/.test(l)}))return'<ul style="margin:8px 0;padding-inline-start:22px">'+lines.map(function(l){return"<li>"+inlineMd(l.replace(/^\s*([-*•]|\d+[\.\)])\s+/,""))+"</li>"}).join("")+"</ul>";return lines.map(function(l){if(/^#{1,4}\s/.test(l))return'<h3 style="margin-top:18px">'+inlineMd(l.replace(/^#{1,4}\s*/,""))+"</h3>";return"<p>"+inlineMd(l)+"</p>"}).join("")}).join("")}function inlineMd(s){return s.replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<b>$1</b>")}function download(blob,name){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}async function downloadOffline(){var btn=$("dlOffline");btn.disabled=!0;try{var root=document.documentElement.cloneNode(!0);root.querySelectorAll("script[data-sk]").forEach(function(n){n.remove()});var load=root.querySelector("#skLoad");if(load){load.hidden=!0;load.innerHTML=""}var t=root.querySelector("#toast");if(t){t.className="toast";t.innerHTML=""}if(!window.SK_OFFLINE){skNote("<span>"+esc(L("أجمع المنصة كلها في ملف واحد…","Gathering the whole platform into one file…"))+"</span>");var names=["study","practice","lab"],parts=[];for(var i=0;i<names.length;i++){var r=await fetch(SK_SRC[names[i]]);if(!r.ok)throw Error(names[i]);parts.push(await r.text())}var mark=document.createElement("script");mark.textContent="window.SK_OFFLINE=1;";root.querySelector("body").appendChild(mark);parts.forEach(function(code){var s=document.createElement("script");s.textContent=code;root.querySelector("body").appendChild(s)})}skNote("");download(new Blob([`<!doctype html>
+`).filter(Boolean);if(lines.every(function(l){return/^\s*([-*•]|\d+[\.\)])\s+/.test(l)}))return'<ul style="margin:8px 0;padding-inline-start:22px">'+lines.map(function(l){return"<li>"+inlineMd(l.replace(/^\s*([-*•]|\d+[\.\)])\s+/,""))+"</li>"}).join("")+"</ul>";return lines.map(function(l){if(/^#{1,4}\s/.test(l))return'<h3 style="margin-top:18px">'+inlineMd(l.replace(/^#{1,4}\s*/,""))+"</h3>";return"<p>"+inlineMd(l)+"</p>"}).join("")}).join("")}function inlineMd(s){return s.replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<b>$1</b>")}function download(blob,name){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}async function downloadOffline(){var btn=$("dlOffline");btn.disabled=!0;try{var root=document.documentElement.cloneNode(!0);root.querySelectorAll("script[data-sk]").forEach(function(n){n.remove()});var load=root.querySelector("#skLoad");if(load){load.hidden=!0;load.innerHTML=""}var t=root.querySelector("#toast");if(t){t.className="toast";t.innerHTML=""}if(!window.SK_OFFLINE){skNote("<span>"+esc(L("أجمع المنصة كلها في ملف واحد…","Gathering the whole platform into one file…"))+"</span>");var names=["study","practice","lab","studio"],parts=[];for(var i=0;i<names.length;i++){var r=await fetch(SK_SRC[names[i]]);if(!r.ok)throw Error(names[i]);parts.push(await r.text())}var mark=document.createElement("script");mark.textContent="window.SK_OFFLINE=1;";root.querySelector("body").appendChild(mark);parts.forEach(function(code){var s=document.createElement("script");s.textContent=code;root.querySelector("body").appendChild(s)})}skNote("");download(new Blob([`<!doctype html>
 `+root.outerHTML],{type:"text/html;charset=utf-8"}),"index.html");toast(esc(L("هذا الملف هو المنصة كلها، بالمختبر وكل شيء. افتحه بدون نت متى شئت.","This file is the whole platform, lab and all. Open it with no internet whenever you like.")))}catch(e){skNote("");toast(esc(L("ما اكتمل جمع الملف لأن النت انقطع. جرّب مرة أخرى متى رجع الاتصال، فالتنزيل يحتاج النت مرة واحدة فقط.","The file could not be gathered because the connection dropped. Try again when it returns — the download needs the internet just once.")))}btn.disabled=!1}(function init(){$("tabBar").querySelectorAll(".tab").forEach(function(t){var view=t.getAttribute("data-view");t.addEventListener("pointerdown",function(){skWarm(SK_NEEDS[view])});t.onclick=function(){show(view);window.scrollTo(0,0)}});$("langBtn").onclick=function(){setLang(lang==="en"?"ar":"en")};var dz=$("dropZone");["dragenter","dragover"].forEach(function(e){dz.addEventListener(e,function(ev){ev.preventDefault();dz.classList.add("over")})});["dragleave","drop"].forEach(function(e){dz.addEventListener(e,function(ev){ev.preventDefault();dz.classList.remove("over")})});dz.addEventListener("drop",function(ev){var files=Array.prototype.slice.call(ev.dataTransfer.files||[]);skDo(["study"],function(){handleFiles(files)})});document.addEventListener("dragover",function(e){e.preventDefault()});document.addEventListener("drop",function(e){e.preventDefault()});document.querySelector('label[for="fileInput"]').addEventListener("pointerdown",function(){skWarm(["study"])});$("fileInput").onchange=function(){var files=Array.prototype.slice.call(this.files||[]);this.value="";skDo(["study"],function(){handleFiles(files)})};$("demoBtn").onclick=function(){skDo(["study"],function(){loadDemo()})};$("openPaste").onclick=function(){var p=$("pastePanel");p.hidden=!p.hidden;if(!p.hidden)p.scrollIntoView({behavior:"smooth"})};$("addMore").onclick=function(){show("home");window.scrollTo(0,0)};$("pasteText").oninput=function(){var n=(this.value.match(/[؀-ۿ][؀-ۿـ-]*|[A-Za-z][A-Za-z'-]*/g)||[]).length;$("pasteCount").textContent=this.value.trim()?num(n)+" "+L("كلمة جاهزة","words ready"):""};$("pasteGo").onclick=function(){skDo(["study"],function(){addPasted()})};$("aiVideoBtn").onclick=function(){skDo(["study"],function(){summariseVideoLink()})};$("topicGo").onclick=function(){skDo(["study"],function(){skTopicSearch()})};$("topicInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("topicGo").click()});["التمثيل الضوئي","قوانين نيوتن","الخلية","أمن الشبكات","الحمض النووي","الدورة الدموية"].forEach(function(t){var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=t;b.onclick=function(){$("topicInput").value=t;$("topicGo").click()};$("topicChips").appendChild(b)});$("loadVideo").onclick=function(){var url=$("videoUrl").value.trim(),yt=url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/),vimeo=url.match(/vimeo\.com\/(\d+)/);if(yt)$("mediaBox").innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+yt[1]+'" title="video" allowfullscreen loading="lazy"></iframe><p class="hint" style="margin-top:8px">'+L("شاهده هنا، والصق تفريغه بجانبه فأشرحه وأختبرك فيه. التفريغ في يوتيوب: النقاط الثلاث تحت الفيديو ثم «فتح النص».","Watch it here and paste its transcript beside it, and I will explain it and test you on it. On YouTube the transcript is under the three dots, then Open transcript.")+"</p>";else if(vimeo)$("mediaBox").innerHTML='<iframe src="https://player.vimeo.com/video/'+vimeo[1]+'" title="video" allowfullscreen loading="lazy"></iframe>';else if(/\.(mp4|webm|mov)(\?|$)/i.test(url))$("mediaBox").innerHTML='<video controls src="'+esc(url)+'"></video>';else $("mediaBox").innerHTML='<p class="hint">'+L("لم أعرف هذا الرابط. أعطني رابط يوتيوب أو فيميو أو ملف فيديو مباشر، أو ارفع الفيديو نفسه من خانة الرفع.","I do not recognise that link. Give me a YouTube or Vimeo link, a direct video file, or upload the video itself.")+"</p>"};var recog=null;$("dictateBtn").onclick=function(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$("dictateNote").textContent=L("متصفحك لا يدعم الإملاء الصوتي. جرّب كروم، أو الصق النص، أو ارفع ملف الترجمة.","Your browser cannot dictate. Try Chrome, paste the text, or upload the subtitle file.");return}if(recog){recog.stop();recog=null;$("dictateNote").textContent="";return}recog=new SR;recog.lang=lang==="en"?"en-US":"ar-SA";recog.continuous=!0;recog.interimResults=!1;recog.onresult=function(e){for(var i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)$("pasteText").value+=e.results[i][0].transcript+" ";$("pasteText").oninput()};recog.onerror=function(){$("dictateNote").textContent=L("توقف الإملاء. تأكد من إذن الميكروفون وحاول مرة أخرى.","Dictation stopped. Check the microphone permission and try again.");recog=null};recog.start();$("dictateNote").textContent=L("أسمعك الآن… شغّل المحاضرة قرب الميكروفون أو اقرأ بنفسك، واضغط الزر مرة أخرى للإيقاف.","Listening… play the lecture near the microphone or read it yourself, and press the button again to stop.")};$("dlOffline").onclick=downloadOffline;$("installBtn").onclick=function(){$("installNote").textContent=L("على أندرويد: من قائمة كروم ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». وعلى آيفون: من زر المشاركة في سفاري اختر «إضافة إلى الشاشة الرئيسية». بعدها تفتح سكندر بضغطة واحدة كأي تطبيق.","On Android: from Chrome's ⋮ menu choose Install app or Add to home screen. On iPhone: from Safari's share button choose Add to home screen. After that Sikandar opens in one tap, like any app.")};if($("exportProject"))$("exportProject").onclick=function(){skDo(["study"],function(){exportProject()})};if($("importFile"))$("importFile").onchange=function(){var file=this.files[0];this.value="";if(file)skDo(["study"],function(){importFileChosen(file)})};$("greet").textContent=greeting();renderFeatures();paintXP()})();
 </script>
 <script>window.SK_OFFLINE=1;window.SK_ALL_INLINE=1;</script>
@@ -8723,6 +8723,81 @@ if(topicBox&&window.MutationObserver){
   kb.bind(host)}).observe(topicBox,{childList:true,subtree:true})}
 })();
 
+</script>
+
+<script>
+/* الاستوديو والأطلس الطبي — يُحمَّلان عند أول فتح فقط، فتبقى الصفحة خفيفة على النت الضعيف */
+(function(){
+ if(window.SK_SRC)SK_SRC.studio='assets/studio.js?v=20261221a';
+ var main=document.querySelector('main');
+ ['studio','atlas'].forEach(function(v){
+  if(document.getElementById('view-'+v))return;
+  var sec=document.createElement('section');
+  sec.className='view';sec.id='view-'+v;sec.hidden=true;
+  sec.innerHTML='<div class="empty"><div class="big">'+(v==='studio'?'🎬':'🫀')+'</div><h3>أجهّز لك هذا القسم…</h3><p>أول مرة فقط، وبعدها يفتح فوراً ويشتغل على جهازك.</p></div>';
+  main.appendChild(sec);
+ });
+ var bar=document.getElementById('tabBar');
+ function tab(view,label,icon){
+  var old=bar.querySelector('[data-view="'+view+'"]');
+  if(old){old.onclick=function(){show(view);window.scrollTo(0,0)};return old;}
+  var b=document.createElement('button');
+  b.className='tab';b.type='button';b.setAttribute('data-view',view);b.setAttribute('aria-pressed','false');
+  b.innerHTML='<svg viewBox="0 0 24 24">'+icon+'</svg><span>'+label+'</span>';
+  b.onclick=function(){show(view);window.scrollTo(0,0)};
+  return b;
+ }
+ var labTab=bar.querySelector('[data-view="lab"]');
+ var studioTab=tab('studio','الاستوديو','<rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.5l5 2.5-5 2.5z"/>');
+ var atlasTab=tab('atlas','الأطلس الطبي','<path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.5 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21z"/><path d="M6 12h3l1.5-3 2 5L14 12h4"/>');
+ if(!studioTab.parentNode){
+  if(labTab&&labTab.nextSibling){bar.insertBefore(atlasTab,labTab.nextSibling);bar.insertBefore(studioTab,atlasTab);}
+  else{bar.appendChild(studioTab);bar.appendChild(atlasTab);}
+ }
+ if(window.FEATURES&&!FEATURES.some(function(f){return f[0]==='studio'})){
+  FEATURES.splice(3,0,
+   ['studio','t-rose','<rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.5l5 2.5-5 2.5z"/>','🎬 الاستوديو: فيديو وملخصات','🎬 Studio: video and summaries','فيديو شرح من كتابك تنزّله ملفاً، وملخّص مقالات ومولّد ملخصات.','An explained video from your own book that you download as a file, plus an article summariser and summary generator.'],
+   ['atlas','t-sky','<path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.5 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21z"/><path d="M6 12h3l1.5-3 2 5L14 12h4"/>','🫀 الأطلس الطبي','🫀 Medical atlas','جسم بطبقات وأجهزة، قلب ينبض، واختبار تشريح بالنقر.','A layered body by systems, a beating heart, and a click-the-organ anatomy quiz.']);
+  if(window.renderFeatures)renderFeatures();
+ }
+ var feats=document.querySelector('.sk-feats');
+ if(feats){
+  ['🎬 فيديو شرح من كتابك، تنزّله ملفاً','🫀 أطلس طبي بطبقات واختبار تشريح','📄 ملخّص مقالات ومولّد ملخصات'].forEach(function(t){
+   var li=document.createElement('li');
+   li.innerHTML='<span class="tick">✓</span><span></span>';
+   li.lastChild.textContent=t;feats.appendChild(li);
+  });
+ }
+ var loaded=null;
+ function loadStudio(){
+  if(window.skBuildStudio)return Promise.resolve();
+  if(loaded)return loaded;
+  loaded=new Promise(function(res,rej){
+   var sc=document.createElement('script');
+   sc.src='assets/studio.js?v=20261221a';sc.charset='utf-8';
+   sc.onload=res;sc.onerror=function(){loaded=null;sc.remove();rej(new Error('studio'))};
+   document.body.appendChild(sc);
+  });
+  return loaded;
+ }
+ var origShow=window.show;
+ window.show=function(view){
+  if(view!=='studio'&&view!=='atlas'){
+   document.getElementById('view-studio').hidden=true;
+   document.getElementById('view-atlas').hidden=true;
+   return origShow(view);
+  }
+  SK_VIEW=view;
+  document.querySelectorAll('main section.view').forEach(function(sec){sec.hidden=sec.id!=='view-'+view});
+  document.getElementById('hero').hidden=true;
+  bar.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-pressed',t.getAttribute('data-view')===view?'true':'false')});
+  loadStudio().then(function(){
+   if(view==='studio')window.skBuildStudio();else window.skBuildAtlas();
+  }).catch(function(){
+   document.getElementById('view-'+view).innerHTML='<div class="empty"><div class="big">📶</div><h3>النت انقطع قبل أن يصل هذا القسم</h3><p>ما رفعته محفوظ في الصفحة. جرّب مرة أخرى متى رجع الاتصال، وبعدها يبقى القسم على جهازك.</p><button class="btn btn-amber" type="button" onclick="show(\''+view+'\')">حاول مرة أخرى</button></div>';
+  });
+ };
+})();
 </script>
 </body>
 </html>
