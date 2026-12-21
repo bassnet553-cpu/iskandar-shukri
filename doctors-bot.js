@@ -28,7 +28,7 @@ export default {async fetch(req,env){const url=new URL(req.url);
   if(cb.data.startsWith("doc:"))return search(env,id,cb.data.slice(4));}
  const msg=u.message;if(!msg)return new Response("ok");
  const id=msg.chat.id,text=(msg.text||"").trim();
- try{await tg(env,"setMessageReaction",{chat_id:id,message_id:msg.message_id,reaction:[{type:"emoji",emoji:"🩺"}]})}catch{}
+ try{await tg(env,"setMessageReaction",{chat_id:id,message_id:msg.message_id,reaction:[{type:"emoji",emoji:"❤️"}]})}catch{}
  if(msg.reply_to_message?.text?.startsWith("➕ أضف طبيباً")||msg.reply_to_message?.text?.startsWith("🛠 رفع أدمن")){
    const lines=text.split("\n").map(x=>x.trim()).filter(x=>/7\d{8}/.test(x));
    if(!lines.length){await send(env,id,"⚠️ لم أجد رقماً صحيحاً. اكتب: الاسم | التخصص | المنطقة | 7xxxxxxxx");return new Response("ok")}
