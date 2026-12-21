@@ -37,6 +37,7 @@ export default {async fetch(req,env){const url=new URL(req.url);
    return new Response("ok")}
   if(msg.reply_to_message?.text?.startsWith("🩺 اكتب اسم الطبيب")){await search(env,id,text);return new Response("ok")}
  if(/^\/(start|menu)/.test(text))await send(env,id,`🩺 أهلاً بك في دليل الأطباء الخيري\n\n${DOCTORS.length} منشور طبيب وعيادة في اليمن.\nاختر تخصصاً أو منطقة، أو اكتب مثل: عظام ذمار`);
+ else if(text.startsWith("/admin"))await tg(env,"sendMessage",{chat_id:id,text:"🛠 رفع أدمن: الصق قائمة أطباء، كل طبيب في سطر: الاسم | التخصص | المنطقة والعنوان | الرقم",reply_markup:{force_reply:true}});
  else if(text.startsWith("/search"))await search(env,id,text.replace("/search","").trim()||"صنعاء");
  else if(text)await search(env,id,text);
  return new Response("ok")}};
