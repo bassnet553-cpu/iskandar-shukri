@@ -221,6 +221,9 @@ async function react(env, msg) {
 async function promptUser(env, chat_id, kind) {
   const prompts = {
     search: "🔎 اكتب اسم الدرس أو الموضوع الذي تريد البحث عنه وشرحه:",
+    download: "⬇️ الصق رابط الفيديو",
+    chansearch: "🔎 اكتب كلمة للبحث عن قنوات",
+    daily: "🌦 اكتب اسم مدينة للطقس أو عملة للتحويل",
     ask: "🤖 اكتب سؤالك، وسأشرحه لك خطوة خطوة:",
     summary: "📝 الصق النص أو الدرس الذي تريد تلخيصه:",
     translate: "🌐 اكتب النص الذي تريد ترجمته، واذكر اللغة إن أردت لغة معينة:",
@@ -584,6 +587,23 @@ function toolsMenu() {
   };
 }
 
+
+function megaMenu(){return{inline_keyboard:[
+[btn("🎮 ألعاب وأونو","games2","primary"),btn("⬇️ تحميل فيديو","download","success")],
+[btn("💬 تعليقات القنوات","comments","primary"),btn("🔎 بحث القنوات","chansearch","success")],
+[btn("🤲 أذكار وآيات وجبر","adhkar","primary"),btn("🌦 طقس وعملات","daily","success")],
+[btn("🩺 دليل الأطباء","doctors","primary"),btn("🎓 تعليم واختبارات","lessons","success")],
+[appBtn("📱 التطبيق المصغر")],[btn("🏠 القائمة","menu")]]}}
+async function doMega(env,chat_id,kind){
+ if(kind==="mega")return send(env,chat_id,"🌍 بوت سكندر العالمي\n\n> كل البوتات في بوت واحد: تعليم وألعاب وتحميل وتعليقات وأذكار وأطباء وخدمات.",megaMenu());
+ if(kind==="games2")return send(env,chat_id,"🎮 ألعاب سكندر\n\n> 🃏 أونو: اكتب «اونو» في قروبك مع منشن صديقك وابدآ.\n> 🎲 تحدي معرفة ونقاط وتوب من زر التحدي.\n> 🤖 تدرب ضد سكندر بسؤال وجواب.",{inline_keyboard:[[btn("🎮 تحدي المعرفة","game")],[btn("🌍 العالمي","mega"),btn("🏠 القائمة","menu")]]});
+ if(kind==="download")return promptUser(env,chat_id,"download");
+ if(kind==="comments")return send(env,chat_id,"💬 تعليقات القنوات\n\n> أضف سكندر مشرفاً في قناتك وفعّل التعليقات من إعدادات القناة، وسيظهر زر التعليق تحت منشوراتك. علّق باسمك أو مجهولاً من داخل مجموعة النقاش.",{inline_keyboard:[[btn("🌍 العالمي","mega"),btn("🏠 القائمة","menu")]]});
+ if(kind==="chansearch")return promptUser(env,chat_id,"chansearch");
+ if(kind==="adhkar"){const a=["﴿إِنَّ مَعَ الْعُسْرِ يُسْرًا﴾","﴿وَقُل رَّبِّ اشْرَحْ لِي صَدْرِي﴾","﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾","رسالة جبر: ما انكسر فيك سيجبره الله أجمل مما كان 🤲","سبحان الله وبحمده، سبحان الله العظيم"];return send(env,chat_id,"🤲 آية ورسالة جبر\n\n> "+a[Math.floor(Math.random()*a.length)],{inline_keyboard:[[btn("🤲 واحدة أخرى","adhkar")],[btn("🌍 العالمي","mega"),btn("🏠 القائمة","menu")]]})}
+ if(kind==="daily")return promptUser(env,chat_id,"daily");
+}
+
 async function doTool(env, chat_id, kind, input) {
   await typing(env, chat_id);
   const instructions = {
@@ -796,6 +816,7 @@ async function handleCallback(env, cb) {
   if (data === "docsearch") return promptUser(env, chat_id, "docsearch");
   if (data === "docregions") return send(env, chat_id, "📍 اختر المنطقة:", {inline_keyboard:[...Array.from({length:Math.ceil(REGIONS.length/3)},(_,i)=>REGIONS.slice(i*3,i*3+3).map(r=>btn(r,"doc:"+r))),[btn("🏠 القائمة","menu")]]});
   if (data.startsWith("doc:")) return doDoctors(env, chat_id, data.slice(4));
+  if (["mega","games2","download","comments","chansearch","adhkar","daily"].includes(data)) return doMega(env, chat_id, data);
   if (data === "tools") return send(env, chat_id, "🧰 أدوات سكندر الذكية\n\n> اختر أداة، وكل رد يأتيك بأقسام وإيموجي ونقاط داخل اقتباسات قابلة للطي.", toolsMenu());
   if (data === "case") return doCase(env, chat_id);
   if (["search", "ask", "summary", "translate", "plan", "tree", "osce", "drug", "mnemonic", "abbrev", "why", "compare", "studio", "cards", "scholar", "anatomy"].includes(data)) return promptUser(env, chat_id, data);
@@ -877,6 +898,9 @@ async function handleMessage(env, msg) {
 
   if (/^\/(start|menu)(@|\s|$)/.test(text) || text === "🏠 القائمة الرئيسية") return showHome(env, chat_id, msg.from?.first_name || "");
   if (replyText.startsWith("🔎 اكتب اسم الدرس")) return doSearch(env, chat_id, text);
+  if (replyText.startsWith("⬇️ الصق رابط")) return send(env,chat_id,"⬇️ رابطك:\n"+text+"\n\n> افتحه في المنصة لتلخيصه وشرحه، وللتحميل المباشر استخدم زر فتح الرابط.",{inline_keyboard:[[urlBtn("فتح الرابط",text.startsWith("http")?text:"https://"+text)],[appBtn()]]});
+  if (replyText.startsWith("🔎 اكتب كلمة للبحث عن قنوات")) return send(env,chat_id,"🔎 قنوات عن «"+text+"»:\n\n> ابحث في تلجرام بهذه الكلمة وستظهر القنوات والمجموعات، وجرّب أيضاً: "+text+" تعليم / "+text+" يمن",{inline_keyboard:[[btn("🌍 العالمي","mega"),btn("🏠 القائمة","menu")]]});
+  if (replyText.startsWith("🌦 اكتب اسم مدينة")) {const w=await fetch("https://wttr.in/"+encodeURIComponent(text)+"?format=%C+%t").then(r=>r.text()).catch(()=>"");return send(env,chat_id,"🌦 "+text+": "+(w||"تعذر جلب الطقس الآن"),{inline_keyboard:[[btn("🌍 العالمي","mega"),btn("🏠 القائمة","menu")]]})}
   if (replyText.startsWith("🤖 اكتب سؤالك")) return doAsk(env, chat_id, text);
   if (replyText.startsWith("📝 الصق النص")) return doSummary(env, chat_id, text);
   if (replyText.startsWith("🌐 اكتب النص")) return doTranslate(env, chat_id, text);
@@ -1025,7 +1049,7 @@ export default {
         cmds: cmds.ok,
         desc: desc.ok,
         short: short.ok,
-        version: "mega-images-15",
+        version: "mega-global-16",
       });
     }
 
