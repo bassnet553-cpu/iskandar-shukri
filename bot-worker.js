@@ -592,7 +592,7 @@ function megaMenu(){return{inline_keyboard:[
 [btn("🎮 ألعاب وأونو","games2","primary"),btn("⬇️ تحميل فيديو","download","success")],
 [btn("💬 تعليقات القنوات","comments","primary"),btn("🔎 بحث القنوات","chansearch","success")],
 [btn("🤲 أذكار وآيات وجبر","adhkar","primary"),btn("🌦 طقس وعملات","daily","success")],
-[btn("🩺 دليل الأطباء","doctors","primary"),btn("🎓 تعليم واختبارات","lessons","success")],
+[btn("🩺 دليل الأطباء","doctors","primary"),btn("🎓 تعليم واختبارات","lessons","success")],[btn("🤲 صدقة ومساعدات","sadaqa","primary"),btn("💊 أدوية وعلاج خيري","medicine","success")],
 [appBtn("📱 التطبيق المصغر")],[btn("🏠 القائمة","menu")]]}}
 async function doMega(env,chat_id,kind){
  if(kind==="mega")return send(env,chat_id,"🌍 بوت سكندر العالمي\n\n> كل البوتات في بوت واحد: تعليم وألعاب وتحميل وتعليقات وأذكار وأطباء وخدمات.",megaMenu());
@@ -601,6 +601,8 @@ async function doMega(env,chat_id,kind){
  if(kind==="comments")return send(env,chat_id,"💬 تعليقات القنوات\n\n> أضف سكندر مشرفاً في قناتك وفعّل التعليقات من إعدادات القناة، وسيظهر زر التعليق تحت منشوراتك. علّق باسمك أو مجهولاً من داخل مجموعة النقاش.",{inline_keyboard:[[btn("🌍 العالمي","mega"),btn("🏠 القائمة","menu")]]});
  if(kind==="chansearch")return promptUser(env,chat_id,"chansearch");
  if(kind==="adhkar"){const a=["﴿إِنَّ مَعَ الْعُسْرِ يُسْرًا﴾","﴿وَقُل رَّبِّ اشْرَحْ لِي صَدْرِي﴾","﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾","رسالة جبر: ما انكسر فيك سيجبره الله أجمل مما كان 🤲","سبحان الله وبحمده، سبحان الله العظيم"];return send(env,chat_id,"🤲 آية ورسالة جبر\n\n> "+a[Math.floor(Math.random()*a.length)],{inline_keyboard:[[btn("🤲 واحدة أخرى","adhkar")],[btn("🌍 العالمي","mega"),btn("🏠 القائمة","menu")]]})}
+ if(kind==="sadaqa")return send(env,chat_id,"🤲 صدقة ومساعدات\n\n> اكتب حاجتك أو حالة محتاج تعرفه، وسنعرضها بإذن صاحبها. الصدقة تطفئ الخطيئة كما يطفئ الماء النار.",{inline_keyboard:[[btn("🌍 العالمي","mega"),btn("🏠 القائمة","menu")]]});
+ if(kind==="medicine")return send(env,chat_id,"💊 أدوية وعلاج خيري\n\n> ابحث عن طبيب من دليل الأطباء، أو اسأل سكندر عن دواء تعليمياً. لا نبيع أدوية ولا نصف علاجاً شخصياً.",{inline_keyboard:[[btn("🩺 دليل الأطباء","doctors")],[btn("🌍 العالمي","mega"),btn("🏠 القائمة","menu")]]});
  if(kind==="daily")return promptUser(env,chat_id,"daily");
 }
 
@@ -816,7 +818,7 @@ async function handleCallback(env, cb) {
   if (data === "docsearch") return promptUser(env, chat_id, "docsearch");
   if (data === "docregions") return send(env, chat_id, "📍 اختر المنطقة:", {inline_keyboard:[...Array.from({length:Math.ceil(REGIONS.length/3)},(_,i)=>REGIONS.slice(i*3,i*3+3).map(r=>btn(r,"doc:"+r))),[btn("🏠 القائمة","menu")]]});
   if (data.startsWith("doc:")) return doDoctors(env, chat_id, data.slice(4));
-  if (["mega","games2","download","comments","chansearch","adhkar","daily"].includes(data)) return doMega(env, chat_id, data);
+  if (["mega","games2","download","comments","chansearch","adhkar","daily","sadaqa","medicine"].includes(data)) return doMega(env, chat_id, data);
   if (data === "tools") return send(env, chat_id, "🧰 أدوات سكندر الذكية\n\n> اختر أداة، وكل رد يأتيك بأقسام وإيموجي ونقاط داخل اقتباسات قابلة للطي.", toolsMenu());
   if (data === "case") return doCase(env, chat_id);
   if (["search", "ask", "summary", "translate", "plan", "tree", "osce", "drug", "mnemonic", "abbrev", "why", "compare", "studio", "cards", "scholar", "anatomy"].includes(data)) return promptUser(env, chat_id, data);
@@ -1049,7 +1051,7 @@ export default {
         cmds: cmds.ok,
         desc: desc.ok,
         short: short.ok,
-        version: "mega-polite-17",
+        version: "mega-charity-18",
       });
     }
 
