@@ -197,6 +197,24 @@ async function typing(env, chat_id) {
   await tg(env, "sendChatAction", { chat_id, action: "typing" }).catch(() => {});
 }
 
+async function react(env, msg) {
+  const t = String(msg.text || msg.caption || "");
+  let emoji = "🔥";
+  if (/شكر|احبك|حب|قلب|❤/u.test(t)) emoji = "❤️";
+  else if (/اختبار|سؤال|quiz/i.test(t)) emoji = "✍️";
+  else if (/مخطط|شجري|خريطة/u.test(t)) emoji = "🌳";
+  else if (/مختبر|تجربة|lab/i.test(t)) emoji = "🧪";
+  else if (/لخص|ملخص|ترجم/u.test(t)) emoji = "📝";
+  else if (msg.document || msg.photo || msg.voice || msg.audio || msg.video) emoji = "📎";
+  else if (/^(?:\/start|\/menu|ابدأ|القائمة)/u.test(t)) emoji = "🎓";
+  await tg(env, "setMessageReaction", {
+    chat_id: msg.chat.id,
+    message_id: msg.message_id,
+    reaction: [{ type: "emoji", emoji }],
+    is_big: false,
+  }).catch(() => {});
+}
+
 async function promptUser(env, chat_id, kind) {
   const prompts = {
     search: "🔎 اكتب اسم الدرس أو الموضوع الذي تريد البحث عنه وشرحه:",
@@ -798,6 +816,7 @@ async function handleCallback(env, cb) {
 }
 
 async function handleMessage(env, msg) {
+  await react(env, msg);
   const chat_id = msg.chat.id;
   const text = cleanText(msg.text || msg.caption || "");
   const replyText = msg.reply_to_message?.text || "";
@@ -952,7 +971,7 @@ export default {
         cmds: cmds.ok,
         desc: desc.ok,
         short: short.ok,
-        version: "deep-color-8",
+        version: "deep-color-react-9",
       });
     }
 
