@@ -58,12 +58,12 @@ async function ai(prompt, timeoutMs = 45000) {
       const r = await fetch(AI_PROXY, {
         method: "POST",
         headers: { "Content-Type": "application/json", Origin: PLATFORM },
-        body: JSON.stringify({ prompt: prompt.slice(0, 11000) }),
+        body: JSON.stringify({ prompt: prompt.slice(0, 19000) }),
         signal: ctrl.signal,
       });
       const d = await r.json().catch(() => ({}));
       const text = (d.text || "").trim();
-      if (text.length > 20) return text;
+      if (text.length > 20) return text.replace(/^#{1,6}\s*/gm,"").replace(/\*\*/g,"");
     } catch {} finally { clearTimeout(timer); }
   }
   return "";
@@ -1023,7 +1023,7 @@ export default {
         cmds: cmds.ok,
         desc: desc.ok,
         short: short.ok,
-        version: "strong-fixed-13",
+        version: "mega-smart-14",
       });
     }
 
