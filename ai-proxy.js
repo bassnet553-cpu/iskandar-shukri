@@ -108,17 +108,17 @@ export default {
       "Access-Control-Allow-Headers": "Content-Type",
     };
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
-    if (request.method !== "POST") return json({ ok: true, service: "iskandar-ai", providers: ["groq", "gemini", "openrouter", "cloudflare-ai"] }, 200, cors);
+    if (request.method !== "POST") return json({ ok: true, service: "iskandar-ai", providers: ["openrouter", "gemini", "cloudflare-ai", "groq"] }, 200, cors);
     let body;
     try { body = await request.json(); } catch { return json({ error: "طلب غير صالح" }, 400, cors); }
     const prompt = String(body.prompt || "").slice(0, MAX_CHARS);
     if (!prompt.trim()) return json({ error: "النص فارغ" }, 400, cors);
 
     const providers = [
-      ["groq", tryGroq],
-      ["gemini", tryGemini],
       ["openrouter", tryOpenRouter],
+      ["gemini", tryGemini],
       ["cloudflare-ai", tryCloudflareAI],
+      ["groq", tryGroq],
     ];
     for (const [name, fn] of providers) {
       const text = await fn(env, prompt).catch(() => "");
