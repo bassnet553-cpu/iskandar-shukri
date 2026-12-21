@@ -50,24 +50,25 @@ async function tg(env, method, payload) {
 }
 
 async function ai(prompt, timeoutMs = 45000) {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-  try {
-    const r = await fetch(AI_PROXY, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt: prompt.slice(0, 11000) }),
-      signal: ctrl.signal,
-    });
-    const d = await r.json().catch(() => ({}));
-    return (d.text || "").trim();
-  } finally {
-    clearTimeout(timer);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const r = await fetch(AI_PROXY, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Origin: PLATFORM },
+        body: JSON.stringify({ prompt: prompt.slice(0, 11000) }),
+        signal: ctrl.signal,
+      });
+      const d = await r.json().catch(() => ({}));
+      const text = (d.text || "").trim();
+      if (text.length > 20) return text;
+    } catch {} finally { clearTimeout(timer); }
   }
+  return "";
 }
 
-const STYLES = ["primary", "success", "danger"];
-const styleFor = (text) => STYLES[[...String(text)].reduce((a, c) => a + c.codePointAt(0), 0) % 3];
+const styleFor = (text) => /حذف|إلغاء|خطر/.test(text) ? "danger" : ([...String(text)].reduce((a,c)=>a+c.codePointAt(0),0)%2 ? "success" : "primary");
 const btn = (text, callback_data, style) => ({ text, callback_data, style: style || styleFor(text) });
 const urlBtn = (text, url) => ({ text, url, style: "primary" });
 const appBtn = (text = "🚀 افتح المنصة") => ({ text, web_app: { url: PLATFORM }, style: "success" });
@@ -77,10 +78,10 @@ function mainMenu() {
     inline_keyboard: [
       [btn("🔎 ابحث واشرح بعمق", "search", "primary")],
       [btn("🤖 اسأل سكندر", "ask", "success"), btn("📚 دروس جاهزة", "lessons", "primary")],
-      [btn("🧪 المختبر 3D", "lab", "danger"), btn("🧰 أدوات ذكية وأقوى", "tools", "success")],
-      [btn("✏️ اختبار من الدرس", "quiz", "primary"), btn("🎮 سباق المعرفة", "game", "danger")],
+      [btn("🧪 المختبر 3D", "lab", "primary"), btn("🧰 أدوات ذكية وأقوى", "tools", "success")],
+      [btn("✏️ اختبار من الدرس", "quiz", "primary"), btn("🎮 سباق المعرفة", "game", "success")],
       [btn("📝 لخّص نصاً", "summary", "success"), btn("🌳 مخطط شجري", "tree", "primary")],
-      [btn("🌐 ترجم", "translate", "danger"), btn("📅 جدول مذاكرة", "plan", "success")],
+      [btn("🌐 ترجم", "translate", "primary"), btn("📅 جدول مذاكرة", "plan", "success")],
       [appBtn("🚀 افتح المنصة كاملة")],
       [btn("❓ المساعدة", "help", "primary")],
     ],
@@ -243,7 +244,16 @@ async function promptUser(env, chat_id, kind) {
 }
 
 function cleanText(s) {
-  return String(s || "").replace(/\s+/g, " ").trim();
+  return String(s || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/={2,}\s*[^=]{1,80}?\s*={2,}/g, " ")
+    .replace(/\[\d+\]/g, " ")
+    .replace(/\s+/g, " ").trim();
+}
+function normalizeQuery(q) {
+  let t = cleanText(q).replace(/^(ما هو|ماهو|ما هي|ماهي|ما|عرّف|عرف)\s+/u, "").trim();
+  const syn = { "الانيميا منجليا": "داء الخلايا المنجلية", "الأنيميا المنجلية": "داء الخلايا المنجلية", "انيميا منجلية": "داء الخلايا المنجلية", "الانيميا المنجلية": "داء الخلايا المنجلية" };
+  return syn[t] || syn[t.replace(/[إأ]/g,"ا")] || t;
 }
 
 function firstSentences(text, max = 900) {
@@ -287,7 +297,8 @@ async function wikiSearch(lang, query, host = "wikipedia") {
     }));
 }
 
-async function searchSources(query) {
+async function searchSources(rawQuery) {
+  const query = normalizeQuery(rawQuery);
   const jobs = [
     wikiSearch("ar", query, "wikipedia").catch(() => []),
     wikiSearch("en", query, "wikipedia").catch(() => []),
@@ -461,7 +472,7 @@ function fallbackTopicQuiz(env, chat_id, page) {
   const sentence = sentences.find((x) => /\d/.test(x)) || sentences[0] || firstSentences(page.extract, 220);
   const words = sentence.match(/[\u0600-\u06FF]{5,}/g) || [];
   const answer = words.sort((a, b) => b.length - a.length)[0] || page.title.split(" ")[0];
-  const distractors = [...new Set((cleanText(page.extract).match(/[\u0600-\u06FF]{5,}/g) || []).filter((w) => normalizeAr(w) !== normalizeAr(answer)))].slice(0, 3);
+  const distractors = [...new Map((cleanText(page.extract).match(/[\u0600-\u06FF]{5,}/g) || []).filter((w) => normalizeAr(w) !== normalizeAr(answer)).map(w=>[normalizeAr(w),w])).values()].slice(0, 3);
   while (distractors.length < 3) distractors.push(["الماء", "الطاقة", "الخلية"][distractors.length]);
   const options = [answer, ...distractors].sort(() => 0.5 - Math.random());
   const blanked = sentence.replace(answer, "_____");
@@ -583,7 +594,7 @@ async function doTool(env, chat_id, kind, input) {
     compare: `قارن بين الطرفين التاليين تعليمياً دون جدول Markdown خام: أوجه التشابه، الفروق الحاسمة، علامات التمييز، وأخطاء شائعة، ونسّق بأقسام إيموجي ونقاط: ${input}`,
   };
   const answer = await ai(`أنت سكندر، رفيق تعليمي عربي دقيق. ${instructions[kind] || instructions.why}`).catch(() => "");
-  return send(env, chat_id, answer || "تعذرت الأداة الآن بسبب ضغط النموذج، جرّب بعد قليل أو افتح المنصة.", {
+  return send(env, chat_id, answer || "تعذرت الأداة الآن بعد محاولتين، جرّب بعد قليل أو افتح المنصة حيث تعمل الأدوات كاملة.", {
     inline_keyboard: [[btn("🧰 أدوات أخرى", "tools"), btn("🏠 القائمة", "menu")], [appBtn()]],
   });
 }
@@ -612,7 +623,7 @@ async function doAsk(env, chat_id, question) {
     return sendLong(env, chat_id, refs.length ? `${answer}\n\n📚 المراجع:\n${refs.join("\n")}` : answer, {
       inline_keyboard: [
         [btn("🔎 ابحث في المصادر", "search", "primary"), btn("✏️ اختبرني", "quiz", "success")],
-        [appBtn(), btn("🏠 القائمة", "menu", "danger")],
+        [appBtn(), btn("🏠 القائمة", "menu", "success")],
       ],
     });
   }
@@ -624,7 +635,8 @@ async function doSummary(env, chat_id, text) {
   const answer = await ai(
     `لخّص النص التالي للطالب بالعربية من النص فقط، ونسّق الرد لتلجرام: أقسام 📝 الفكرة العامة، 📌 أهم النقاط، 🧠 المصطلحات المهمة، ✅ الخلاصة؛ تحت كل قسم نقاط • وعناوين فرعية ▪️، وسيحوّلها البوت إلى اقتباسات قابلة للطي. لا تضف معلومات خارج النص ولا جداول.\n\n${text.slice(0, 9000)}`
   ).catch(() => "");
-  return sendLong(env, chat_id, answer || `📝 ملخص سريع:\n\n${firstSentences(text, 1800)}`, {
+  const fallbackSummary = (() => { const ss = cleanText(text).split(/(?<=[.!؟])\s+/).filter(x=>x.length>25); const pick = ss.filter((_,i)=>i%Math.max(1,Math.floor(ss.length/6||1))===0).slice(0,6); return `📝 ملخص سريع:\n\n📌 أهم النقاط:\n${pick.map(x=>`• ${firstSentences(x,260)}`).join("\n")}`; })();
+  return sendLong(env, chat_id, answer && answer.length < text.length ? answer : fallbackSummary, {
     inline_keyboard: [[btn("✏️ اختبار سريع", "quiz"), appBtn()], [btn("🏠 القائمة", "menu")]],
   });
 }
@@ -635,7 +647,7 @@ function fallbackTree(title, text) {
   for (let i = 0; i < sentences.length; i += 3) branches.push(sentences.slice(i, i + 3));
   let out = `🌳 ${title}\n`;
   branches.forEach((branch, i) => {
-    out += `${i === branches.length - 1 ? "└─" : "├─"} فرع ${i + 1}\n`;
+    out += `${i === branches.length - 1 ? "└─" : "├─"} ${["📌 التعريف والفكرة","🧬 الأسباب والآلية","⚠️ الخصائص والأعراض","🔬 الأدلة والتشخيص","💊 التطبيقات والعلاج","🎯 نقاط ذهبية"][i] || "📌 نقاط مهمة"}\n`;
     branch.forEach((s, j) => {
       out += `${i === branches.length - 1 ? "   " : "│  "}${j === branch.length - 1 ? "└─" : "├─"} ${firstSentences(s, 150)}\n`;
     });
@@ -758,11 +770,11 @@ async function handleCallback(env, cb) {
   await tg(env, "answerCallbackQuery", { callback_query_id: cb.id }).catch(() => {});
   if (!chat_id) return;
 
-  if (data === "menu") return edit(env, chat_id, message_id, "ماذا تريد أن نفعل الآن؟ 👇", mainMenu());
-  if (data === "tools") return edit(env, chat_id, message_id, "🧰 أدوات سكندر الذكية\n\n> اختر أداة، وكل رد يأتيك بأقسام وإيموجي ونقاط داخل اقتباسات قابلة للطي.", toolsMenu());
+  if (data === "menu") return send(env, chat_id, "ماذا تريد أن نفعل الآن؟ 👇", mainMenu());
+  if (data === "tools") return send(env, chat_id, "🧰 أدوات سكندر الذكية\n\n> اختر أداة، وكل رد يأتيك بأقسام وإيموجي ونقاط داخل اقتباسات قابلة للطي.", toolsMenu());
   if (data === "case") return doCase(env, chat_id);
   if (["search", "ask", "summary", "translate", "plan", "tree", "osce", "drug", "mnemonic", "abbrev", "why", "compare", "studio", "cards", "scholar", "anatomy"].includes(data)) return promptUser(env, chat_id, data);
-  if (data === "lessons") return edit(env, chat_id, message_id, "📚 اختر المادة، ثم الدرس، وسأبحث عنه وأشرحه بالمصادر:", lessonsMenu());
+  if (data === "lessons") return send(env, chat_id, "📚 اختر المادة، ثم الدرس، وسأبحث عنه وأشرحه بالمصادر:", lessonsMenu());
   if (data.startsWith("cat:")) {
     const i = Number(data.split(":")[1]);
     return edit(env, chat_id, message_id, `${TOPICS[i][0]}\nاختر درساً:`, categoryMenu(i));
@@ -838,6 +850,7 @@ async function handleMessage(env, msg) {
   }
   if (!text) return showHome(env, chat_id, msg.from?.first_name || "");
 
+  if (/^\/(start|menu)(@|\s|$)/.test(text) || text === "🏠 القائمة الرئيسية") return showHome(env, chat_id, msg.from?.first_name || "");
   if (replyText.startsWith("🔎 اكتب اسم الدرس")) return doSearch(env, chat_id, text);
   if (replyText.startsWith("🤖 اكتب سؤالك")) return doAsk(env, chat_id, text);
   if (replyText.startsWith("📝 الصق النص")) return doSummary(env, chat_id, text);
@@ -985,7 +998,7 @@ export default {
         cmds: cmds.ok,
         desc: desc.ok,
         short: short.ok,
-        version: "studio-cards-anatomy-10",
+        version: "strong-fixed-11",
       });
     }
 
