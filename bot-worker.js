@@ -377,7 +377,7 @@ async function lessonImages(title, seedImage = "") {
 }
 
 async function sendLessonImages(env, chat_id, title, seedImage = "") {
-  const aiImg = `https://image.pollinations.ai/prompt/${encodeURIComponent("clean educational scientific diagram illustration about "+title+", labeled parts, bright colors, textbook style")}?width=1024&height=768&nologo=true`;
+  const aiImg = `https://image.pollinations.ai/prompt/${encodeURIComponent("clean educational scientific diagram illustration about "+title+", labeled parts, bright colors, textbook style, nano banana quality")}?width=1024&height=768&nologo=true&model=flux`;
   await tg(env,"sendPhoto",{chat_id,photo:aiImg,caption:`🎨 رسم توضيحي مولّد لدرس: ${title}`}).catch(()=>{});
   const urls = await lessonImages(title, seedImage).catch(() => []);
   if (!urls.length) return null;
