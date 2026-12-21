@@ -58,7 +58,7 @@ async function tryGemini(env, prompt) {
 
 async function tryOpenRouter(env, prompt) {
   if (!env.OPENROUTER_API_KEY) return "";
-  for (const model of ["openrouter/free", "google/gemma-4-31b-it:free", "nvidia/nemotron-3-ultra-550b-a55b:free"]) {
+  for (const model of ["openrouter/free", "google/gemma-4-31b-it:free", "nvidia/nemotron-3-ultra-550b-a55b:free", "deepseek/deepseek-r1:free", "qwen/qwen3-235b-a22b:free", "meta-llama/llama-3.3-70b-instruct:free"]) {
     try {
       const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
@@ -108,21 +108,34 @@ export default {
       "Access-Control-Allow-Headers": "Content-Type",
     };
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
-    if (request.method !== "POST") return json({ ok: true, service: "iskandar-ai", providers: ["openrouter", "gemini", "cloudflare-ai", "groq"] }, 200, cors);
+    if (request.method !== "POST") return json({ ok: true, service: "iskandar-ai", providers: ["gemini", "openrouter", "cloudflare-ai", "groq"], mode: "parallel-race" }, 200, cors);
     let body;
     try { body = await request.json(); } catch { return json({ error: "طلب غير صالح" }, 400, cors); }
     const prompt = String(body.prompt || "").slice(0, MAX_CHARS);
     if (!prompt.trim()) return json({ error: "النص فارغ" }, 400, cors);
 
+    const fullPrompt = "أنت سكندر، رفيق تعليمي عربي دقيق. التزم بالمصادر والنص المرفق إن وجد، لا تخترع حقائق، وإن لم تعرف قل ذلك صراحة. رتّب الإجابة بأقسام ونقاط واضحة.\n\n" + prompt;
     const providers = [
-      ["openrouter", tryOpenRouter],
       ["gemini", tryGemini],
+      ["openrouter", tryOpenRouter],
       ["cloudflare-ai", tryCloudflareAI],
       ["groq", tryGroq],
     ];
+    const timed = (name, fn, ms) => Promise.race([
+      fn(env, fullPrompt).then((text) => (text && text.length > 20 ? { text, provider: name } : Promise.reject(new Error("empty")))),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms)),
+    ]);
+    // سباق متوازٍ: أول نموذج يرد رداً صالحاً يكفي، فلا توقف المنصة على نموذج بطيء
+    try {
+      const winner = await Promise.any(providers.map(([name, fn]) => timed(name, fn, 35000)));
+      return json(winner, 200, cors);
+    } catch {}
+    // محاولة أخيرة متسلسلة بمهلة أطول
     for (const [name, fn] of providers) {
-      const text = await fn(env, prompt).catch(() => "");
-      if (text) return json({ text, provider: name }, 200, cors);
+      try {
+        const winner = await timed(name, fn, 60000);
+        return json(winner, 200, cors);
+      } catch {}
     }
     return json({ error: "تعذر الرد من النماذج الآن، حاول بعد قليل" }, 502, cors);
   },
