@@ -8,9 +8,9 @@ const esc=s=>String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>
 function menu(){return {inline_keyboard:[[btn("🔎 ابحث بالاسم أو التخصص أو المنطقة","search","success")],...Array.from({length:Math.ceil(SPEC.length/2)},(_,i)=>SPEC.slice(i*2,i*2+2).map(x=>btn(x[0],"doc:"+x[1]))),[btn("📍 حسب المنطقة","regions","success")]]}}
 async function send(env,id,text,markup=menu()){const parts=[];let t=text;while(t.length>3800){let cut=t.lastIndexOf("\n",3800);if(cut<500)cut=3800;parts.push(t.slice(0,cut));t=t.slice(cut)}parts.push(t);let r;for(let i=0;i<parts.length;i++)r=await tg(env,"sendMessage",{chat_id:id,text:esc(parts[i]),parse_mode:"HTML",reply_markup:i===parts.length-1?markup:undefined,disable_web_page_preview:true});return r}
 const norm=t=>String(t||"").replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").toLowerCase();
-async function search(env,id,q){const terms=norm(q).split(/\s+/).filter(Boolean);const hits=DOCTORS.filter(d=>{const n=norm(d);return terms.every(t=>{try{return new RegExp(t).test(n)}catch{return n.includes(t)}})}).slice(0,8);
+async function search(env,id,q){const terms=norm(q).split(/\s+/).filter(Boolean);const all=DOCTORS.filter(d=>{const n=norm(d);return terms.every(t=>{try{return new RegExp(t).test(n)}catch{return n.includes(t)}})});const start=all.length>8?Math.floor(Math.random()*(all.length-7)):0;const hits=all.slice(start,start+8);
  if(!hits.length)return send(env,id,`🩺 لم أجد نتائج عن «${q}». جرّب: عظام، دم، باطنية، ذمار، صنعاء.`);
- return send(env,id,`🩺 دليل الأطباء الخيري — «${q}» (${hits.length})\n\n`+hits.join("\n\n────────\n\n")+`\n\nالمصدر: قناة منصة أطباء اليمن @yemdoct. الأرقام قد تتغير، اتصل قبل الذهاب.`)}
+ return send(env,id,`🩺 دليل الأطباء الخيري — «${q}» (${all.length} نتيجة، أعرض ${hits.length})\n\n`+hits.join("\n\n────────\n\n")+`\n\nالمصدر: قناة منصة أطباء اليمن @yemdoct. الأرقام قد تتغير، اتصل قبل الذهاب.`)}
 export default {async fetch(req,env){const url=new URL(req.url);
  if(url.pathname==="/setup"){const hook=await tg(env,"setWebhook",{url:url.origin+"/webhook",allowed_updates:["message","callback_query"]});
   const cmds=await tg(env,"setMyCommands",{commands:[{command:"start",description:"دليل الأطباء الخيري"},{command:"search",description:"ابحث عن طبيب"}]});
