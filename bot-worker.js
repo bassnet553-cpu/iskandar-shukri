@@ -596,7 +596,8 @@ async function doTool(env, chat_id, kind, input) {
     anatomy: `اشرح العضو/الجهاز التالي كتشريح تفاعلي تعليمي: 🫀 الموقع، 🧩 الأجزاء طبقة طبقة، 🔄 الوظيفة، 🩸 التروية/التعصيب إن وجد، ⚠️ أمراض شائعة، 📌 نقاط امتحانية، واختم بسؤال تحقق: ${input}`,
     compare: `قارن بين الطرفين التاليين تعليمياً دون جدول Markdown خام: أوجه التشابه، الفروق الحاسمة، علامات التمييز، وأخطاء شائعة، ونسّق بأقسام إيموجي ونقاط: ${input}`,
   };
-  const answer = await ai(`أنت سكندر، رفيق تعليمي عربي دقيق. ${instructions[kind] || instructions.why}`).catch(() => "");
+  let answer = await ai(`أنت سكندر، رفيق تعليمي عربي دقيق. ${instructions[kind] || instructions.why}`).catch(() => "");
+  if(!answer && kind==="cards"){const parts=input.split(/[،,:؛\n]/).map(x=>x.trim()).filter(x=>x.length>2);answer="🃏 فلاش كاردز:\n\n"+parts.slice(0,10).map((x,i)=>`${i+1}. ❓ ما المقصود بـ«${x}»؟\n   💡 راجعها في درسك واكتب تعريفها بكلماتك.`).join("\n\n")}
   return send(env, chat_id, answer || "تعذرت الأداة الآن بعد محاولتين، جرّب بعد قليل أو افتح المنصة حيث تعمل الأدوات كاملة.", {
     inline_keyboard: [[btn("🧰 أدوات أخرى", "tools"), btn("🏠 القائمة", "menu")], [appBtn()]],
   });
@@ -630,7 +631,7 @@ async function doAsk(env, chat_id, question) {
       ],
     });
   }
-  return doSearch(env, chat_id, question);
+  return send(env,chat_id,"تعذر توليد إجابة الآن، جرّب بعد قليل أو افتح المنصة.",{inline_keyboard:[[btn("🔎 ابحث في المصادر","search","primary")],[appBtn(),btn("🏠 القائمة","menu")]]});
 }
 
 async function doSummary(env, chat_id, text) {
@@ -638,7 +639,7 @@ async function doSummary(env, chat_id, text) {
   const answer = await ai(
     `لخّص النص التالي للطالب بالعربية من النص فقط، ونسّق الرد لتلجرام: أقسام 📝 الفكرة العامة، 📌 أهم النقاط، 🧠 المصطلحات المهمة، ✅ الخلاصة؛ تحت كل قسم نقاط • وعناوين فرعية ▪️، وسيحوّلها البوت إلى اقتباسات قابلة للطي. لا تضف معلومات خارج النص ولا جداول.\n\n${text.slice(0, 9000)}`
   ).catch(() => "");
-  const fallbackSummary = (() => { const ss = cleanText(text).split(/(?<=[.!؟])\s+/).filter(x=>x.length>25); const pick = ss.filter((_,i)=>i%Math.max(1,Math.floor(ss.length/6||1))===0).slice(0,6); return `📝 ملخص سريع:\n\n📌 أهم النقاط:\n${pick.map(x=>`• ${firstSentences(x,260)}`).join("\n")}`; })();
+  const fallbackSummary = (() => { const ss = cleanText(text).split(/(?<=[.!؟])\s+/).filter(x=>x.length>25); const pick = ss.filter((_,i)=>i%Math.max(1,Math.floor(ss.length/6||1))===0).slice(0,6); return `📝 ملخص سريع:\n\n📌 أهم النقاط:\n${pick.map(x=>`• ${firstSentences(x,110)}`).join("\n")}`; })();
   return sendLong(env, chat_id, answer && answer.length < text.length ? answer : fallbackSummary, {
     inline_keyboard: [[btn("✏️ اختبار سريع", "quiz"), appBtn()], [btn("🏠 القائمة", "menu")]],
   });
@@ -1022,7 +1023,7 @@ export default {
         cmds: cmds.ok,
         desc: desc.ok,
         short: short.ok,
-        version: "doctors-charity-12",
+        version: "strong-fixed-13",
       });
     }
 
