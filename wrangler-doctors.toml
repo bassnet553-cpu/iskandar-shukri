@@ -6,3 +6,6 @@ workers_dev = true
 [[kv_namespaces]]
 binding = "DOCTORS_KV"
 id = "c362c57b13c647e0a9d1ce06ac18fbc9"
+
+[vars]
+OWNER_USERNAME = "p998l"
