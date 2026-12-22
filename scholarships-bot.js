@@ -16,6 +16,8 @@ async function answer(env,id,q){
 }
 export default{async fetch(req,env){
  const url=new URL(req.url);
+ if(url.pathname==="/stop"){await tg(env,"deleteWebhook",{drop_pending_updates:true});return Response.json({ok:true,stopped:true})}
+ return new Response("ok");
  if(url.pathname==="/setup"){const me=await tg(env,"getMe",{});await tg(env,"setWebhook",{url:url.origin+"/hook"});await tg(env,"setMyCommands",{commands:[{command:"start",description:"القائمة"},{command:"latest",description:"أحدث المنح"}]});await tg(env,"setMyDescription",{description:"مِنَحك هُنا 🎓 منح داخلية وخارجية للطلاب، بحث ونماذج اختبارات قبول"});return Response.json({ok:true,bot:me.result?.username,posts:POSTS.length})}
  if(req.method!=="POST")return new Response("منحك هنا 🎓");
  const u=await req.json().catch(()=>({}));
