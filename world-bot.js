@@ -1,5 +1,5 @@
 // سكندر العالم — أقسام داخلية عاملة داخل البوت نفسه
-const VERSION = "world-internal-3";
+const VERSION = "world-internal-4";
 const STORE_HOSTS = new Set(["play.google.com","apps.apple.com","itunes.apple.com","appgallery.huawei.com","galaxystore.samsung.com","apps.microsoft.com"]);
 const APP_EXT = [".apk",".apks",".xapk",".aab",".ipa"];
 const DANGER_EXT = [".exe",".msi",".bat",".cmd",".sh",".ps1",".jar",".scr",".com",".dll",".vbs",".js"];
@@ -35,7 +35,9 @@ const HOME=[[{text:"🩺 دليل الأطباء",callback_data:"sec:doctors"},{
 [{text:"🏪 المتجر",callback_data:"sec:store"},{text:"💼 سكندر الأعمال",callback_data:"sec:business"}],
 [{text:"📣 التسويق",callback_data:"sec:marketing"},{text:"📡 البث",callback_data:"sec:broadcast"}],
 [{text:"🏙 المدينة والطقس",callback_data:"sec:city"},{text:"🎮 الألعاب",callback_data:"sec:games"}],
-[{text:"🎬 تحميل فيديو (قيد البناء)",callback_data:"sec:video"}]];
+[{text:"🎬 تحميل فيديو (قيد البناء)",callback_data:"sec:video"},{text:"🌿 آيات وجبر",callback_data:"sec:jabr"}],
+[{text:"🧰 أدوات",callback_data:"sec:tools"},{text:"💬 مولد تعليقات",callback_data:"sec:comments"}],
+[{text:"🌐 افتح التطبيق المصغر",web_app:{url:"https://iskandar-world.bassnet553.workers.dev/miniapp"}}]];
 const HOME_TEXT="🌍 <b>سكندر العالم</b>\n\nكل الأقسام هنا داخل البوت نفسه، اختر قسماً أو الصق رابط تطبيق مباشرة.";
 const BACK=[[{text:"🏠 الرئيسية",callback_data:"home"}]];
 const modes=new Map(), wallets=new Map(), shops=new Map(), games=new Map();
@@ -103,6 +105,9 @@ const SECTIONS={
  city:["🏙 <b>المدينة والطقس</b>\nاكتب اسم مدينة، مثل: صنعاء، عدن، تعز.","city"],
  games:["🎮 <b>الألعاب</b>\nخمّن رقماً من 1 إلى 20: اكتب الرقم. أو اضغط النرد.","games"],
  video:["🎬 تحميل الفيديو <b>قيد البناء</b> بعد، ما أقدر أحمّل فيديوهات الآن ولا أدّعي غير ذلك.","video"],
+ jabr:["🌿 <b>آيات وجبر</b>\nاضغط الزر لرسالة جبر جديدة.","jabr"],
+ tools:["🧰 <b>أدوات</b>\n• حاسبة: اكتب عملية مثل 12*5+3\n• كلمة سر: اكتب «كلمة سر»\n• تحويل: اكتب «10 كم ميل» أو «5 كجم رطل»","tools"],
+ comments:["💬 <b>مولد تعليقات</b>\nاكتب موضوع المنشور وأصيغ لك تعليقاً لطيفاً جاهزاً.","comments"],
 };
 async function section(env,chat,key){
  const s=SECTIONS[key];if(!s)return send(env,chat,HOME_TEXT,HOME);
@@ -111,11 +116,13 @@ async function section(env,chat,key){
  let kb=BACK;
  if(key==="wallet")kb=[[{text:"👛 عرض الرصيد",callback_data:"wallet:show"},{text:"🧹 تصفير",callback_data:"wallet:reset"}],...BACK];
  if(key==="store")kb=[[{text:"🏪 منتجاتي",callback_data:"store:list"}],...BACK];
+ if(key==="jabr")kb=[[{text:"🌿 رسالة جبر أخرى",callback_data:"jabr:next"}],...BACK];
  if(key==="games"){games.set(chat,1+Math.floor(Math.random()*20));kb=[[{text:"🎲 نرد",callback_data:"games:dice"},{text:"🔄 رقم جديد",callback_data:"sec:games"}],...BACK]}
  return send(env,chat,text,kb);
 }
 async function handleMessage(env,msg){
  const chat=msg.chat.id,text=(msg.text||"").trim();
+ if(msg.web_app_data&&msg.web_app_data.data)return section(env,chat,msg.web_app_data.data);
  if(/^\/(start|menu)(@\w+)?$/.test(text)){modes.delete(chat);return send(env,chat,HOME_TEXT,HOME)}
  const m=text.match(/https?:\/\/\S+/);
  if(m){
@@ -162,6 +169,14 @@ async function handleMessage(env,msg){
   if(n===target){games.delete(chat);return send(env,chat,"🎉 صح! خمّنت الرقم. اضغط الألعاب لجولة جديدة.",BACK)}
   return send(env,chat,n<target?"⬆️ أكبر من كذا":"⬇️ أصغر من كذا",BACK);
  }
+ if(mode==="comments")return send(env,chat,`💬 تعليق جاهز عن «${esc(text)}»:\nما شاء الله، موضوع جميل ومفيد، بارك الله فيك وجزاك خيراً 🌿`,BACK);
+ if(mode==="tools"){
+  if(text.includes("كلمة سر")){const c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#";let pw="";const a=new Uint8Array(16);crypto.getRandomValues(a);for(const x of a)pw+=c[x%c.length];return send(env,chat,`🔐 كلمة سر قوية:\n<code>${pw}</code>\nاحفظها في مكان آمن ولا تشاركها.`,BACK)}
+  const u=text.match(/^([\d.]+)\s*(كم|ميل|كجم|رطل)\s*(كم|ميل|كجم|رطل)?/);
+  if(u){const v=Number(u[1]);const conv={"كم":v*0.621371+" ميل","ميل":v*1.60934+" كم","كجم":v*2.20462+" رطل","رطل":v*0.453592+" كجم"};return send(env,chat,`🧰 ${v} ${u[2]} = ${conv[u[2]]}`,BACK)}
+  if(/^[\d\s+\-*/().]+$/.test(text)){try{const v=Function("return ("+text+")")();if(isFinite(v))return send(env,chat,`🧮 ${esc(text)} = <b>${v}</b>`,BACK)}catch{}}
+  return send(env,chat,"اكتب عملية حسابية، أو «كلمة سر»، أو «10 كم ميل».",BACK);
+ }
  return send(env,chat,HOME_TEXT,HOME);
 }
 async function handleCallback(env,q){
@@ -172,8 +187,10 @@ async function handleCallback(env,q){
  if(q.data==="wallet:show"){const w=walletOf(chat);return send(env,chat,`👛 الدخل: ${w.income}\nالمصروف: ${w.expense}\n<b>الرصيد: ${w.income-w.expense}</b>`,BACK)}
  if(q.data==="wallet:reset"){wallets.set(chat,{income:0,expense:0});return send(env,chat,"🧹 صفّرت المحفظة.",BACK)}
  if(q.data==="store:list"){const s=shops.get(chat)||[];return send(env,chat,s.length?"🏪 <b>منتجاتي</b>\n"+s.map((p,i)=>`${i+1}. ${esc(p[0])} — ${p[1]}`).join("\n"):"🏪 ما عندك منتجات بعد. أضف: منتج: الاسم - السعر",BACK)}
+ if(q.data==="jabr:next"){const msgs=["🌿 «إِنَّ مَعَ الْعُسْرِ يُسْرًا» — الشرح 6\nسيجبر الله قلبك جبراً يليق بصبرك.","🌿 «وَقُل رَّبِّ زِدْنِي عِلْمًا» — طه 114\nخطوة صغيرة اليوم خير من انتظار كبير.","🌿 «فَإِنَّ اللَّهَ مَعَ الصَّابِرِينَ» — البقرة 153\nأنت أقوى مما تظن، وربك معك."];return send(env,chat,msgs[Math.floor(Math.random()*msgs.length)],[[{text:"🌿 رسالة أخرى",callback_data:"jabr:next"}],...BACK])}
  if(q.data==="games:dice")return send(env,chat,`🎲 النرد: ${1+Math.floor(Math.random()*6)}`,BACK);
 }
+const MINIAPP=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>سكندر العالم</title><script src="https://telegram.org/js/telegram-web-app.js"></script><style>body{font-family:system-ui;background:#0b2a4a;color:#fff;margin:0;padding:20px}h1{text-align:center}button{display:block;width:100%;margin:10px 0;padding:16px;border:0;border-radius:14px;background:#1b6ac9;color:#fff;font-size:18px}</style></head><body><h1>🌍 سكندر العالم</h1><p style="text-align:center">كل الأقسام داخل البوت نفسه</p><script>const secs=[["🩺 دليل الأطباء","doctors"],["📱 تحميل تطبيق","app"],["💱 العملات","currency"],["👛 المحافظ","wallet"],["🏪 المتجر","store"],["💼 الأعمال","business"],["📣 التسويق","marketing"],["📡 البث","broadcast"],["🏙 المدينة والطقس","city"],["🎮 الألعاب","games"],["🌿 آيات وجبر","jabr"],["🧰 أدوات","tools"]];for(const [t,k] of secs){const b=document.createElement("button");b.textContent=t;b.onclick=()=>{try{Telegram.WebApp.sendData(k)}catch(e){} Telegram.WebApp.close()};document.body.appendChild(b)}Telegram.WebApp.ready()</script></body></html>`;
 const seenUpdates=new Set();
 export default{
  async fetch(req,env,ctx){
@@ -186,6 +203,7 @@ export default{
    const me=await tg(env,"getMe",{});
    return Response.json({ok:true,bot:me.result?.username,hook:hook.ok,cmds:cmds.ok,desc:desc.ok,short:short.ok,version:VERSION});
   }
+  if(url.pathname==="/miniapp")return new Response(MINIAPP,{headers:{"Content-Type":"text/html; charset=utf-8"}});
   if(url.pathname!=="/webhook"||req.method!=="POST")return new Response("سكندر العالم يعمل 🌍");
   const update=await req.json().catch(()=>({}));
   if(update.update_id!=null){
