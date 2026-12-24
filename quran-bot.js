@@ -1,6 +1,6 @@
 // بوت نشر الآيات والتحفيز والجبر — بوت مستقل يصنع منشوراته بنفسه من مخزونه الأصلي
 // لا يعيد توجيه محتوى من أي قناة. إعادة توجيه رسالة من قناة المستخدم للتعريف بالقناة فقط عند الربط.
-const VERSION="quran-poster-3";
+const VERSION="quran-poster-4";
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 async function tg(env,method,body){const r=await fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/${method}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});return r.json().catch(()=>({ok:false}))}
 async function send(env,chat_id,text,keyboard){
@@ -235,11 +235,12 @@ export default{
   const url=new URL(req.url);
   if(url.pathname==="/setup"){
    const hook=await tg(env,"setWebhook",{url:`${url.origin}/webhook`,drop_pending_updates:true});
+   const name=await tg(env,"setMyName",{name:"نور الآيات"});
    const cmds=await tg(env,"setMyCommands",{commands:[{command:"start",description:"الرئيسية"}]});
    const desc=await tg(env,"setMyDescription",{description:"منشور جديد كل 3 ساعات: آيات وتحفيز وجبر وصلاة على النبي ﷺ يصنعها البوت بنفسه دون قناة ودون توقف 🌿 ابدأ بـ /start"});
    const short=await tg(env,"setMyShortDescription",{short_description:"آيات وجبر وصلاة على النبي كل 3 ساعات دون توقف 🌿"});
    const me=await tg(env,"getMe",{});
-   return Response.json({ok:true,bot:me.result?.username,hook:hook.ok,cmds:cmds.ok,desc:desc.ok,short:short.ok,version:VERSION,kv:!!qKv(env),cron:"hourly-check",stock:{verse:qStock("verse").length,motiv:qStock("motiv").length,jabr:qStock("jabr").length,salawat:qStock("salawat").length}});
+   return Response.json({ok:true,bot:me.result?.username,hook:hook.ok,name:name.ok,cmds:cmds.ok,desc:desc.ok,short:short.ok,version:VERSION,kv:!!qKv(env),cron:"hourly-check",stock:{verse:qStock("verse").length,motiv:qStock("motiv").length,jabr:qStock("jabr").length,salawat:qStock("salawat").length}});
   }
   if(url.pathname!=="/webhook"||req.method!=="POST")return new Response("بوت نشر الآيات والجبر يعمل 🌿");
   const update=await req.json().catch(()=>({}));
