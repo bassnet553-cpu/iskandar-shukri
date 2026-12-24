@@ -1,6 +1,7 @@
 // بوت نشر الآيات والتحفيز والجبر — بوت مستقل يصنع منشوراته بنفسه من مخزونه الأصلي
 // لا يعيد توجيه محتوى من أي قناة. إعادة توجيه رسالة من قناة المستخدم للتعريف بالقناة فقط عند الربط.
-const VERSION="quran-poster-5";
+const VERSION="quran-poster-6";
+const BOT_USERNAME="IskandarNoorBot";
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 async function tg(env,method,body){const r=await fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/${method}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});return r.json().catch(()=>({ok:false}))}
 async function send(env,chat_id,text,keyboard){
@@ -103,10 +104,18 @@ async function qRegisterUser(env,userId,chatId){
 async function qChannels(env){return qGet(env,"quran:channels",[])}
 async function qChannel(env,id){return qGet(env,`quran:channel:${id}`,null)}
 async function qSaveChannel(env,c){await qPut(env,`quran:channel:${c.id}`,c);const ids=await qChannels(env);if(!ids.includes(c.id)){ids.push(c.id);await qPut(env,"quran:channels",ids)}}
+async function qDestinations(env,userId){const out=[];for(const id of await qChannels(env)){const c=await qChannel(env,id);if(c&&c.owner===userId)out.push(c)}return out}
+async function qRegisterDestination(env,chat,owner){
+ let c=await qChannel(env,chat.id);
+ if(!c)c={id:chat.id,title:chat.title||"",owner,enabled:true,interval:3,types:{verse:true,motiv:true,jabr:true,salawat:true},last:0,rot:0,kind:chat.type};
+ c.title=chat.title||c.title;c.kind=chat.type;if(owner)c.owner=owner;c.enabled=true;
+ await qSaveChannel(env,c);return c;
+}
 async function qUserChannel(env,userId){for(const id of await qChannels(env)){const c=await qChannel(env,id);if(c&&c.owner===userId){if(c.types&&c.types.salawat===undefined){c.types.salawat=true;await qSaveChannel(env,c)}return c}}return null}
 const Q_HOME_KB=[[{text:"📖 آية الآن",callback_data:"q:now:verse"},{text:"🔥 تحفيز الآن",callback_data:"q:now:motiv"}],
 [{text:"💚 جبر الآن",callback_data:"q:now:jabr"},{text:"🤍 صلاة على النبي الآن",callback_data:"q:now:salawat"}],
 [{text:"📢 قناتي",callback_data:"q:channel"},{text:"⚙️ إعدادات النشر",callback_data:"q:settings"}],
+[{text:"➕ أضفني لقناة",url:`https://t.me/${BOT_USERNAME}?startchannel=true`},{text:"➕ أضفني لمجموعة",url:`https://t.me/${BOT_USERNAME}?startgroup=true`}],
 [{text:"❓ مساعدة",callback_data:"q:help"}],...BACK];
 async function qHome(env,chat){modes.set(chat,"quran");return send(env,chat,"🌿 <b>نشر الآيات والجبر</b>\n\nآيات بمرجعها وتحفيز وجبر خاطر وصلاة على النبي ﷺ بنصوص أصلية. أرسل لك منشوراً جديداً تلقائياً كل 3 ساعات هنا دون قناة ودون توقف، وتتجدد المنشورات عندك. ربط قناة اختياري.",Q_HOME_KB)}
 async function qNow(env,chat,type){
@@ -116,7 +125,7 @@ async function qNow(env,chat,type){
 }
 async function qChannelView(env,chat,userId){
  const c=await qUserChannel(env,userId);
- if(!c)return send(env,chat,"📢 <b>قناتي</b>\n\nما ربطت قناة بعد.\n1) اجعل البوت مشرفاً في قناتك بصلاحية نشر الرسائل.\n2) أعد توجيه أي رسالة من قناتك إلى هنا.\nلن أنشر شيئاً قبل ربطك الصريح.",Q_HOME_KB);
+ if(!c)return send(env,chat,"📢 <b>قناتي ومجموعتي</b>\n\nما ربطت قناة أو مجموعة بعد.\n1) اضغط زر «أضفني لقناة» أو «أضفني لمجموعة» واجعله مشرفاً بصلاحية نشر الرسائل، وسيبدأ النشر تلقائياً كل 3 ساعات.\n2) أو أعد توجيه رسالة من قناتك إلى هنا، أو اكتب يوزرها.\nلن أنشر في أي مكان دون إضافتك وإذن مشرفيه. للإيقاف: من إعدادات النشر هنا، أو اكتب /stop داخل المجموعة/القناة.",Q_HOME_KB);
  return send(env,chat,`📢 <b>قناتي</b>\n\nالقناة: <b>${esc(c.title||c.id)}</b>\nالنشر: ${c.enabled?"مفعّل ✅":"موقوف ⏸"}\nكل: ${c.interval} ساعة\nالأنواع: ${Object.keys(Q_TYPES).filter(t=>c.types[t]).map(t=>Q_TYPES[t][1]).join("، ")||"لا شيء"}`,Q_HOME_KB);
 }
 async function qSettings(env,chat,userId){
@@ -190,6 +199,21 @@ async function qLinkByUsername(env,msg,raw){
 }
 async function handleMessage(env,msg){
  const chat=msg.chat.id,text=(msg.text||"").trim();
+ if(msg.chat.type&&msg.chat.type!=="private"){
+  if(/^\/(start|stop|on)(@\w+)?$/.test(text)){
+   const sender=msg.from&&msg.from.id;
+   const m=sender?await tg(env,"getChatMember",{chat_id:chat,user_id:sender}):null;
+   if(!["creator","administrator"].includes(m&&m.result&&m.result.status))return;
+   if(text.startsWith("/stop")){const d=await qChannel(env,chat);if(d){d.enabled=false;await qSaveChannel(env,d)}return send(env,chat,"⏸ أوقفت النشر هنا. للتشغيل اكتب /on");}
+   const me=await tg(env,"getMe",{});const bm=me&&me.result?await tg(env,"getChatMember",{chat_id:chat,user_id:me.result.id}):null;
+   if(!["creator","administrator"].includes(bm&&bm.result&&bm.result.status))return send(env,chat,"🌿 اجعلني مشرفاً بصلاحية نشر الرسائل وسيبدأ نشر الآيات والجبر هنا كل 3 ساعات.");
+   await qRegisterDestination(env,msg.chat,sender);
+   return send(env,chat,"✅ فعّلت النشر هنا: منشور جديد كل 3 ساعات (آية/تحفيز/جبر/صلاة على النبي ﷺ) دون تكرار. للإيقاف اكتب /stop");
+  }
+  return;
+ }
+ if(/^\/stop(@\w+)?$/.test(text)){const u=await qRegisterUser(env,msg.from.id,chat);u.enabled=false;await qSaveUser(env,u);return send(env,chat,"⏸ أوقفت رسائلك. للتشغيل اكتب /on أو من إعدادات النشر.",Q_HOME_KB)}
+ if(/^\/on(@\w+)?$/.test(text)){const u=await qRegisterUser(env,msg.from.id,chat);u.enabled=true;await qSaveUser(env,u);return send(env,chat,"▶️ شغّلت رسائلك: منشور جديد كل 3 ساعات.",Q_HOME_KB)}
  if(msg.from&&(!msg.chat.type||msg.chat.type==="private"))await qRegisterUser(env,msg.from.id,chat);
  if(msg.forward_from_chat)return qLink(env,msg);
  if(/^\/(start|menu)(@\w+)?$/.test(text)){modes.delete(chat);return qHome(env,chat)}
@@ -217,8 +241,9 @@ async function handleCallback(env,q){
   if(parts[1]==="channel"){modes.set(chat,"quran_link");const v=await qChannelView(env,chat,userId);
    await send(env,chat,"لربط قناة: اجعل البوت مشرفاً فيها بصلاحية النشر، ثم أعد توجيه رسالة منها إلى هنا للتعريف بها فقط، أو اكتب يوزرها مثل @mychannel. المحتوى يصنعه البوت بنفسه، لا يأخذه من أي قناة.",Q_HOME_KB);return v}
   if(parts[1]==="settings")return qSettings(env,chat,userId);
-  if(parts[1]==="help")return send(env,chat,"❓ <b>مساعدة</b>\n\n• آية/تحفيز/جبر/صلاة على النبي الآن: رسالة فورية يصنعها البوت بنفسه دون تكرار لك.\n• رسائلك: منشور جديد تلقائياً كل 3 ساعات هنا دون قناة ودون توقف، وتتجدد المنشورات عند نفاد أي نوع.\n• إعدادات النشر: إيقاف/تشغيل رسائلك، وربط قناة اختياري بفاصل وأنواع تختارها.",Q_HOME_KB);
+  if(parts[1]==="help")return send(env,chat,"❓ <b>مساعدة</b>\n\n• آية/تحفيز/جبر/صلاة على النبي الآن: رسالة فورية يصنعها البوت بنفسه دون تكرار لك.\n• رسائلك: منشور جديد تلقائياً كل 3 ساعات هنا دون قناة ودون توقف، وتتجدد المنشورات عند نفاد أي نوع.\n• إعدادات النشر: إيقاف/تشغيل رسائلك وقنواتك ومجموعاتك.\n• أضفني لقناة/مجموعة: اجعلني مشرفاً بصلاحية النشر وسيبدأ النشر كل 3 ساعات تلقائياً، و/stop داخلها يوقفه.",Q_HOME_KB);
   if(parts[1]==="utoggle"){const u=await qRegisterUser(env,userId,chat);u.enabled=!u.enabled;await qSaveUser(env,u);return qSettings(env,chat,userId)}
+  if(parts[1]==="dtoggle"){const d=await qChannel(env,Number(parts[2]));if(d&&d.owner===userId){d.enabled=!d.enabled;await qSaveChannel(env,d)}return qSettings(env,chat,userId)}
   const c=await qUserChannel(env,userId);
   if(!c)return qSettings(env,chat,userId);
   if(parts[1]==="toggle")c.enabled=!c.enabled;
@@ -229,19 +254,35 @@ async function handleCallback(env,q){
   return qSettings(env,chat,userId);
  }
 }
+async function handleMyChatMember(env,upd){
+ const chat=upd.chat;if(!chat||!["channel","group","supergroup"].includes(chat.type))return;
+ const st=upd.new_chat_member&&upd.new_chat_member.status;
+ const actor=upd.from&&upd.from.id;
+ if(["administrator","creator"].includes(st)){
+  const c=await qRegisterDestination(env,chat,actor);
+  await send(env,chat.id,`✅ السلام عليكم 🌿 أنا نور الآيات. فعّلت النشر هنا كل ${c.interval} ساعات: آية بمرجعها وتحفيز وجبر خاطر وصلاة على النبي ﷺ، دون تكرار. للإيقاف اكتبوا /stop`).catch(()=>{});
+ }else if(["left","kicked","member","restricted"].includes(st)){
+  const c=await qChannel(env,chat.id);if(c){c.enabled=false;await qSaveChannel(env,c)}
+ }
+}
+async function handleChannelPost(env,msg){
+ const text=(msg.text||"").trim();
+ if(/^\/stop(@\w+)?$/.test(text)){const d=await qChannel(env,msg.chat.id);if(d){d.enabled=false;await qSaveChannel(env,d)}return send(env,msg.chat.id,"⏸ أوقفت النشر في هذه القناة. للتشغيل اكتبوا /on");}
+ if(/^\/(on|start)(@\w+)?$/.test(text)){await qRegisterDestination(env,msg.chat,null);return send(env,msg.chat.id,"✅ فعّلت النشر هنا: منشور جديد كل 3 ساعات دون تكرار. للإيقاف اكتبوا /stop");}
+}
 const seenUpdates=new Set();
-export {qStock,qPick,qPublishDue,qSaveChannel,qChannel,qRegisterUser,qUser,qSaveUser,qPut,qGet};
+export {qStock,qPick,qPublishDue,qSaveChannel,qChannel,qRegisterUser,qUser,qSaveUser,qPut,qGet,qRegisterDestination,qDestinations,handleMyChatMember,handleChannelPost,handleMessage};
 export default{
  async fetch(req,env,ctx){
   const url=new URL(req.url);
   if(url.pathname==="/setup"){
-   const hook=await tg(env,"setWebhook",{url:`${url.origin}/webhook`,drop_pending_updates:true});
+   const hook=await tg(env,"setWebhook",{url:`${url.origin}/webhook`,drop_pending_updates:true,allowed_updates:["message","callback_query","my_chat_member","channel_post"]});
    const name=await tg(env,"setMyName",{name:"نور الآيات"});
    const cmds=await tg(env,"setMyCommands",{commands:[{command:"start",description:"الرئيسية"}]});
    const desc=await tg(env,"setMyDescription",{description:"منشور جديد كل 3 ساعات: آيات وتحفيز وجبر وصلاة على النبي ﷺ يصنعها البوت بنفسه دون قناة ودون توقف 🌿 ابدأ بـ /start"});
    const short=await tg(env,"setMyShortDescription",{short_description:"آيات وجبر وصلاة على النبي كل 3 ساعات دون توقف 🌿"});
    const me=await tg(env,"getMe",{});
-   return Response.json({ok:true,bot:me.result?.username,hook:hook.ok,name:name.ok,cmds:cmds.ok,desc:desc.ok,short:short.ok,version:VERSION,kv:!!qKv(env),cron:"hourly-check",stock:{verse:qStock("verse").length,motiv:qStock("motiv").length,jabr:qStock("jabr").length,salawat:qStock("salawat").length}});
+   return Response.json({ok:true,bot:me.result?.username,hook:hook.ok,name:name.ok,cmds:cmds.ok,desc:desc.ok,short:short.ok,version:VERSION,kv:!!qKv(env),cron:"every-15min",stock:{verse:qStock("verse").length,motiv:qStock("motiv").length,jabr:qStock("jabr").length,salawat:qStock("salawat").length}});
   }
   if(url.pathname!=="/webhook"||req.method!=="POST")return new Response("بوت نشر الآيات والجبر يعمل 🌿");
   const update=await req.json().catch(()=>({}));
@@ -252,6 +293,8 @@ export default{
   }
   const work=(async()=>{try{
    if(update.callback_query)await handleCallback(env,update.callback_query);
+   else if(update.my_chat_member)await handleMyChatMember(env,update.my_chat_member);
+   else if(update.channel_post)await handleChannelPost(env,update.channel_post);
    else if(update.message)await handleMessage(env,update.message);
   }catch{const chat=update.message?.chat?.id||update.callback_query?.message?.chat?.id;
    if(chat)await send(env,chat,"حدثت مشكلة مؤقتة، جرّب مرة أخرى.",Q_HOME_KB).catch(()=>{})}})();
