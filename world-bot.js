@@ -1,5 +1,5 @@
 // سكندر العالم — البوتات المجمعة فقط + روابط التطبيقات
-const VERSION = "world-apps-1";
+const VERSION = "world-apps-2";
 
 const BOTS = [
   ["🎮 الألعاب", [
@@ -90,10 +90,14 @@ async function tg(env, method, body) {
   });
   return r.json().catch(() => ({ ok: false }));
 }
-function send(env, chat_id, text, keyboard) {
-  return tg(env, "sendMessage", { chat_id, text, parse_mode: "HTML",
+async function send(env, chat_id, text, keyboard) {
+  const r = await tg(env, "sendMessage", { chat_id, text, parse_mode: "HTML",
     disable_web_page_preview: true,
     ...(keyboard ? { reply_markup: { inline_keyboard: keyboard } } : {}) });
+  if (r && r.ok) return r;
+  // بديل نصي بسيط حتى لا يختفي الرد إن رفض تلجرام تنسيقاً أو زراً
+  const plain = text.replace(/<[^>]+>/g, "");
+  return tg(env, "sendMessage", { chat_id, text: plain, disable_web_page_preview: true });
 }
 function mainMenu() {
   return [
@@ -125,7 +129,7 @@ const APP_TEXT =
 async function handleMessage(env, msg) {
   const chat = msg.chat.id;
   const text = (msg.text || "").trim();
-  if (text === "/start" || text === "/menu") return send(env, chat, HOME_TEXT, mainMenu());
+  if (/^\/(start|menu)(@\w+)?$/.test(text)) return send(env, chat, HOME_TEXT, mainMenu());
   if (text === "/bots") return send(env, chat, "🤖 <b>البوتات المجمعة</b>", botsMenu());
   if (text === "/app") return send(env, chat, APP_TEXT, [[{ text: "🏠 الرئيسية", callback_data: "home" }]]);
   const m = text.match(/https?:\/\/\S+/);
@@ -160,8 +164,9 @@ async function handleCallback(env, q) {
   if (q.data === "home") return send(env, chat, HOME_TEXT, mainMenu());
 }
 
+const seenUpdates = new Set();
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname === "/setup") {
       const hook = await tg(env, "setWebhook", { url: `${url.origin}/webhook`, drop_pending_updates: true });
@@ -181,13 +186,21 @@ export default {
     if (url.pathname !== "/webhook" || req.method !== "POST")
       return new Response("سكندر العالم يعمل 🌍");
     const update = await req.json().catch(() => ({}));
-    try {
-      if (update.callback_query) await handleCallback(env, update.callback_query);
-      else if (update.message) await handleMessage(env, update.message);
-    } catch {
-      const chat = update.message?.chat?.id || update.callback_query?.message?.chat?.id;
-      if (chat) await send(env, chat, "حدثت مشكلة مؤقتة، جرّب مرة أخرى.", mainMenu()).catch(() => {});
+    if (update.update_id != null) {
+      if (seenUpdates.has(update.update_id)) return new Response("ok");
+      seenUpdates.add(update.update_id);
+      if (seenUpdates.size > 500) seenUpdates.delete(seenUpdates.values().next().value);
     }
+    const work = (async () => {
+      try {
+        if (update.callback_query) await handleCallback(env, update.callback_query);
+        else if (update.message) await handleMessage(env, update.message);
+      } catch {
+        const chat = update.message?.chat?.id || update.callback_query?.message?.chat?.id;
+        if (chat) await send(env, chat, "حدثت مشكلة مؤقتة، جرّب مرة أخرى.", mainMenu()).catch(() => {});
+      }
+    })();
+    if (ctx && ctx.waitUntil) ctx.waitUntil(work); else await work;
     return new Response("ok");
   },
 };
