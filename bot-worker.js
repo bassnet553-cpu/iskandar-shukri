@@ -50,8 +50,8 @@ async function tg(env, method, payload) {
   return first;
 }
 
-async function ai(prompt, timeoutMs = 45000) {
-  for (let attempt = 0; attempt < 2; attempt++) {
+async function ai(prompt, timeoutMs = 55000) {
+  for (let attempt = 0; attempt < 1; attempt++) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
@@ -355,40 +355,11 @@ async function getPage(lang, host, pageid) {
 }
 
 
-async function lessonImages(title, seedImage = "") {
-  const urls = [];
-  if (seedImage) urls.push(seedImage);
-  try {
-    const params = new URLSearchParams({
-      action: "query", generator: "search", gsrsearch: `${title} filetype:bitmap`,
-      gsrnamespace: "6", gsrlimit: "12", prop: "imageinfo",
-      iiprop: "url|size|mime", iiurlwidth: "900", format: "json", origin: "*",
-    });
-    const r = await fetch(`https://commons.wikimedia.org/w/api.php?${params}`, { headers: { "User-Agent": "IskandarStudyBot/2.0" } });
-    const d = await r.json().catch(() => ({}));
-    for (const page of Object.values(d.query?.pages || {}).sort((a,b)=>(a.index||99)-(b.index||99))) {
-      const info = page.imageinfo?.[0];
-      const u = info?.thumburl || info?.url;
-      if (u && /image\/(jpeg|png)/.test(info.mime || "") && (info.width || 0) >= 350 && !urls.includes(u)) urls.push(u);
-      if (urls.length >= 5) break;
-    }
-  } catch {}
-  return urls.slice(0, 5);
-}
-
 async function sendLessonImages(env, chat_id, title, seedImage = "") {
-  const aiImg = `https://image.pollinations.ai/prompt/${encodeURIComponent("clean educational scientific diagram illustration about "+title+", labeled parts, bright colors, textbook style, nano banana quality")}?width=1024&height=768&nologo=true&model=flux`;
-  await tg(env,"sendPhoto",{chat_id,photo:aiImg,caption:`🎨 رسم توضيحي مولّد لدرس: ${title}`}).catch(()=>{});
-  const urls = await lessonImages(title, seedImage).catch(() => []);
-  if (!urls.length) return null;
-  await tg(env, "sendChatAction", { chat_id, action: "upload_photo" }).catch(() => {});
-  if (urls.length === 1) {
-    return tg(env, "sendPhoto", { chat_id, photo: urls[0], caption: `🖼 ${title}\nصورة توضيحية من ويكيميديا كومنز` });
-  }
-  return tg(env, "sendMediaGroup", {
-    chat_id,
-    media: urls.map((u, i) => ({ type: "photo", media: u, ...(i === 0 ? { caption: `🖼 ${title}\nصور توضيحية من ويكيميديا كومنز` } : {}) })),
-  });
+  // صور مولّدة فقط من وسيط سكندر — لا ويكيبيديا ولا ويكيميديا أبداً بطلب شكري
+  const img = AI_PROXY + "image?topic=" + encodeURIComponent(title);
+  const r = await tg(env, "sendPhoto", { chat_id, photo: img, caption: `🎨 رسم توضيحي مولّد لدرس: ${title}` }).catch(() => null);
+  return r && r.ok ? r : null;
 }
 
 function sourceButtons(item) {
@@ -441,7 +412,7 @@ async function doSearch(env, chat_id, query) {
   const otherText = results.slice(1, 4).map((r) => `[${r.title}] ${r.extract.slice(0, 900)}`).join("\n");
   const paperText = papers.map((x) => `[${x.title}] ${x.text}`).join("\n");
   const answer = await ai(
-    `أنت سكندر، رفيق تعليمي عربي خبير. اشرح الموضوع للطالب شرحاً شاملاً وعميقاً اعتماداً على المصادر التالية فقط، لا تخترع حقائق خارجها، وإن نقصت معلومة قل إن المصادر لا تذكرها. ${DEEP_FORMAT}\nالموضوع: ${query}\nالمصدر الأساسي (${full?.title || top?.title || ""}): ${mainText.slice(0, 6500)}\nمصادر مساندة: ${otherText.slice(0, 2200)}\nأبحاث: ${paperText.slice(0, 1800)}`
+    `أنت سكندر، رفيق تعليمي عربي خبير. اشرح الموضوع للطالب شرحاً شاملاً وعميقاً اعتماداً على المصادر التالية فقط، لا تخترع حقائق خارجها، وإن نقصت معلومة قل إن المصادر لا تذكرها. ${DEEP_FORMAT}\nالموضوع: ${query}\nالمصدر الأساسي (${full?.title || top?.title || ""}): ${mainText.slice(0, 4500)}\nمصادر مساندة: ${otherText.slice(0, 2200)}\nأبحاث: ${paperText.slice(0, 1800)}`
   ).catch(() => "");
   let text = answer;
   if (!text) {
@@ -449,7 +420,9 @@ async function doSearch(env, chat_id, query) {
     text = `🔎 ${full?.title || top?.title || query}\n\n> ${firstSentences(mainText, 900)}\n\n📌 أهم النقاط من المصادر:\n` +
       sentences.slice(0, 12).map((x) => `• ${firstSentences(x, 320)}`).join("\n");
   }
-  const refs = [...results.slice(0, 4).map((r) => `• ${r.title}: ${r.url}`), ...papers.slice(0, 3).map((x) => `• ${x.title}: ${x.url}`)];
+  const qw2 = query.split(/\s+/).filter((w) => w.length > 3);
+  const rel2 = (s) => qw2.some((w) => s.includes(w));
+  const refs = [...results.filter((r, i) => i === 0 || rel2(r.title)).slice(0, 3).map((r) => `• ${r.title}: ${r.url}`), ...papers.filter((x) => rel2(x.title)).slice(0, 2).map((x) => `• ${x.title}: ${x.url}`)];
   if (refs.length) text += `\n\n📚 المراجع:\n${refs.join("\n")}`;
   const sent = await sendLong(env, chat_id, text, top ? sourceButtons(top) : backMenu());
   if (top) await sendLessonImages(env, chat_id, top.title, top.image).catch(() => {});
@@ -648,12 +621,14 @@ async function doAsk(env, chat_id, question) {
   ).catch(() => "");
   if (answer) {
     const qw=question.split(/\s+/).filter(w=>w.length>3); const rel=t=>qw.some(w=>t.includes(w)); const refs=[...results.filter(r=>rel(r.title)).slice(0,3).map(r=>`• ${r.title}: ${r.url}`),...papers.filter(x=>rel(x.title)).slice(0,2).map(x=>`• ${x.title}: ${x.url}`)];
-    return sendLong(env, chat_id, refs.length ? `${answer}\n\n📚 المراجع:\n${refs.join("\n")}` : answer, {
+    const sentAsk = await sendLong(env, chat_id, refs.length ? `${answer}\n\n📚 المراجع:\n${refs.join("\n")}` : answer, {
       inline_keyboard: [
         [btn("🔎 ابحث في المصادر", "search", "primary"), btn("✏️ اختبرني", "quiz", "success")],
         [appBtn(), btn("🏠 القائمة", "menu", "success")],
       ],
     });
+    await sendLessonImages(env, chat_id, question.slice(0, 120)).catch(() => {});
+    return sentAsk;
   }
   return send(env,chat_id,"تعذر توليد إجابة الآن، جرّب بعد قليل أو افتح المنصة.",{inline_keyboard:[[btn("🔎 ابحث في المصادر","search","primary")],[appBtn(),btn("🏠 القائمة","menu")]]});
 }
@@ -885,6 +860,22 @@ async function handleCallback(env, cb) {
   return edit(env, chat_id, message_id, "اختر من القائمة 👇", mainMenu());
 }
 
+
+function conversationalReply(text) {
+  const n = normalizeAr(text).replace(/[؟?!.,،]/g, "").trim();
+  if (/^(من انت|من أنت|مين انت|عرف بنفسك|عرف عن نفسك|what is your name|who are you)$/.test(n) || /من انت/.test(n) && n.split(/\s+/).length <= 4)
+    return "🎓 أنا سكندر، رفيقك التعليمي\n\n> أشرح لك أي درس بأقسام مرتبة وصورة مولّدة ومراجع مرتبطة بسؤالك، وألخّص وأترجم وأختبرك وأصنع لك مخططاً شجرياً وجدول مذاكرة.\n> جرّب تكتب اسم درس مثل: فشل القلب، أو قوانين نيوتن، أو اسألني أي سؤال طبي أو غير طبي.";
+  if (/^(كيفك|كيف حالك|شلونك|اخبارك|ايش اخبارك|how are you)$/.test(n))
+    return "😊 الحمد لله، تمام وجاهز أذاكر معك\n\n> كيفك أنت؟ إن شاء الله بخير. اكتب اسم درس أو سؤالك، وأنا أشرحه لك مرتباً بصورة ومراجع.";
+  if (/^(سلام|السلام عليكم|هلا|اهلا|أهلا|مرحبا|صباح الخير|مساء الخير|hi|hello)$/.test(n))
+    return "👋 أهلاً وسهلاً بك، أنا سكندر رفيقك التعليمي\n\n> اكتب اسم درس أو سؤالك، وسأشرحه لك بأقسام مرتبة وصورة ومراجع. أو اضغط زراً من القائمة.";
+  if (/^(شكرا|شكراً|تسلم|بارك الله فيك|thank you|thanks)$/.test(n))
+    return "🤲 العفو، هذا واجبي\n\n> الله يوفقك في مذاكرتك. متى ما احتجت شرح درس أو اختباراً أو ملخصاً، أنا جاهز.";
+  if (/^(من صنعك|من عملك|من صاحبك|من مالكك)$/.test(n))
+    return "🎓 أنا سكندر، منصة وبوت شكري التعليمية\n\n> صُنعت لتسهيل رحلتك التعليمية: شرح وتلخيص وترجمة واختبارات ومخططات من مادتك، بلا حساب.";
+  return "";
+}
+
 async function handleMessage(env, msg) {
   await react(env, msg);
   const chat_id = msg.chat.id;
@@ -972,8 +963,11 @@ async function handleMessage(env, msg) {
   const treeMatch = text.match(/^(?:مخطط شجري|اعمل مخطط|حوّل إلى مخطط|حول إلى مخطط)\s*[:：]?\s+([\s\S]+)$/);
   if (treeMatch) return doTree(env, chat_id, treeMatch[1]);
 
+  const chat = conversationalReply(text);
+  if (chat) return send(env, chat_id, chat, mainMenu());
   if (text.length > 700) return doSummary(env, chat_id, text);
-  if (text.split(/\s+/).length <= 6 && !text.includes("؟") && !text.includes("?")) return doSearch(env, chat_id, text);
+  const isQuestion = text.includes("؟") || text.includes("?") || /^(ما|ماذا|كيف|لماذا|متى|أين|اين|هل|من هو|من هي|عرّف|عرف|قارن|اذكر|عدد)\b/.test(text);
+  if (!isQuestion && text.split(/\s+/).length <= 6) return doSearch(env, chat_id, text);
   return doAsk(env, chat_id, text);
 }
 
@@ -1051,7 +1045,7 @@ export default {
         cmds: cmds.ok,
         desc: desc.ok,
         short: short.ok,
-        version: "mega-charity-18",
+        version: "sikandar-natural-19",
       });
     }
 
@@ -1071,6 +1065,7 @@ export default {
     }
 
     const update = await req.json().catch(() => ({}));
+    if (update.update_id) { globalThis.__seen = globalThis.__seen || new Set(); if (globalThis.__seen.has(update.update_id)) return new Response("ok"); globalThis.__seen.add(update.update_id); if (globalThis.__seen.size > 500) globalThis.__seen.delete(globalThis.__seen.values().next().value); }
     try {
       if (update.callback_query) await handleCallback(env, update.callback_query);
       else if (update.inline_query) await handleInline(env, update.inline_query);

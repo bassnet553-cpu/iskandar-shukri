@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#07332f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/lab-cell.jpg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="سكندر">
 <meta name="description" content="اسكندر — سكندر رفيقك التعليمي: ارفع كتابك أو محاضرتك PDF فيقرأ فصولها ويلخصها ويشرحها ويختبرك فيها ويبني مختبراً ثلاثي الأبعاد من درسك. مجاني، بلا حساب، ويعمل على النت الضعيف. Iskandar / Sikandar, your study companion.">
 <meta name="keywords" content="اسكندر, سكندر, سكندر رفيقك التعليمي, منصة تعليمية, تلخيص PDF, شرح محاضرات, اختبارات من الكتاب, مخطط شجري, خريطة مفاهيم, مختبر ثلاثي الأبعاد, أدوات الطالب, عروض تقديمية بوربوينت, حل مسائل رياضيات, بحث أكاديمي أوراق علمية, بودكاست من الكتاب, ترجمة وإعادة صياغة, اختبارات تفاعلية, Iskandar, Sikandar, study companion">
 <meta name="robots" content="index, follow">
@@ -196,7 +202,7 @@
 <body><header class="top"><div class="wrap top-in"><div class="brand"><span class="mark" aria-hidden="true">س</span><span><span data-en="Sikandar, your study companion">سكندر رفيقك التعليمي</span><small data-en="To make your learning journey easier — for every student, everywhere">لتسهيل رحلتك التعليمية — لكل طالب في العالم</small></span></div><div class="xp-box" aria-label="تقدمك"><span class="xp-lvl" id="xpLvl">1</span><span class="xp-meta"><b id="xpTitle">بداية الرحلة</b><br><span id="xpText">0 نقطة</span><span class="xp-bar"><i id="xpBar"></i></span></span></div><button class="lang-btn" id="langBtn" type="button">English</button></div></header><nav class="tabs" aria-label="أقسام المنصة"><div class="wrap tabs-in" id="tabBar"><button class="tab" type="button" data-view="home" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span data-en="Home">الرئيسية</span></button><button class="tab" type="button" data-view="library" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 4h5v16H4zM10 4h5v16h-5zM16 5l5 1.5-4 14.5-5-1.5z"/></svg><span data-en="My material">مكتبتي</span></button><button class="tab" type="button" data-view="lesson" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 19V6a2 2 0 0 1 2-2h13v13H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 0 2 2h13"/></svg><span data-en="Lesson &amp; summary">القارئ والشرح</span></button><button class="tab" type="button" data-view="tree" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2.5"/><circle cx="5" cy="19.5" r="2.5"/><circle cx="12" cy="19.5" r="2.5"/><circle cx="19" cy="19.5" r="2.5"/><path d="M12 7v3M5 17v-4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4M12 10v7"/></svg><span data-en="Tree diagram">المخطط الشجري</span></button><button class="tab" type="button" data-view="lab" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 2.5 21 7.5v9L12 21.5 3 16.5v-9z"/><path d="M3 7.5 12 12.5l9-5M12 12.5v9"/></svg><span data-en="3D lab">المختبر 3D</span></button><button class="tab" type="button" data-view="assistant" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span data-en="Sikandar assistant">مساعد سكندر</span></button><button class="tab" type="button" data-view="quiz" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.5V14"/><path d="M12 17.5h.01"/></svg><span data-en="Tests">الاختبارات</span></button><button class="tab" type="button" data-view="play" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 10.5v4M5 12.5h4"/><path d="M16 11h.01M18.5 14h.01"/></svg><span data-en="Play &amp; learn">العب وتعلّم</span></button><button class="tab" type="button" data-view="schedule" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-en="Study plan">جدولي الدراسي</span></button><button class="tab" type="button" data-view="focus" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.5 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21z"/></svg><span data-en="My refuge">ملاذي</span></button></div></nav><div class="hero" id="hero"><div class="wrap hero-in"><div><p class="eyebrow" id="greet">أهلاً بك يا بطل، أنا سكندر</p><h1 data-en-html="Upload your lectures, and I will <span class='hl'>walk the whole road with you</span>">ارفع محاضراتك، وأنا <span class="hl">أمشي معك الطريق كله</span></h1><p class="lede">كتابك أو محاضرتك تتحول إلى درس وملخص واختبار ومختبر — فوراً، وبلا حساب.</p><p class="eyebrow" style="margin:4px 0 8px">مميزات سكندر</p><ul class="hero-points sk-feats"><li><span class="tick">✓</span><span>يرفع PDF وكتباً وتسجيلات وفيديو</span></li><li><span class="tick">✓</span><span>يقرأ الفصول في قارئ مريح</span></li><li><span class="tick">✓</span><span>يلخّص ويشرح على جهازك فوراً</span></li><li><span class="tick">✓</span><span>يختبرك من كتابك أنت</span></li><li><span class="tick">✓</span><span>مختبر 3D من درسك</span></li><li><span class="tick">✓</span><span>أو اكتب اسم الدرس فيبحث ويشرح بمصادره</span></li><li><span class="tick">✓</span><span>خفيف للنت الضعيف، ويعمل بدون نت</span></li></ul></div><div class="drop"><div class="drop-zone" id="dropZone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="M6 10l6-6 6 6"/><path d="M4 20h16"/></svg><b data-en="Drop your material here">أسقط ملفات منهجك هنا</b><p data-en="PDF lectures, Word, slides, text, subtitles, audio or video recordings — as many files as you like, at once.">محاضرات PDF، وورد، عروض تقديمية، نصوص، ترجمات فيديو، تسجيلات صوت أو فيديو — وكم ملف تريد دفعة واحدة.</p><label class="btn btn-teal" for="fileInput" data-en="Choose files from my device">اختر ملفات من جهازي</label><input id="fileInput" type="file" multiple hidden
           accept=".pdf,.docx,.pptx,.txt,.md,.rtf,.srt,.vtt,.csv,.json,.html,.htm,audio/*,video/*,image/*"><div class="fmt-row" aria-hidden="true"><span class="fmt">PDF</span><span class="fmt">DOCX</span><span class="fmt">PPTX</span><span class="fmt">TXT</span><span class="fmt">SRT</span><span class="fmt">MP3</span><span class="fmt">MP4</span><span class="fmt">IMG</span></div></div><div class="drop-alt"><button class="btn btn-soft" type="button" id="openPaste" data-en="Paste text or a link">الصق نصاً أو رابط فيديو</button><button class="btn btn-ghost" type="button" id="demoBtn" data-en="Try a sample lesson">جرّب درساً تجريبياً</button></div><p class="hint" id="uploadStatus" style="margin-top:12px;text-align:center" aria-live="polite"></p></div></div></div><main class="wrap"><section class="view" id="view-home"><div class="sk-topic" id="topicPanel"><h2>ما عندك ملف؟ اكتب اسم الدرس فقط</h2><p class="hint">أبحث عنه الآن بحثاً موسّعاً: المادة الأساسية بفصولها، ومقابلتها باللغة الأخرى، ومواد مساندة وكتب ومحاضرات مفتوحة. ثم أشرحه بتعريفاته وأسبابه وأمثلته، وأبني لك مختبراً واختباراً من الدرس نفسه، وكل معلومة برقم مصدرها ورابطه وتاريخه.</p><div class="sk-topic-row"><label class="sr-only" for="topicInput">اسم الدرس أو الموضوع</label><input type="text" id="topicInput" placeholder="مثال: التمثيل الضوئي، قوانين نيوتن، أمن الشبكات…" autocomplete="off"><label class="sr-only" for="topicLevel">مستواك</label><select id="topicLevel"><option value="easy">من الصفر</option><option value="school" selected>مدرسة</option><option value="uni">جامعة</option></select><button class="btn btn-teal" type="button" id="topicGo">ابحث واشرح لي</button></div><div class="row" style="margin-top:12px" id="topicChips"></div><div id="topicResult" aria-live="polite"></div></div><div id="pastePanel" class="panel" hidden style="margin-bottom:22px"><h3 data-en="Paste text, a transcript, or a video link">الصق نصاً أو تفريغ محاضرة أو رابط فيديو</h3><p class="hint" style="margin-bottom:16px" data-en="A YouTube video has two roads. Summarising it straight from its link needs a personal Gemini key for now, because the shared model handles text and cannot watch the video itself. Without a key, paste the link to watch it here and paste its transcript beside it, and the shared model built into the platform will explain it and test you on it; if the connection drops, the built-in engine on your device takes over. On YouTube the transcript is under the video: the three dots, then Open transcript. You can also upload the .srt subtitle file directly.">رابط يوتيوب، أو نص المحاضرة، أو ملف ترجمة — وأصنع الدرس فوراً. في يوتيوب تجد التفريغ تحت الفيديو: النقاط الثلاث ثم «فتح النص». أو ارفع ملف الترجمة .srt مباشرة من خانة الرفع.</p><div class="grid2"><div><label class="fl" for="pasteTitle" data-en="Title">عنوان المادة</label><input type="text" id="pasteTitle" placeholder="مثال: محاضرة الأمن السيبراني الأولى"><label class="fl" for="videoUrl" style="margin-top:14px" data-en="Video link (optional)">رابط الفيديو (اختياري)</label><input type="url" id="videoUrl" placeholder="https://www.youtube.com/watch?v=..." dir="ltr" style="text-align:left"><div class="row" style="margin-top:14px"><button class="btn btn-ghost btn-sm" type="button" id="loadVideo" data-en="Load the video here">شغّل الفيديو هنا</button><button class="btn btn-ghost btn-sm" type="button" id="dictateBtn" data-en="Dictate by voice">أملِ عليّ بصوتك</button><button class="btn btn-teal btn-sm" type="button" id="aiVideoBtn" data-en="Summarise the video from its link, with the model">حوّل الفيديو إلى درس</button></div><p class="hint" id="dictateNote" style="margin-top:8px"></p><div class="media-box" id="mediaBox" style="margin-top:14px"></div></div><div><label class="fl" for="pasteText" data-en="The text or transcript">النص أو التفريغ</label><textarea id="pasteText" rows="9" placeholder="الصق هنا نص المحاضرة أو تفريغ الفيديو أو أي درس تريد أن أشرحه لك…"></textarea><div class="row" style="margin-top:14px"><button class="btn btn-teal" type="button" id="pasteGo" data-en="Add it and explain it to me">أضفها واشرحها لي</button><span class="hint" id="pasteCount"></span></div></div></div></div><div class="sec-head"><h2 data-en="Everything your study day needs, in one place">أقسام سكندر</h2><p data-en="Start by uploading something above, or jump straight to the study plan and the focus room — they work on their own.">اختر قسماً، وكل قسم يعمل من أول ضغطة.</p></div><div class="grid3" id="featGrid"></div><div class="grid2" style="margin-top:26px"><div class="panel"><h3 data-en="Take Sikandar with you, offline">خذ سكندر معك بدون نت</h3><p class="hint" style="margin-bottom:16px" data-en="The site loads in small pieces so it opens fast even on a weak connection, but this button gathers the whole platform — lab and all — into a single file. Download it once and it opens on your phone or computer with no connection at all.">المنصة كلها في ملف واحد. نزّله مرة، ويفتح بدون نت.</p><div class="row"><button class="btn btn-deep" type="button" id="dlOffline" data-en="Download the platform (index.html)">نزّل المنصة index.html</button><button class="btn btn-ghost" type="button" id="installBtn" data-en="Add to home screen">ثبّتها على الشاشة الرئيسية</button></div><p class="hint" id="installNote" style="margin-top:12px"></p></div></div></section><section class="view" id="view-library" hidden><div class="sec-head"><h2 data-en="My library">مكتبتي</h2><p data-en="Everything you have added in this session. Pick a material to study it, or combine them all into one course.">كتبك ومحاضراتك، مرتبة في مكان واحد.</p></div><div id="libEmpty"></div><div id="libBody" hidden><div class="stat-row" id="libStats" style="margin-bottom:18px"></div><div class="lib-tools"><label class="sr-only" for="libSearch">ابحث في مكتبتك</label><input type="search" id="libSearch" placeholder="ابحث بعنوان الكتاب أو المحاضرة…"></div><div class="doc-list" id="docList"></div><div class="row" style="margin-top:18px"><button class="btn btn-teal" type="button" id="combineBtn" data-en="Combine everything into one course">ادمج كل شيء في منهج واحد</button><button class="btn btn-ghost" type="button" id="addMore" data-en="Add more files">أضف ملفات أخرى</button></div></div><div id="mediaPanel" style="margin-top:22px"></div></section><section class="view" id="view-lesson" hidden><div class="sec-head"><h2 data-en="The lesson, explained step by step">القارئ والشرح</h2><p data-en="I split your material into its real sections and cover every one of them, so nothing of your syllabus is skipped. Move through it at your own pace and check yourself as you go.">فصول كتابك، مع شرح وملخص لكل فصل.</p></div><div id="lessonBody"></div></section><section class="view" id="view-tree" hidden><div class="sec-head"><h2 data-en="🌳 The tree diagram: your whole material in one picture">🌳 المخطط الشجري</h2><p data-en="I turn your summary, your material, one chapter, or a lesson you name into a real tree: the title at the top, its chapters as coloured branches, and their concepts and points beneath them, joined by clear lines. Your device builds it instantly from the content itself, and you can download it as an image or a PDF.">أحوّل ملخصك أو مادتك كاملة أو فصلاً واحداً أو أي درس تسمّيه إلى شجرة حقيقية: العنوان في الأعلى، والفصول فروع ملوّنة، ومفاهيمها ونقاطها تحتها بخطوط وصل واضحة. يبنيها جهازك فوراً من المحتوى نفسه، وتنزّلها صورة أو PDF.</p></div><div id="treeSource"></div><div id="treeOut"></div><div class="panel" style="margin-top:22px"><div class="sk-tree-new-grid"><div><h3 data-en="A lesson by name">درس باسمه فقط</h3><p class="hint" style="margin-bottom:14px" data-en="Write the lesson's name and I will research it from open sources, then open its tree from its own chapters, with the sources kept in the lesson.">اكتب اسم الدرس، فأبحث عنه من مصادر مفتوحة ثم أفتح لك مخططه من فصوله نفسها، والمصادر محفوظة في الدرس.</p><label class="sr-only" for="treeTopicInput" data-en="Lesson name">اسم الدرس</label><input type="text" id="treeTopicInput" placeholder="مثال: التمثيل الضوئي، قوانين نيوتن، أمن الشبكات…" autocomplete="off"><div class="row" style="margin-top:12px"><button class="btn btn-teal" type="button" id="treeTopicGo" data-en="🌳 Research it and draw its tree">🌳 ابحث عنه وارسم مخططه</button></div></div><div><h3 data-en="Or paste your summary">أو الصق ملخصك</h3><p class="hint" style="margin-bottom:14px" data-en="A summary, notes, or any text. Headings and points make the sharpest tree, and plain text works too: I find its chapters and concepts myself. It also joins your library, so the explanation, the test and the lab work from the same lesson.">ملخص أو ملاحظات أو أي نص. العناوين والنقاط تخرج أدق شجرة، والنص العادي يعمل أيضاً: أجد فصوله ومفاهيمه بنفسي. وينضم لمكتبتك، فتعمل الشرح والاختبار والمختبر من الدرس نفسه.</p><label class="sr-only" for="treePasteTitle" data-en="Summary title, optional">عنوان الملخص، اختياري</label><input type="text" id="treePasteTitle" placeholder="العنوان (اختياري) — مثال: ملخص الأحياء، الوحدة الثانية" style="margin-bottom:10px"><label class="sr-only" for="treePasteText" data-en="The summary or text">الملخص أو النص</label><textarea id="treePasteText" rows="8" placeholder="الصق ملخصك هنا…&#10;## الفصل الأول: الخلية&#10;- الغشاء الخلوي: يتحكم بما يدخل الخلية ويخرج منها&#10;- النواة: مركز التحكم وحفظ المادة الوراثية"></textarea><div class="row" style="margin-top:12px"><button class="btn btn-amber" type="button" id="treePasteGo" data-en="🌳 Turn it into a tree now">🌳 حوّله مخططاً شجرياً الآن</button></div></div></div></div></section><section class="view" id="view-lab" hidden><div class="sec-head"><h2 data-en="The 3D lab: turn the science over in your hands">المختبر ثلاثي الأبعاد</h2><p data-en="Seven living simulations you can drag, zoom and experiment on. Their motion follows the real equations — Kepler's law, the ideal gas law, the full pendulum — and once the lab has reached you the first time it runs entirely on your device, with no key and no account; download the platform as one file from the home page and it is with you offline from the start.">سبع محاكاة تتحرك بمعادلاتها، ومختبر يبنيه جهازك من درسك فوراً.</p></div><div id="labBuilder"></div><div id="labGenerated"></div><div id="labReadyHead"></div><div id="labMatch"></div><div class="lab-picker" id="labPicker" role="group" aria-label="اختر محاكاة"></div><div class="lab-layout"><div><div class="lab-stage" id="labStage"><div class="lab-stage-head"><b id="labTitle"></b><span class="hint" id="labHint"></span></div><canvas id="labCanvas" tabindex="0" role="img"></canvas><div class="lab-bar"><button class="chip" type="button" id="labPlay"></button><button class="chip" type="button" id="labSpin" aria-pressed="true"></button><button class="chip" type="button" id="labLabels" aria-pressed="true"></button><button class="chip" type="button" id="labReset"></button><span class="lab-zoom"><button class="chip" type="button" id="labZoomOut" aria-label="تصغير">−</button><button class="chip" type="button" id="labZoomIn" aria-label="تكبير">+</button></span></div></div><div class="lab-reads" id="labReadouts" aria-live="off"></div></div><div class="panel" id="labControls"></div></div><div class="panel" id="labExplain" style="margin-top:18px"></div></section><section class="view" id="view-assistant" hidden><div class="sec-head"><h2 data-en="Ask Sikandar about your material">اسأل سكندر عن مادتك</h2><p data-en="I answer from your own uploaded material and show you exactly where each answer came from, so I never invent something your lecturer did not say.">جواب فوري من مادتك، بلا انتظار.</p></div><div class="panel"><div class="row" style="margin-bottom:16px" id="modeRow" role="group" aria-label="طريقة الإجابة"><button class="chip" type="button" data-mode="explain" aria-pressed="true" data-en="Explain it to me">اشرح لي</button><button class="chip" type="button" data-mode="simple" aria-pressed="false" data-en="Like I am ten">كأني في العاشرة</button><button class="chip" type="button" data-mode="summary" aria-pressed="false" data-en="Summarise">لخّص</button><button class="chip" type="button" data-mode="exam" aria-pressed="false" data-en="What will the exam ask?">ماذا سيأتي في الاختبار؟</button><button class="chip" type="button" data-mode="teach" aria-pressed="false" data-en="Quiz me on this">اختبرني فيها</button></div><div class="chat" id="chat" aria-live="polite"></div><form class="ask-form" id="askForm"><label class="sr-only" for="askInput">سؤالك</label><input id="askInput" type="text" autocomplete="off" placeholder="اسأل عن أي شيء في مادتك… مثال: ما الفرق بين كذا وكذا؟"><button class="btn btn-teal" type="submit" data-en="Ask">اسأل</button></form><div class="row" id="suggestRow" style="margin-top:14px"></div><p class="hint" id="engineNote" style="margin-top:16px"></p></div></section><section class="view" id="view-quiz" hidden><div class="sec-head"><h2 data-en="Tests built from your own syllabus">اختبارات من كتابك</h2><p data-en="Multiple choice, true or false, and definitions — every question comes from a real sentence in your material, and I show you that sentence when I correct you.">أسئلة من نصك، وتصحيح فوري مشروح.</p></div><div id="quizBody"></div></section><section class="view" id="view-play" hidden><div class="sec-head"><h2 data-en="Play your syllabus until it sticks">العب وتعلّم</h2><p data-en="Three games made from your material: a timed race, a matching board, and flashcards. Boredom is the enemy, and we are not letting it win.">سباق ومطابقة وبطاقات، من مادتك.</p></div><div class="row" style="margin-bottom:18px" id="gameTabs" role="group" aria-label="اختر لعبة"><button class="chip" type="button" data-game="race" aria-pressed="true" data-en="Knowledge race">سباق المعرفة</button><button class="chip" type="button" data-game="match" aria-pressed="false" data-en="Matching board">لوحة المطابقة</button><button class="chip" type="button" data-game="cards" aria-pressed="false" data-en="Flashcards">بطاقات الاستذكار</button></div><div id="gameBody"></div></section><section class="view" id="view-schedule" hidden><div class="sec-head"><h2 data-en="A study plan that fits the hours you actually have">جدولي الدراسي</h2><p data-en="Tell me your subjects and how much time you have, and I will divide the work day by day, with breaks, spaced revision, and a final stretch for mock exams.">موادك وساعاتك، وأنا أرتب الأيام.</p></div><div class="grid2"><div class="panel"><label class="fl" for="subjInput" data-en="Your subjects, one per line">موادك، كل مادة في سطر</label><textarea id="subjInput" rows="6" placeholder="الأمن السيبراني، 240 صفحة، 3&#10;قواعد البيانات، 12 محاضرة، 2&#10;الرياضيات، 8 فصول، 3&#10;الإنجليزية، 60 صفحة، 1"></textarea><p class="hint" style="margin-top:8px" data-en="Format: subject, amount, difficulty from 1 to 3. The amount can be pages, chapters or lectures — I will divide it across your sessions.">الصيغة: المادة، الكمية، الصعوبة من 1 إلى 3. الكمية صفحات أو فصول أو محاضرات كما تشاء، وأنا أوزّعها على جلساتك.</p><div class="row" style="margin-top:12px"><button class="btn btn-ghost btn-sm" type="button" id="subjFromLib" data-en="Use my uploaded material">استخدم موادي المرفوعة</button><button class="btn btn-ghost btn-sm" type="button" id="subjExample" data-en="Fill an example">املأ مثالاً</button></div></div><div class="panel"><div class="grid2" style="gap:14px"><div><label class="fl" for="schedStart" data-en="Start date">تاريخ البداية</label><input type="date" id="schedStart"></div><div><label class="fl" for="schedExam" data-en="Exam date (optional)">تاريخ الاختبار (اختياري)</label><input type="date" id="schedExam"></div><div><label class="fl" for="schedDays"><span data-en="Days">عدد الأيام</span> — <b id="schedDaysOut">14</b></label><input type="range" id="schedDays" min="3" max="60" value="14"></div><div><label class="fl" for="schedHours"><span data-en="Hours a day">ساعات المذاكرة يومياً</span> — <b id="schedHoursOut">3</b></label><input type="range" id="schedHours" min="1" max="10" step="0.5" value="3"></div><div><label class="fl" for="schedTime" data-en="I start studying at">أبدأ المذاكرة الساعة</label><input type="time" id="schedTime" value="16:00"></div><div><label class="fl" for="schedRest" data-en="Rest day">يوم الراحة</label><select id="schedRest"><option value="5" selected>الجمعة</option><option value="6">السبت</option><option value="0">الأحد</option><option value="-1">بدون راحة</option></select></div></div><button class="btn btn-teal" type="button" id="schedGo" style="margin-top:18px;width:100%" data-en="Build my plan">اصنع جدولي</button><p class="hint" id="schedNote" style="margin-top:10px"></p></div></div><div id="schedOut" style="margin-top:22px"></div></section><section class="view" id="view-focus" hidden><div class="sec-head"><h2 data-en="Your refuge">ملاذك</h2><p data-en="When studying feels heavy, come here. A gentle timer, a breathing circle, your growing garden, and a reminder of why you started.">تركيز وتنفس وحديقة تقدمك.</p></div><div class="grid3"><div class="panel" style="text-align:center"><h3 data-en="Focus timer">مؤقّت التركيز</h3><div class="timer-ring"><svg viewBox="0 0 250 250" aria-hidden="true"><circle class="track" cx="125" cy="125" r="112"></circle><circle class="fill" id="timerFill" cx="125" cy="125" r="112"></circle></svg><div class="timer-mid"><b id="timerText">25:00</b><span id="timerLabel">جلسة تركيز</span></div></div><div class="row" style="justify-content:center" id="timerPresets"><button class="chip" type="button" data-min="15">15</button><button class="chip" type="button" data-min="25" aria-pressed="true">25</button><button class="chip" type="button" data-min="50">50</button><button class="chip" type="button" data-min="5" data-rest="1" data-en="Break 5">راحة 5</button></div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn btn-teal" type="button" id="timerGo" data-en="Start">ابدأ</button><button class="btn btn-ghost" type="button" id="timerReset" data-en="Reset">صفّر</button></div><p class="hint" id="timerDone" style="margin-top:12px"></p></div><div class="panel garden"><h3 data-en="Your garden grows as you study">حديقتك تنمو كلما ذاكرت</h3><div id="gardenSvg"></div><p class="hint" id="gardenText"></p><div class="stat-row" style="grid-template-columns:1fr 1fr;margin-top:16px"><div class="stat"><b id="stAnswered">0</b><span data-en="questions answered">سؤال أجبته</span></div><div class="stat"><b id="stSections">0</b><span data-en="sections finished">قسم أنهيته</span></div><div class="stat"><b id="stFocus">0</b><span data-en="focus minutes">دقيقة تركيز</span></div><div class="stat"><b id="stBest">0</b><span data-en="best streak">أطول سلسلة صح</span></div></div></div><div class="panel" style="text-align:center"><h3 data-en="Breathe with me">تنفّس معي</h3><div class="breath" id="breathCircle">جاهز؟</div><button class="btn btn-ghost btn-sm" type="button" id="breathGo" data-en="One calm minute">دقيقة هدوء واحدة</button><div class="quote" id="quoteBox" style="margin-top:20px"></div><button class="btn btn-soft btn-sm" type="button" id="quoteNext" data-en="Another one, Sikandar">واحدة أخرى يا سكندر</button></div></div><div class="panel" style="margin-top:18px"><h3 data-en="Why are you studying? Write it here">لماذا تذاكر؟ اكتبها هنا</h3><p class="hint" style="margin-bottom:12px" data-en="Your own reason, in your own words. I will remind you of it when the day gets hard, and it stays saved here on your device.">سببك أنت، بكلماتك أنت. سأذكّرك به حين يصعب اليوم، ويبقى محفوظاً هنا على جهازك.</p><div class="row"><input type="text" id="whyInput" class="grow" placeholder="مثال: عشان أرفع رأس أهلي وأبني مستقبلي بيدي"><button class="btn btn-amber" type="button" id="whySave" data-en="Keep it for me">احفظها لي</button></div><p id="whyShow" style="margin-top:14px;font-weight:700"></p></div></section></main><footer><div class="wrap"><span><b data-en="Sikandar, your study companion">سكندر رفيقك التعليمي</b> — <span data-en="made to make every student's road a little lighter.">صُنع ليجعل طريق كل طالب أخف قليلاً.</span></span><span data-en="Free and yours: local by default, with the model through a secure proxy or your own key.">مجاني وملكك، وكل شيء يعمل تلقائياً من داخل المنصة.</span></div></footer><div id="skLoad" role="status" aria-live="polite" hidden></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-const AI_PROXY_URL="https://iskandar-ai.bassnet553.workers.dev/";var $=function(id){return document.getElementById(id)},lang="ar";function L(ar,en){return lang==="en"?en:ar}function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}function clamp(n,a,b){return Math.max(a,Math.min(b,n))}function num(n){return Number(n).toLocaleString(lang==="en"?"en-US":"ar-EG-u-nu-latn")}var S={docs:[],activeId:null,A:null,section:0,doneSections:{},xp:0,answered:0,correct:0,streak:0,best:0,focusMin:0,why:"",scheduleText:"",mode:"explain",game:"race"},uid=1,LEVELS=[[0,"بداية الرحلة","The journey begins"],[60,"طالب جاد","A serious student"],[150,"صاحب عزيمة","Determined"],[300,"نجم المذاكرة","Study star"],[550,"بطل المنهج","Syllabus champion"],[900,"أسطورة التركيز","Focus legend"],[1400,"رفيق سكندر الأوفى","Sikandar's finest companion"]];function levelOf(xp){var i=0;LEVELS.forEach(function(l,k){if(xp>=l[0])i=k});return i}function paintXP(){var i=levelOf(S.xp),cur=LEVELS[i][0],next=LEVELS[i+1]?LEVELS[i+1][0]:cur+500;$("xpLvl").textContent=i+1;$("xpTitle").textContent=L(LEVELS[i][1],LEVELS[i][2]);$("xpText").textContent=S.xp+" "+L("نقطة","XP")+" · "+L("التالي","next")+" "+next;$("xpBar").style.width=clamp((S.xp-cur)/(next-cur)*100,0,100)+"%";$("stAnswered").textContent=S.answered;$("stSections").textContent=Object.keys(S.doneSections).length;$("stFocus").textContent=S.focusMin;$("stBest").textContent=S.best;paintGarden()}var toastTimer=null;function toast(html){var t=$("toast");t.innerHTML=html;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},3200)}function award(xp,why){var before=levelOf(S.xp);S.xp+=xp;paintXP();var after=levelOf(S.xp);if(after>before)toast("\uD83C\uDF89 "+L("مستوى جديد:","New level:")+" <b>"+esc(L(LEVELS[after][1],LEVELS[after][2]))+"</b>");else if(why)toast("<b>+"+xp+"</b> "+esc(why))}function markAnswer(ok){S.answered++;if(ok){S.correct++;S.streak++;S.best=Math.max(S.best,S.streak)}else S.streak=0;paintXP()}["paintGarden","paintQuote","paintTimer","paintAI","renderLibrary","renderLesson","renderQuizStart","renderGame","renderSuggest","renderWizard","renderLab","renderLabMatch","startLab"].forEach(function(n){window[n]=function(){}});var SK_VER="20261220f";try{if(window.caches&&caches.keys)caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})});if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})})}catch(e){}var SK_SRC={study:"assets/study.js?v="+SK_VER,practice:"assets/practice.js?v="+SK_VER,lab:"assets/lab.js?v="+SK_VER},SK_LOADED={},SK_PROMISE={},SK_VIEW="home",SK_NEEDS={library:["study"],lesson:["study"],tree:["study"],lab:["study","lab"],assistant:["study","practice"],quiz:["study","practice"],play:["study","practice"],schedule:["study","practice"],focus:["practice"]};function skNote(html){var el=$("skLoad");el.innerHTML=html||"";el.hidden=!html}function skBundle(name){if(SK_LOADED[name])return Promise.resolve();if(SK_PROMISE[name])return SK_PROMISE[name];SK_PROMISE[name]=new Promise(function(resolve,reject){var s=document.createElement("script");s.src=SK_SRC[name];s.charset="utf-8";s.setAttribute("data-sk",name);s.onload=function(){SK_LOADED[name]=1;resolve()};s.onerror=function(){delete SK_PROMISE[name];s.remove();reject(Error(name))};document.body.appendChild(s)});return SK_PROMISE[name]}function skChain(names){return names.reduce(function(p,n){return p.then(function(){return skBundle(n)})},Promise.resolve())}function skWarm(names){if(names&&names.length)skChain(names).catch(function(){})}function ensure(names,again){var missing=(names||[]).filter(function(n){return!SK_LOADED[n]});if(!missing.length)return Promise.resolve();skNote("<span>"+esc(L("أجهّز لك هذا القسم… أول مرة فقط، وبعدها يفتح فوراً.","Getting this section ready… first time only, then it opens instantly."))+"</span>");return skChain(missing).then(function(){skNote("")},function(err){skNote("<span>"+esc(L("النت انقطع قبل أن يصل هذا القسم. ما رفعته محفوظ في الصفحة، جرّب مرة أخرى متى رجع الاتصال.","The connection dropped before this section arrived. What you uploaded is still here — try again when the connection returns."))+'</span><button class="btn btn-amber btn-sm" type="button" id="skRetry">'+esc(L("حاول مرة أخرى","Try again"))+"</button>");$("skRetry").onclick=function(){skNote("");if(again)again()};throw err})}function skDo(names,fn){ensure(names,function(){skDo(names,fn)}).then(fn).catch(function(){})}function show(view){SK_VIEW=view;["home","library","lesson","tree","lab","assistant","quiz","play","schedule","focus"].forEach(function(v){$("view-"+v).hidden=v!==view});$("hero").hidden=view!=="home";$("tabBar").querySelectorAll(".tab").forEach(function(t){t.setAttribute("aria-pressed",t.getAttribute("data-view")===view?"true":"false")});var need=SK_NEEDS[view]||[];if(need.some(function(n){return!SK_LOADED[n]}))ensure(need,function(){show(view)}).then(function(){if(SK_VIEW!==view)return;if(view==="lab")startLab();if(view==="tree"&&typeof renderTree==="function")renderTree()}).catch(function(){});else{if(view==="lab")startLab();if(view==="tree"&&typeof renderTree==="function")renderTree()}}var FEATURES=[["lesson","t-teal",'<path d="M4 19V6a2 2 0 0 1 2-2h13v13H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 0 2 2h13"/>',"شرح لا ينقص معلومة","Explanation that drops nothing","فصول مرتبة، وشرح وملخص فوري.","I split your syllabus into its real sections and explain each one: its idea, its concepts, its details, its full text, and a check question before you move on."],["tree","t-amber",'<circle cx="12" cy="4.5" r="2.5"/><circle cx="5" cy="19.5" r="2.5"/><circle cx="12" cy="19.5" r="2.5"/><circle cx="19" cy="19.5" r="2.5"/><path d="M12 7v3M5 17v-4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4M12 10v7"/>',"🌳 مخطط شجري لمادتك","🌳 A tree diagram of your material","الملخص أو المادة كلها شجرة واحدة، وتنزّلها صورة.","Your summary or your whole material as one tree — chapters as branches, concepts and points beneath them — built instantly on your device and downloadable as an image or a PDF."],["lab","t-sky",'<path d="M12 2.5 21 7.5v9L12 21.5 3 16.5v-9z"/><path d="M3 7.5 12 12.5l9-5M12 12.5v9"/>',"مختبر ثلاثي الأبعاد","A 3D lab in your hands","سبع محاكاة، ومختبر من درسك أنت.","Planets with their real periods, a cell you pull apart, molecules at their true angles, DNA you unzip to copy, gases, waves and a pendulum — real equations, running entirely on your device after the first open."],["assistant","t-violet",'<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',"مساعد يجيب من منهجك","An assistant that answers from your syllabus","جواب فوري من نصك، بلا إعداد.","The shared model is built into the platform and explains things for everyone through a secure proxy by default, with no account and no key. Your own key is optional, and my built-in engine is ready offline. Either way I show you where the answer came from."],["quiz","t-amber",'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.5V14"/><path d="M12 17.5h.01"/>',"اختبارات من كتابك أنت","Tests from your own book","تصحيح فوري، وإعادة لأخطائك فقط.","Multiple choice, true or false, and definitions, with instant explained correction, a redo of only your mistakes, and a printable paper."],["play","t-rose",'<rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 10.5v4M5 12.5h4"/><path d="M16 11h.01M18.5 14h.01"/>',"العب منهجك","Play your syllabus","سباق ومطابقة وبطاقات استذكار.","A knowledge race against the clock, a concept matching board, and spaced-repetition flashcards. Boredom does not win."],["schedule","t-sky",'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',"جدول على قدر ساعاتك","A plan that fits your hours","خطة يومية على قدر وقتك.","I weight your subjects by size and difficulty, interleave them so you do not get bored, and add breaks, spaced revision and mock tests."],["focus","t-teal",'<path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.5 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21z"/>',"ملاذك حين تثقل المذاكرة","Your refuge when studying feels heavy","تركيز وتنفس وحديقة تقدم.","A focus timer, a garden that grows with your progress, a breathing circle, and a reminder of why you started whenever the day tightens."]];function renderFeatures(){$("featGrid").innerHTML=FEATURES.map(function(f){return'<button class="feat" type="button" data-go="'+f[0]+'"><span class="tile '+f[1]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+f[2]+"</svg></span><b>"+esc(L(f[3],f[4]))+"</b><span>"+esc(L(f[5],f[6]))+'</span><span class="go">'+L("ادخل ←","Open →")+"</span></button>"}).join("");$("featGrid").querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){show(b.getAttribute("data-go"));window.scrollTo(0,0)}})}function paintWhy(){$("whyShow").textContent=S.why?"“"+S.why+"”":""}var PLACEHOLDERS={askInput:["اسأل عن أي شيء في مادتك… مثال: ما الفرق بين كذا وكذا؟","Ask anything about your material… e.g. what is the difference between X and Y?"],pasteTitle:["مثال: محاضرة الأمن السيبراني الأولى","e.g. Cybersecurity, lecture one"],pasteText:["الصق هنا نص المحاضرة أو تفريغ الفيديو أو أي درس تريد أن أشرحه لك…","Paste the lecture text, the video transcript, or any lesson you want explained…"],whyInput:["مثال: عشان أرفع رأس أهلي وأبني مستقبلي بيدي","e.g. So my family can be proud, and so I can build my future with my own hands"],subjInput:[`الأمن السيبراني، 240 صفحة، 3
+const AI_PROXY_URL="https://iskandar-ai.bassnet553.workers.dev/";var $=function(id){return document.getElementById(id)},lang="ar";function L(ar,en){return lang==="en"?en:ar}function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}function clamp(n,a,b){return Math.max(a,Math.min(b,n))}function num(n){return Number(n).toLocaleString(lang==="en"?"en-US":"ar-EG-u-nu-latn")}var S={docs:[],activeId:null,A:null,section:0,doneSections:{},xp:0,answered:0,correct:0,streak:0,best:0,focusMin:0,why:"",scheduleText:"",mode:"explain",game:"race"},uid=1,LEVELS=[[0,"بداية الرحلة","The journey begins"],[60,"طالب جاد","A serious student"],[150,"صاحب عزيمة","Determined"],[300,"نجم المذاكرة","Study star"],[550,"بطل المنهج","Syllabus champion"],[900,"أسطورة التركيز","Focus legend"],[1400,"رفيق سكندر الأوفى","Sikandar's finest companion"]];function levelOf(xp){var i=0;LEVELS.forEach(function(l,k){if(xp>=l[0])i=k});return i}function paintXP(){var i=levelOf(S.xp),cur=LEVELS[i][0],next=LEVELS[i+1]?LEVELS[i+1][0]:cur+500;$("xpLvl").textContent=i+1;$("xpTitle").textContent=L(LEVELS[i][1],LEVELS[i][2]);$("xpText").textContent=S.xp+" "+L("نقطة","XP")+" · "+L("التالي","next")+" "+next;$("xpBar").style.width=clamp((S.xp-cur)/(next-cur)*100,0,100)+"%";$("stAnswered").textContent=S.answered;$("stSections").textContent=Object.keys(S.doneSections).length;$("stFocus").textContent=S.focusMin;$("stBest").textContent=S.best;paintGarden()}var toastTimer=null;function toast(html){var t=$("toast");t.innerHTML=html;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},3200)}function award(xp,why){var before=levelOf(S.xp);S.xp+=xp;paintXP();var after=levelOf(S.xp);if(after>before)toast("\uD83C\uDF89 "+L("مستوى جديد:","New level:")+" <b>"+esc(L(LEVELS[after][1],LEVELS[after][2]))+"</b>");else if(why)toast("<b>+"+xp+"</b> "+esc(why))}function markAnswer(ok){S.answered++;if(ok){S.correct++;S.streak++;S.best=Math.max(S.best,S.streak)}else S.streak=0;paintXP()}["paintGarden","paintQuote","paintTimer","paintAI","renderLibrary","renderLesson","renderQuizStart","renderGame","renderSuggest","renderWizard","renderLab","renderLabMatch","startLab"].forEach(function(n){window[n]=function(){}});var SK_VER="20261224a";/* PWA: service worker يُسجَّل من سكربت خانة المذاكرة */var SK_SRC={study:"assets/study.js?v="+SK_VER,practice:"assets/practice.js?v="+SK_VER,lab:"assets/lab.js?v="+SK_VER},SK_LOADED={},SK_PROMISE={},SK_VIEW="home",SK_NEEDS={library:["study"],lesson:["study"],tree:["study"],lab:["study","lab"],assistant:["study","practice"],quiz:["study","practice"],play:["study","practice"],schedule:["study","practice"],focus:["practice"]};function skNote(html){var el=$("skLoad");el.innerHTML=html||"";el.hidden=!html}function skBundle(name){if(SK_LOADED[name])return Promise.resolve();if(SK_PROMISE[name])return SK_PROMISE[name];SK_PROMISE[name]=new Promise(function(resolve,reject){var s=document.createElement("script");s.src=SK_SRC[name];s.charset="utf-8";s.setAttribute("data-sk",name);s.onload=function(){SK_LOADED[name]=1;resolve()};s.onerror=function(){delete SK_PROMISE[name];s.remove();reject(Error(name))};document.body.appendChild(s)});return SK_PROMISE[name]}function skChain(names){return names.reduce(function(p,n){return p.then(function(){return skBundle(n)})},Promise.resolve())}function skWarm(names){if(names&&names.length)skChain(names).catch(function(){})}function ensure(names,again){var missing=(names||[]).filter(function(n){return!SK_LOADED[n]});if(!missing.length)return Promise.resolve();skNote("<span>"+esc(L("أجهّز لك هذا القسم… أول مرة فقط، وبعدها يفتح فوراً.","Getting this section ready… first time only, then it opens instantly."))+"</span>");return skChain(missing).then(function(){skNote("")},function(err){skNote("<span>"+esc(L("النت انقطع قبل أن يصل هذا القسم. ما رفعته محفوظ في الصفحة، جرّب مرة أخرى متى رجع الاتصال.","The connection dropped before this section arrived. What you uploaded is still here — try again when the connection returns."))+'</span><button class="btn btn-amber btn-sm" type="button" id="skRetry">'+esc(L("حاول مرة أخرى","Try again"))+"</button>");$("skRetry").onclick=function(){skNote("");if(again)again()};throw err})}function skDo(names,fn){ensure(names,function(){skDo(names,fn)}).then(fn).catch(function(){})}function show(view){SK_VIEW=view;["home","library","lesson","tree","lab","assistant","quiz","play","schedule","focus"].forEach(function(v){$("view-"+v).hidden=v!==view});$("hero").hidden=view!=="home";$("tabBar").querySelectorAll(".tab").forEach(function(t){t.setAttribute("aria-pressed",t.getAttribute("data-view")===view?"true":"false")});var need=SK_NEEDS[view]||[];if(need.some(function(n){return!SK_LOADED[n]}))ensure(need,function(){show(view)}).then(function(){if(SK_VIEW!==view)return;if(view==="lab")startLab();if(view==="tree"&&typeof renderTree==="function")renderTree()}).catch(function(){});else{if(view==="lab")startLab();if(view==="tree"&&typeof renderTree==="function")renderTree()}}var FEATURES=[["lesson","t-teal",'<path d="M4 19V6a2 2 0 0 1 2-2h13v13H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 0 2 2h13"/>',"شرح لا ينقص معلومة","Explanation that drops nothing","فصول مرتبة، وشرح وملخص فوري.","I split your syllabus into its real sections and explain each one: its idea, its concepts, its details, its full text, and a check question before you move on."],["tree","t-amber",'<circle cx="12" cy="4.5" r="2.5"/><circle cx="5" cy="19.5" r="2.5"/><circle cx="12" cy="19.5" r="2.5"/><circle cx="19" cy="19.5" r="2.5"/><path d="M12 7v3M5 17v-4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4M12 10v7"/>',"🌳 مخطط شجري لمادتك","🌳 A tree diagram of your material","الملخص أو المادة كلها شجرة واحدة، وتنزّلها صورة.","Your summary or your whole material as one tree — chapters as branches, concepts and points beneath them — built instantly on your device and downloadable as an image or a PDF."],["lab","t-sky",'<path d="M12 2.5 21 7.5v9L12 21.5 3 16.5v-9z"/><path d="M3 7.5 12 12.5l9-5M12 12.5v9"/>',"مختبر ثلاثي الأبعاد","A 3D lab in your hands","سبع محاكاة، ومختبر من درسك أنت.","Planets with their real periods, a cell you pull apart, molecules at their true angles, DNA you unzip to copy, gases, waves and a pendulum — real equations, running entirely on your device after the first open."],["assistant","t-violet",'<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',"مساعد يجيب من منهجك","An assistant that answers from your syllabus","جواب فوري من نصك، بلا إعداد.","The shared model is built into the platform and explains things for everyone through a secure proxy by default, with no account and no key. Your own key is optional, and my built-in engine is ready offline. Either way I show you where the answer came from."],["quiz","t-amber",'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.5V14"/><path d="M12 17.5h.01"/>',"اختبارات من كتابك أنت","Tests from your own book","تصحيح فوري، وإعادة لأخطائك فقط.","Multiple choice, true or false, and definitions, with instant explained correction, a redo of only your mistakes, and a printable paper."],["play","t-rose",'<rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 10.5v4M5 12.5h4"/><path d="M16 11h.01M18.5 14h.01"/>',"العب منهجك","Play your syllabus","سباق ومطابقة وبطاقات استذكار.","A knowledge race against the clock, a concept matching board, and spaced-repetition flashcards. Boredom does not win."],["schedule","t-sky",'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',"جدول على قدر ساعاتك","A plan that fits your hours","خطة يومية على قدر وقتك.","I weight your subjects by size and difficulty, interleave them so you do not get bored, and add breaks, spaced revision and mock tests."],["focus","t-teal",'<path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.5 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21z"/>',"ملاذك حين تثقل المذاكرة","Your refuge when studying feels heavy","تركيز وتنفس وحديقة تقدم.","A focus timer, a garden that grows with your progress, a breathing circle, and a reminder of why you started whenever the day tightens."]];function renderFeatures(){$("featGrid").innerHTML=FEATURES.map(function(f){return'<button class="feat" type="button" data-go="'+f[0]+'"><span class="tile '+f[1]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+f[2]+"</svg></span><b>"+esc(L(f[3],f[4]))+"</b><span>"+esc(L(f[5],f[6]))+'</span><span class="go">'+L("ادخل ←","Open →")+"</span></button>"}).join("");$("featGrid").querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){show(b.getAttribute("data-go"));window.scrollTo(0,0)}})}function paintWhy(){$("whyShow").textContent=S.why?"“"+S.why+"”":""}var PLACEHOLDERS={askInput:["اسأل عن أي شيء في مادتك… مثال: ما الفرق بين كذا وكذا؟","Ask anything about your material… e.g. what is the difference between X and Y?"],pasteTitle:["مثال: محاضرة الأمن السيبراني الأولى","e.g. Cybersecurity, lecture one"],pasteText:["الصق هنا نص المحاضرة أو تفريغ الفيديو أو أي درس تريد أن أشرحه لك…","Paste the lecture text, the video transcript, or any lesson you want explained…"],whyInput:["مثال: عشان أرفع رأس أهلي وأبني مستقبلي بيدي","e.g. So my family can be proud, and so I can build my future with my own hands"],subjInput:[`الأمن السيبراني، 240 صفحة، 3
 قواعد البيانات، 12 محاضرة، 2
 الرياضيات، 8 فصول، 3
 الإنجليزية، 60 صفحة، 1`,`Cybersecurity, 240 pages, 3
@@ -8954,357 +8960,182 @@ if(topicBox&&window.MutationObserver){
 })();
 </script>
 <script>
-/* ===== مركز البداية + أطباء الخير =====
-   دفتر المصادر والتلخيص والفيديو والتشريح في أول الصفحة بضغطة واحدة،
-   وقسم أطباء يضيف فيه المستخدم طبيباً ويرفع فيه الأدمن قائمة أرقام. */
+/* ===== سكندر 20261224a: بداية بسيطة + خانة مذاكرة + تثبيت كتطبيق =====
+   أفكار مجمعة من تطبيقات مذاكرة معروفة (بطاقات، اختبار من المادة، تظليل واقتباسات،
+   ترجمة المحدد، بحث داخل المادة) بوظائف أصلية خفيفة، بلا نسخ تصميم أو نص أي تطبيق. */
 (function(){
 "use strict";
 function $(id){return document.getElementById(id)}
-function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-var OFFICIAL="https://iskandar-edu.netlify.app/";
-
+function esc(s){return String(s==null?"":s).replace(/[&<>\"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var AI="https://iskandar-ai.bassnet553.workers.dev/";
 var st=document.createElement("style");
 st.textContent=[
-".sk-quick{margin:0 0 22px;border:2px solid var(--teal);background:linear-gradient(160deg,var(--card) 55%,var(--teal-soft))}",
-".sk-quick h2{font-size:clamp(1.35rem,3vw,1.8rem);font-weight:800;margin-bottom:4px}",
-".sk-quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}",
+".sk-quick{margin:0 0 22px;border:2px solid var(--teal)}",
+".sk-quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}",
 "@media(max-width:760px){.sk-quick-grid{grid-template-columns:1fr 1fr}}",
-".sk-quick-grid button{--k:var(--c0);--ks:var(--c0s);display:flex;gap:10px;align-items:center;text-align:start;background:var(--ks);border:1.5px solid var(--k);border-radius:16px;padding:13px 14px;min-height:68px;font-weight:800;color:var(--ink);line-height:1.45}",
-".sk-quick-grid button:active{transform:scale(.97)}",
-".sk-quick-grid .em{flex:none;width:42px;height:42px;border-radius:13px;background:var(--card);display:grid;place-items:center;font-size:1.35rem}",
+".sk-quick-grid button{display:flex;gap:10px;align-items:center;text-align:start;border-radius:16px;padding:13px;min-height:64px;font-weight:800;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}",
+".sk-quick-grid .em{font-size:1.4rem}",
 ".sk-quick-grid small{display:block;font-weight:600;color:var(--muted);font-size:.78rem}",
-".sk-quick-grid .q0{--k:var(--c3);--ks:var(--c3s)}.sk-quick-grid .q1{--k:var(--c0);--ks:var(--c0s)}.sk-quick-grid .q2{--k:var(--c2);--ks:var(--c2s)}.sk-quick-grid .q3{--k:var(--c4);--ks:var(--c4s)}.sk-quick-grid .q4{--k:var(--c1);--ks:var(--c1s)}.sk-quick-grid .q5{--k:var(--c6);--ks:var(--c6s)}",
-".sk-eng{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:14px;font-size:.92rem}",
-".sk-eng .dot{width:12px;height:12px;border-radius:50%;background:var(--amber);flex:none}",
-".sk-eng .dot.ok{background:var(--teal)}.sk-eng .dot.bad{background:var(--rose)}",
-".doc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:16px}",
-".doc-card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:5px}",
-".doc-card h3{font-size:1.12rem}.doc-card .spec{color:var(--teal);font-weight:800}",
-".doc-card .meta{color:var(--muted);font-size:.93rem;line-height:1.7}",
-".doc-card .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:12px}",
-".doc-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}",
-"@media(max-width:700px){.doc-form{grid-template-columns:1fr}}",
-".doc-form .full{grid-column:1/-1}"
+"#studyRoom{margin:0 0 22px;border:2px solid var(--amber,#d97706)}",
+".sr-tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}",
+".sr-tools button{border-radius:12px;padding:9px 13px;font-weight:800;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}",
+".sr-tools button:active{transform:scale(.97)}",
+"#srText{white-space:pre-wrap;line-height:2;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;max-height:55vh;overflow:auto;font-size:1.05rem}",
+"#srText mark{background:#fde68a;color:#111;border-radius:4px;padding:0 2px}",
+"#srText mark.sr-hit{background:#93c5fd}",
+".sr-out{white-space:pre-wrap;line-height:1.9;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}",
+".sr-quote{border-inline-start:4px solid var(--teal);padding:8px 12px;margin:8px 0;background:var(--card);border-radius:10px}",
+"@keyframes srFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}",
+".sr-anim{animation:srFade .45s ease both}"
 ].join("\n");
 document.head.appendChild(st);
 
-/* ---------- مركز البداية ---------- */
 var home=$("view-home");
-if(home&&!$("skQuick")){
- var q=document.createElement("section");
- q.className="panel sk-quick";q.id="skQuick";
- q.innerHTML=
- '<h2>⚡ ابدأ من هنا — كل شيء بضغطة واحدة</h2>'+
- '<p class="hint">دفتر مصادرك، الشرح الدقيق، التلخيص، الفيديو، التشريح، وأطباء الخير — من أول الصفحة، بلا ما تدوّر في الأقسام.</p>'+
- '<div class="sk-quick-grid">'+
-  '<button type="button" class="q0" data-q="notebook"><span class="em">📓</span><span>دفتر مصادري<small>NotebookLM — اسأل مصادرك وبودكاست منها</small></span></button>'+
-  '<button type="button" class="q1" data-q="explain"><span class="em">💬</span><span>اشرح لي بدقة<small>جواب مرتب، ومراجعة دقة قبل العرض</small></span></button>'+
-  '<button type="button" class="q2" data-q="summary"><span class="em">📝</span><span>لخّص لي<small>الصق النص، والملخص من نصك وحده</small></span></button>'+
-  '<button type="button" class="q3" data-q="video"><span class="em">🎬</span><span>اصنع فيديو شرح<small>مشاهد وتعليق صوتي، وتنزيل ملف</small></span></button>'+
-  '<button type="button" class="q4" data-q="atlas"><span class="em">🫀</span><span>التشريح الطبي<small>طبقات وأسماء وتقريب واختبار</small></span></button>'+
-  '<button type="button" class="q5" data-q="doctors"><span class="em">🩺</span><span>أطباء الخير<small>أضف طبيباً، أو ارفع قائمة أرقام</small></span></button>'+
- '</div>'+
- '<label class="fl" for="skQuickText">اكتب سؤالك أو اسم الدرس — أو الصق نصاً طويلاً للتلخيص أو الفيديو</label>'+
- '<textarea id="skQuickText" rows="4" placeholder="مثال: اشرح الدورة الدموية… أو الصق هنا محاضرة كاملة وألخّصها لك من نصها وحده"></textarea>'+
- '<div class="row" style="margin-top:12px">'+
-  '<button class="btn btn-teal" type="button" id="skQExplain">💬 اشرح بدقة</button>'+
-  '<button class="btn btn-amber" type="button" id="skQSummary">📝 لخّص هذا النص</button>'+
-  '<button class="btn btn-ghost" type="button" id="skQVideo">🎬 فيديو من هذا</button>'+
-  '<button class="btn btn-ghost" type="button" id="skQNotebook">📓 افتح دفتر مصادري</button>'+
- '</div>'+
- '<div class="sk-eng"><span class="dot" id="skEngDot"></span><span class="grow" id="skEngText">أفحص النماذج المربوطة الآن…</span>'+
- '<button class="btn btn-ghost btn-sm" type="button" id="skEngGo">افحص النماذج</button></div>'+
- '<div id="skQuickOut" aria-live="polite" style="margin-top:14px"></div>';
- home.insertBefore(q,home.firstChild);
-}
+if(!home||$("studyRoom"))return;
 
-function goNotebook(){window.SK_TOOL_WANT="notebook";show("tools");window.scrollTo(0,0)}
-function quickText(){var t=$("skQuickText");return t?t.value.trim():""}
+/* بداية بسيطة: ستة أبواب واضحة فقط */
+var q=document.createElement("section");
+q.className="panel sk-quick sr-anim";q.id="skQuick";
+q.innerHTML='<h2>🎓 من وين نبدأ؟</h2><p class="hint">اختر باباً واحداً، وكل شيء يعمل من الداخل بلا حساب ولا مفاتيح. نسخة 20261224a</p>'+
+'<div class="sk-quick-grid">'+
+'<button type="button" data-go="study"><span class="em">📖</span><span>خانة المذاكرة<small>ارفع سلايداتك وذاكرها هنا</small></span></button>'+
+'<button type="button" data-go="assistant"><span class="em">🤖</span><span>اسأل سكندر<small>شرح أي درس بصورة ومراجع</small></span></button>'+
+'<button type="button" data-go="quiz"><span class="em">✏️</span><span>اختبر نفسك<small>أسئلة من مادتك بدليلها</small></span></button>'+
+'<button type="button" data-go="tree"><span class="em">🌳</span><span>مخطط شجري<small>مادتك كلها في شجرة واحدة</small></span></button>'+
+'<button type="button" data-go="lab"><span class="em">🧪</span><span>المختبر 3D<small>تجارب تفاعلية من درسك</small></span></button>'+
+'<button type="button" data-go="schedule"><span class="em">📅</span><span>جدول مذاكرة<small>على قدر ساعاتك</small></span></button>'+
+'</div><button class="btn btn-teal" type="button" id="installBtn" hidden>📱 ثبّت سكندر كتطبيق على هاتفك</button>'+
+'<p class="hint" id="installHint">للتثبيت: افتح قائمة المتصفح ⋮ واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p>';
+home.insertBefore(q,home.firstChild);
+q.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){
+  var v=b.getAttribute("data-go");
+  if(v==="study"){$("studyRoom").scrollIntoView({behavior:"smooth"});return}
+  if(window.show)show(v);window.scrollTo(0,0);
+}});
 
-function checkEngine(){
- var dot=$("skEngDot"),txt=$("skEngText");if(!dot)return;
- dot.className="dot";txt.textContent="أفحص النماذج المربوطة الآن…";
- var t0=Date.now();
- fetch("https://iskandar-ai.bassnet553.workers.dev/",{headers:{"Accept":"application/json"}})
- .then(function(r){return r.json().catch(function(){return{}}).then(function(j){
-   if(!r.ok)throw Error("HTTP "+r.status);
-   var provs=j.providers||[];
-   dot.className="dot ok";
-   txt.innerHTML="<b>النماذج شغّالة</b> — ردّت في "+Math.round((Date.now()-t0)/100)/10+" ثانية"+
-    (provs.length?". المربوط الآن: <b>"+esc(provs.join(" · "))+"</b>":"")+
-    ". إن تعب نموذج انتقلت المنصة للي بعده وحدها.";
- })})
- .catch(function(){
-   dot.className="dot bad";
-   txt.innerHTML="النماذج ما ردّت من هذا الرابط الآن — غالباً النت، أو أنك فاتح نسخة غير مربوطة بها. "+
-    '<a href="'+OFFICIAL+'" target="_blank" rel="noopener"><b>افتح رابط المنصة الرسمي</b></a>'+
-    " فالنماذج مربوطة به، وبقية المنصة (التلخيص من نصك، الفيديو من مادتك، التشريح) تشتغل هنا على جهازك.";
- });
-}
-if($("skEngGo"))$("skEngGo").onclick=checkEngine;
-setTimeout(checkEngine,600);
-
-function localSummary(text){
- var ss=text.replace(/\s+/g," ").split(/(?<=[.!؟?])\s+/).map(function(x){return x.trim()})
-  .filter(function(x){return x.length>35});
- if(!ss.length)return "";
- var freq={};
- text.toLowerCase().replace(/[^\p{L}\s]/gu," ").split(/\s+/).forEach(function(w){
-  if(w.length>3)freq[w]=(freq[w]||0)+1});
- var scored=ss.map(function(x,i){
-  var sc=0;x.toLowerCase().split(/\s+/).forEach(function(w){sc+=Math.log(1+(freq[w]||0))});
-  if(/(هو|هي|يعني|تعريف|نتيجة|لذلك|يجب|مهم)/.test(x))sc*=1.3;
-  return{x:x,i:i,sc:sc/Math.sqrt(x.split(/\s+/).length)}});
- return scored.sort(function(a,b){return b.sc-a.sc}).slice(0,8)
-  .sort(function(a,b){return a.i-b.i}).map(function(o){return "- "+o.x}).join("\n");
-}
-
-var busy=false;
-function runQuick(kind){
- var text=quickText(),out=$("skQuickOut");
- if(busy)return;
- if(!text){out.innerHTML='<p class="hint">اكتب سؤالك أو الصق النص أولاً في الخانة فوق، ثم اضغط الزر.</p>';
-  $("skQuickText").focus();return}
- if(kind==="summary"&&text.length<160){
-  out.innerHTML='<p class="hint">للتلخيص الصق نصاً أطول — فقرات الدرس أو المحاضرة. وإن كان سؤالاً قصيراً اضغط «اشرح بدقة».</p>';return}
- busy=true;
- var t0=Date.now(),stage=kind==="summary"?"ألخّص من نصك وحده":"أكتب الشرح";
- function paint(){
-  var s=Math.round((Date.now()-t0)/1000);
-  out.innerHTML='<div class="sk-working" role="status"><span class="sk-spin"></span><b>'+stage+'…</b>'+
-   '<span class="hint">'+s+' ثانية — النماذج تتسابق، وأول رد صالح يصل، ثم أراجع الدقة قبل ما أعرضه عليك.</span><i></i></div>';
- }
- paint();var iv=setInterval(paint,1000);
- function done(html){clearInterval(iv);busy=false;out.innerHTML=html}
- var prompt=kind==="summary"
-  ?"لخّص النص التالي لطالب، من النص وحده: لا تضف حقيقة ولا رقماً من خارجه، وحافظ على الأرقام والوحدات والتعريفات كما وردت، وإن نقص شيء قل «غير مذكور في النص». الشكل: أقسام بعناوين ## ونقاط قصيرة، وفي آخره قسم «أهم ما يُسأل عنه».\n\n\"\"\"\n"+text.slice(0,60000)+"\n\"\"\""
-  :"اشرح للطالب بدقة: "+text+"\n\nالشكل: أقسام بعناوين ## وإيموجي ونقاط قصيرة، الفكرة أولاً ثم السبب ثم مثال من الحياة ثم خطأ شائع، وجدول مقارنة إن ناسب. لا تخترع رقماً ولا مصدراً، وإن كان شيء مختلفاً فيه أو يتغير فنبّه.";
- var ensureP=(typeof ensure==="function")?ensure(["study"]):Promise.resolve();
- ensureP.then(function(){return gemini(prompt,{max:7000,temp:0.15})})
- .then(function(draft){
-   stage="أراجع الدقة والأرقام قبل العرض";paint();
-   var verify="راجع المسودة التالية كمحكّم دقة صارم: صحّح أي خطأ علمي أو رقم أو وحدة، واحذف أي ادعاء بلا أساس، ولا تضف حقائق جديدة من خارجها. أعد النسخة المصححة النهائية فقط بنفس الشكل، بلا كلام عن المراجعة.\n\n\"\"\"\n"+draft.slice(0,30000)+"\n\"\"\"";
-   return gemini(verify,{max:7000,temp:0.1}).catch(function(){return draft});
- })
- .then(function(final){
-   var prov="";
-   try{prov=String(window.AI_LAST_SOURCE||"").split(":")[1]||""}catch(e){}
-   done('<div class="sk-md">'+(window.mdToHtml?mdToHtml(final):"<p>"+esc(final)+"</p>")+"</div>"+
-    '<p class="hint" style="margin-top:10px">✓ '+(kind==="summary"?"ملخص من نصك وحده":"شرح مرتب")+
-    "، راجعت دقته قبل العرض"+(prov?" · النموذج الذي ردّ: "+esc(prov):"")+
-    ' · <button class="chip" type="button" id="skQCopy">نسخ النتيجة</button></p>');
-   var cp=$("skQCopy");
-   if(cp)cp.onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(final).then(function(){
-     if(window.toast)toast("✓ نُسخت النتيجة")})};
-   if(window.award)award(8,kind==="summary"?"ملخص دقيق":"شرح دقيق");
- })
- .catch(function(e){
-   var local=kind==="summary"?localSummary(text):"";
-   done('<div class="tl-warn" style="background:var(--rose-soft);border:1.5px solid var(--rose);border-radius:15px;padding:15px 18px">'+
-    "<b>النماذج ما ردّت هذه المرة.</b> "+esc(String(e&&e.message||e).slice(0,220))+
-    '<br><a class="btn btn-amber btn-sm" style="margin-top:10px" href="'+OFFICIAL+'" target="_blank" rel="noopener">افتح المنصة الرسمية — النماذج مربوطة بها</a></div>'+
-    (local?'<h3 style="margin:16px 0 6px">وملخص جهازك الفوري من نصك حرفياً:</h3><div class="sk-md">'+
-      (window.mdToHtml?mdToHtml(local):"<p>"+esc(local)+"</p>")+"</div>":""));
- });
-}
-if($("skQExplain"))$("skQExplain").onclick=function(){runQuick("explain")};
-if($("skQSummary"))$("skQSummary").onclick=function(){runQuick("summary")};
-if($("skQNotebook"))$("skQNotebook").onclick=goNotebook;
-if($("skQVideo"))$("skQVideo").onclick=function(){
- var text=quickText();
- show("studio");window.scrollTo(0,0);
- if(!text)return;
- var tries=0;
- var iv=setInterval(function(){
-  tries++;
-  var src=$("stuSource"),make=$("stuMake");
-  if(src&&make){
-   clearInterval(iv);
-   if(text.length>=160){src.value="text";src.dispatchEvent(new Event("change"));
-    if($("stuText"))$("stuText").value=text;
-    if($("stuTitle")&&!$("stuTitle").value)$("stuTitle").value=text.slice(0,60);
-   }else{src.value="topic";src.dispatchEvent(new Event("change"));
-    if($("stuTopic"))$("stuTopic").value=text;}
-   setTimeout(function(){make.click()},250);
-  }else if(tries>40)clearInterval(iv);
- },300);
-};
-document.querySelectorAll("#skQuick [data-q]").forEach(function(b){
- b.onclick=function(){
-  var k=b.getAttribute("data-q");
-  if(k==="notebook")goNotebook();
-  else if(k==="explain"){$("skQuickText").focus();$("skQuickText").scrollIntoView({behavior:"smooth",block:"center"})}
-  else if(k==="summary"){$("skQuickText").focus();$("skQuickText").scrollIntoView({behavior:"smooth",block:"center"})}
-  else{show(k);window.scrollTo(0,0)}
- };
+/* تثبيت PWA */
+var deferred=null;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;var b=$("installBtn");if(b)b.hidden=false});
+document.addEventListener("click",function(e){
+  if(e.target&&e.target.id==="installBtn"&&deferred){deferred.prompt();deferred.userChoice.then(function(){deferred=null;$("installBtn").hidden=true})}
 });
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 
-/* ---------- أطباء الخير ---------- */
-var doctors=[];
-var main=document.querySelector("main");
-if(main&&!$("view-doctors")){
- var sec=document.createElement("section");
- sec.className="view";sec.id="view-doctors";sec.hidden=true;
- sec.innerHTML=
- '<div class="sec-head"><h2>🩺 أطباء الخير</h2>'+
- '<p>دليل أطباء يخدمون الناس: أضف طبيباً برقمه وعنوانه، أو ارفع كأدمن قائمة أرقام جاهزة فتظهر كلها هنا بضغطة اتصال وواتساب.</p></div>'+
- '<div class="grid2">'+
-  '<div class="panel"><h3>➕ أضف طبيباً</h3>'+
-   '<p class="hint" style="margin-bottom:14px">يظهر هنا فوراً. وبعد الإضافة نزّل القائمة من زر التصدير حتى تبقى معك وترفعها متى شئت.</p>'+
-   '<form id="docForm" class="doc-form">'+
-    '<div><label class="fl" for="docName">اسم الطبيب *</label><input type="text" id="docName" required placeholder="د. …"></div>'+
-    '<div><label class="fl" for="docSpec">التخصص</label><input type="text" id="docSpec" placeholder="باطنية، أطفال، عظام…"></div>'+
-    '<div><label class="fl" for="docPhone">رقم الهاتف / واتساب *</label><input type="text" id="docPhone" required inputmode="tel" dir="ltr" style="text-align:left" placeholder="7xxxxxxxx"></div>'+
-    '<div><label class="fl" for="docCity">المدينة</label><input type="text" id="docCity" placeholder="صنعاء، عدن، تعز…"></div>'+
-    '<div class="full"><label class="fl" for="docAddr">العنوان</label><input type="text" id="docAddr" placeholder="المستشفى أو العيادة والشارع"></div>'+
-    '<div class="full"><label class="fl" for="docNote">ملاحظة</label><input type="text" id="docNote" placeholder="كشف مجاني يوم الجمعة، حجز بالواتساب…"></div>'+
-    '<div class="full"><button class="btn btn-teal" type="submit" style="width:100%">➕ أضف الطبيب إلى الدليل</button></div>'+
-   '</form><p class="hint" id="docMsg" aria-live="polite" style="margin-top:10px"></p></div>'+
-  '<div class="panel"><h3>⬆️ رفع الأدمن — استيراد أرقام الأطباء</h3>'+
-   '<p class="hint" style="margin-bottom:12px">ارفع ملف CSV أو JSON أو نصاً، كل طبيب في سطر: الاسم، التخصص، الرقم، المدينة، العنوان، ملاحظة.</p>'+
-   '<label class="btn btn-amber" for="docFile" style="width:100%">⬆️ اختر ملف الأرقام</label>'+
-   '<input type="file" id="docFile" accept=".csv,.json,.txt,text/csv,application/json,text/plain" hidden>'+
-   '<label class="fl" for="docPaste" style="margin-top:16px">أو الصق القائمة هنا</label>'+
-   '<textarea id="docPaste" rows="5" placeholder="د. أحمد علي، باطنية، 777000000، صنعاء، مستشفى الثورة، كشف مجاني الجمعة"></textarea>'+
-   '<div class="row" style="margin-top:12px">'+
-    '<button class="btn btn-teal btn-sm" type="button" id="docImportPaste">استورد الملصوق</button>'+
-    '<button class="btn btn-ghost btn-sm" type="button" id="docExportCsv">⬇ نزّل القائمة CSV</button>'+
-    '<button class="btn btn-ghost btn-sm" type="button" id="docExportJson">⬇ نزّلها JSON</button>'+
-    '<button class="btn btn-ghost btn-sm" type="button" id="docCopyAll">نسخ القائمة</button>'+
-   '</div><p class="hint" id="docAdminMsg" aria-live="polite" style="margin-top:10px"></p></div>'+
- '</div>'+
- '<div class="row" style="margin-top:22px"><h3 class="grow" id="docCount">الدليل</h3>'+
- '<input type="text" id="docSearch" placeholder="ابحث بالاسم أو التخصص أو المدينة…" style="flex:1 1 240px;width:auto"></div>'+
- '<div id="docList" aria-live="polite"></div>';
- main.appendChild(sec);
-}
-var bar=$("tabBar");
-if(bar&&!bar.querySelector('[data-view="doctors"]')){
- var tab=document.createElement("button");
- tab.className="tab";tab.type="button";tab.setAttribute("data-view","doctors");
- tab.setAttribute("aria-pressed","false");
- tab.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.5 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21z"/><path d="M12 8v6M9 11h6"/></svg><span>أطباء الخير</span>';
- tab.onclick=function(){show("doctors");window.scrollTo(0,0)};
- bar.appendChild(tab);
-}
-var origShow=window.show;
-window.show=function(view){
- if(view!=="doctors"){
-  var v=$("view-doctors");if(v)v.hidden=true;
-  return origShow(view);
- }
- if(typeof SK_VIEW!=="undefined")SK_VIEW=view;
- document.querySelectorAll("main section.view").forEach(function(s){s.hidden=s.id!=="view-doctors"});
- var hero=$("hero");if(hero)hero.hidden=true;
- if(bar)bar.querySelectorAll(".tab").forEach(function(t){
-  t.setAttribute("aria-pressed",t.getAttribute("data-view")==="doctors"?"true":"false")});
- renderDoctors();
-};
+/* خانة المذاكرة */
+var sr=document.createElement("section");
+sr.className="panel sr-anim";sr.id="studyRoom";
+sr.innerHTML='<h2>📖 خانة المذاكرة</h2>'+
+'<p class="hint">ارفع سلايداتك أو محاضرتك النصية (TXT / MD / SRT / CSV / HTML) أو الصق نصها، ثم: حدّد أي جملة وظلّلها أو احفظها اقتباساً أو ترجمها أو اشرحها، وابحث داخل المادة، واصنع اختباراً وبطاقات منها بدليل حرفي. ملفات PDF وPPTX ارفعها من خانة الرفع الرئيسية أعلى الصفحة فيقرأها محرك المنصة، وPDF الممسوح صوراً لا نص فيه فلا يُقرأ.</p>'+
+'<div class="sr-tools"><label class="btn btn-teal" style="cursor:pointer">⬆️ ارفع مادة<input type="file" id="srFile" accept=".txt,.md,.srt,.vtt,.csv,.html,.htm,text/plain" hidden></label>'+
+'<button type="button" id="srPasteBtn">📋 الصق نصاً</button>'+
+'<button type="button" id="srDemo">🧪 جرّب مادة جاهزة</button></div>'+
+'<textarea id="srPaste" rows="4" hidden style="width:100%" placeholder="الصق نص المحاضرة هنا…"></textarea>'+
+'<button type="button" id="srPasteGo" hidden>اعرض المادة</button>'+
+'<div class="sr-tools" id="srActions" hidden>'+
+'<button type="button" id="srExplain">💡 اشرح ولخّص</button>'+
+'<button type="button" id="srHighlight">🖍 ظلّل المحدد</button>'+
+'<button type="button" id="srQuote">❝ احفظ اقتباساً</button>'+
+'<button type="button" id="srTranslate">🌐 ترجم المحدد</button>'+
+'<button type="button" id="srQuiz">✏️ اختبار من المادة</button>'+
+'<button type="button" id="srCards">🃏 بطاقات استذكار</button>'+
+'<button type="button" id="srFontUp">A+</button><button type="button" id="srFontDown">A−</button></div>'+
+'<div class="sr-tools" id="srSearchRow" hidden><input type="search" id="srSearch" placeholder="🔎 ابحث داخل المادة…" style="flex:1;min-width:160px"><span id="srHits" class="hint"></span></div>'+
+'<p class="hint" id="srStatus" aria-live="polite"></p>'+
+'<div id="srText" hidden></div><div id="srOut"></div><div id="srQuotes"></div>';
+q.after(sr);
 
-function waNumber(phone){
- var d=String(phone||"").replace(/[^\d]/g,"");
- if(d.indexOf("00")===0)d=d.slice(2);
- if(d.length===9&&d.charAt(0)==="7")d="967"+d;
- return d;
+var material="",fontSize=1.05;
+function sentences(t){return t.split(/(?<=[.!؟\n])\s+/).map(function(s){return s.trim()}).filter(function(s){return s.length>25})}
+function setMaterial(text,name){
+  material=String(text||"").trim();
+  if(material.length<40){$("srStatus").textContent="المادة قصيرة أو فارغة، جرّب ملفاً أو نصاً أطول.";return}
+  $("srText").hidden=false;$("srText").textContent=material;
+  $("srActions").hidden=false;$("srSearchRow").hidden=false;
+  $("srStatus").textContent="✅ "+(name||"المادة")+" — "+material.length+" حرف، "+sentences(material).length+" جملة. حدّد أي جملة بالماوس أو إصبعك ثم استخدم الأزرار.";
+  renderQuotes();
 }
-function renderDoctors(){
- var list=$("docList");if(!list)return;
- var q=($("docSearch")?$("docSearch").value:"").trim();
- var shown=doctors.filter(function(d){
-  return !q||(d.name+" "+d.spec+" "+d.city+" "+d.addr).indexOf(q)>=0});
- $("docCount").textContent="الدليل — "+doctors.length+" طبيباً"+(q?" · الظاهر "+shown.length:"");
- if(!shown.length){
-  list.innerHTML='<div class="empty" style="margin-top:14px"><div class="big">🩺</div>'+
-   "<h3>"+(doctors.length?"ما في نتيجة لبحثك":"الدليل فارغ بعد")+"</h3>"+
-   "<p>أضف أول طبيب من النموذج فوق، أو ارفع كأدمن ملف أرقام جاهزاً فيمتلئ الدليل بضغطة.</p></div>";
-  return;
- }
- list.innerHTML='<div class="doc-grid">'+shown.map(function(d){
-  var i=doctors.indexOf(d),wa=waNumber(d.phone);
-  return '<article class="doc-card"><h3>'+esc(d.name)+"</h3>"+
-   (d.spec?'<p class="spec">'+esc(d.spec)+"</p>":"")+
-   '<p class="meta">'+(d.city||d.addr?"📍 "+esc([d.city,d.addr].filter(Boolean).join(" — "))+"<br>":"")+
-   '📞 <span dir="ltr">'+esc(d.phone)+"</span>"+(d.note?"<br>💚 "+esc(d.note):"")+"</p>"+
-   '<div class="acts"><a class="btn btn-teal btn-sm" href="tel:'+esc(wa||d.phone)+'">📞 اتصال</a>'+
-   (wa?'<a class="btn btn-amber btn-sm" target="_blank" rel="noopener" href="https://wa.me/'+wa+'">واتساب</a>':"")+
-   '<button class="btn btn-ghost btn-sm" type="button" data-doc-copy="'+i+'">نسخ الرقم</button>'+
-   '<button class="btn btn-ghost btn-sm" type="button" data-doc-del="'+i+'">حذف</button></div></article>';
- }).join("")+"</div>";
- list.querySelectorAll("[data-doc-del]").forEach(function(b){b.onclick=function(){
-  doctors.splice(+b.getAttribute("data-doc-del"),1);renderDoctors()}});
- list.querySelectorAll("[data-doc-copy]").forEach(function(b){b.onclick=function(){
-  var d=doctors[+b.getAttribute("data-doc-copy")];
-  if(d&&navigator.clipboard)navigator.clipboard.writeText(d.phone).then(function(){
-   if(window.toast)toast("✓ نُسخ رقم "+esc(d.name))})}});
+function selected(){var s=String(window.getSelection()||"").trim();return s}
+function out(html){$("srOut").innerHTML='<div class="sr-out sr-anim">'+html+"</div>";$("srOut").scrollIntoView({behavior:"smooth",block:"nearest"})}
+function aiAsk(prompt,fallback){
+  out("⏳ سكندر يفكر من مادتك…");
+  var ctrl=new AbortController();var timer=setTimeout(function(){ctrl.abort()},45000);
+  fetch(AI,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:prompt.slice(0,19000)}),signal:ctrl.signal})
+  .then(function(r){return r.json()}).then(function(d){
+    clearTimeout(timer);
+    var t=(d&&d.text||"").trim();
+    out(esc(t.length>30?t:fallback()));
+  }).catch(function(){clearTimeout(timer);out(esc(fallback())+"\n\n(النموذج لم يرد، فهذا من مادتك على جهازك)")});
 }
-function addDoctors(rows,msgEl){
- var added=0,skipped=0;
- rows.forEach(function(r){
-  var name=String(r.name||r.الاسم||"").trim();
-  var phone=String(r.phone||r.الرقم||r.الهاتف||"").trim();
-  if(!name||phone.replace(/[^\d]/g,"").length<7){skipped++;return}
-  var dup=doctors.some(function(d){return d.name===name&&waNumber(d.phone)===waNumber(phone)});
-  if(dup){skipped++;return}
-  doctors.push({name:name,spec:String(r.spec||r.specialty||r.التخصص||"").trim(),
-   phone:phone,city:String(r.city||r.المدينة||"").trim(),
-   addr:String(r.addr||r.address||r.العنوان||"").trim(),
-   note:String(r.note||r.ملاحظة||"").trim()});
-  added++;
- });
- renderDoctors();
- if(msgEl)msgEl.textContent="✓ أُضيف "+added+" طبيباً إلى الدليل"+(skipped?"، وتُرك "+skipped+" سطراً ناقصاً أو مكرراً":"")+".";
- return added;
+function localSummary(){
+  var ss=sentences(material);var pick=ss.filter(function(_,i){return i%Math.max(1,Math.floor(ss.length/6||1))===0}).slice(0,6);
+  return "📝 ملخص من مادتك:\n"+pick.map(function(s){return "• "+s}).join("\n");
 }
-function parseDoctorText(text){
- text=String(text||"").trim();
- if(!text)return[];
- if(text.charAt(0)==="["||text.charAt(0)==="{"){
-  try{var j=JSON.parse(text);return Array.isArray(j)?j:(j.doctors||[])}catch(e){}
- }
- return text.split(/\r?\n/).map(function(line){return line.trim()}).filter(Boolean)
-  .filter(function(line){return !/^(الاسم|name)\s*[,،;|\t]/i.test(line)})
-  .map(function(line){
-   var p=line.split(/[,،;|\t]/).map(function(x){return x.trim()});
-   return{name:p[0]||"",spec:p[1]||"",phone:p[2]||"",city:p[3]||"",addr:p[4]||"",note:p.slice(5).join("، ")};
-  });
-}
-if($("docForm"))$("docForm").onsubmit=function(ev){
- ev.preventDefault();
- var n=addDoctors([{name:$("docName").value,spec:$("docSpec").value,phone:$("docPhone").value,
-  city:$("docCity").value,addr:$("docAddr").value,note:$("docNote").value}],$("docMsg"));
- if(n){this.reset();if(window.toast)toast("🩺 <b>أُضيف الطبيب</b> إلى دليل أطباء الخير")}
+$("srFile").onchange=function(){
+  var f=this.files[0];this.value="";if(!f)return;
+  f.text().then(function(t){
+    if(/\.html?$/.test(f.name)){var d=document.createElement("div");d.innerHTML=t;t=d.textContent}
+    setMaterial(t,f.name);
+  }).catch(function(){$("srStatus").textContent="ما قدرت أقرأ الملف. جرّب TXT أو الصق النص."});
 };
-if($("docFile"))$("docFile").onchange=function(){
- var f=this.files[0];this.value="";if(!f)return;
- f.text().then(function(t){addDoctors(parseDoctorText(t),$("docAdminMsg"))})
- .catch(function(){$("docAdminMsg").textContent="ما قدرت أقرأ الملف. جرّب CSV أو JSON أو نصاً عادياً."});
+$("srPasteBtn").onclick=function(){$("srPaste").hidden=false;$("srPasteGo").hidden=false;$("srPaste").focus()};
+$("srPasteGo").onclick=function(){setMaterial($("srPaste").value,"نص ملصوق")};
+$("srDemo").onclick=function(){setMaterial("التمثيل الضوئي عملية تصنع بها النباتات غذاءها من ضوء الشمس والماء وثاني أكسيد الكربون. تحدث العملية داخل البلاستيدات الخضراء التي تحتوي صبغة الكلوروفيل. ينتج عن التمثيل الضوئي سكر الجلوكوز وينطلق غاز الأكسجين إلى الهواء. تزداد سرعة التمثيل الضوئي بزيادة شدة الضوء حتى حد معين ثم تثبت. الماء يمتص من التربة عبر الجذور وينتقل إلى الأوراق. ثاني أكسيد الكربون يدخل الورقة عبر فتحات صغيرة تسمى الثغور.","مادة تجريبية: التمثيل الضوئي")};
+$("srExplain").onclick=function(){
+  var sel=selected();
+  aiAsk("اشرح ولخّص المادة التالية للطالب بالعربية من نصها فقط، بأقسام: الفكرة العامة، أهم النقاط، المصطلحات، مثال، أسئلة تحقق بإجاباتها. لا تضف خارج النص.\n"+(sel?"ركّز على: "+sel+"\n":"")+"المادة:\n"+material.slice(0,12000),localSummary);
 };
-if($("docImportPaste"))$("docImportPaste").onclick=function(){
- addDoctors(parseDoctorText($("docPaste").value),$("docAdminMsg"))};
-function download(name,content,type){
- var a=document.createElement("a");
- a.href=URL.createObjectURL(new Blob(["\ufeff"+content],{type:type}));
- a.download=name;document.body.appendChild(a);a.click();
- setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
+$("srHighlight").onclick=function(){
+  var sel=window.getSelection();if(!sel||!String(sel).trim()){out("حدّد جملة أولاً ثم اضغط التظليل 🖍");return}
+  try{var r=sel.getRangeAt(0);var m=document.createElement("mark");r.surroundContents(m);sel.removeAllRanges();out("🖍 ظُلّلت الجملة. ظلّل غيرها أو احفظها اقتباساً.")}
+  catch(e){out("التحديد عبر فقرات متعددة، حدّد داخل فقرة واحدة.")}
+};
+function quotes(){try{return JSON.parse(localStorage.getItem("sr-quotes")||"[]")}catch(e){return[]}}
+function renderQuotes(){
+  var qs=quotes();
+  $("srQuotes").innerHTML=qs.length?'<h3>❝ اقتباساتي المحفوظة</h3>'+qs.map(function(x,i){return '<div class="sr-quote">'+esc(x)+' <button type="button" data-delq="'+i+'">حذف</button></div>'}).join(""):"";
+  $("srQuotes").querySelectorAll("[data-delq]").forEach(function(b){b.onclick=function(){var a=quotes();a.splice(+b.getAttribute("data-delq"),1);localStorage.setItem("sr-quotes",JSON.stringify(a));renderQuotes()}});
 }
-function doctorsCsv(){
- function cell(x){return '"'+String(x||"").replace(/"/g,'""')+'"'}
- return "الاسم,التخصص,الرقم,المدينة,العنوان,ملاحظة\n"+doctors.map(function(d){
-  return[d.name,d.spec,d.phone,d.city,d.addr,d.note].map(cell).join(",")}).join("\n");
-}
-if($("docExportCsv"))$("docExportCsv").onclick=function(){
- if(!doctors.length){$("docAdminMsg").textContent="الدليل فارغ بعد — أضف أو ارفع أولاً.";return}
- download("sikandar-doctors.csv",doctorsCsv(),"text/csv;charset=utf-8")};
-if($("docExportJson"))$("docExportJson").onclick=function(){
- if(!doctors.length){$("docAdminMsg").textContent="الدليل فارغ بعد — أضف أو ارفع أولاً.";return}
- download("sikandar-doctors.json",JSON.stringify(doctors,null,2),"application/json;charset=utf-8")};
-if($("docCopyAll"))$("docCopyAll").onclick=function(){
- if(!doctors.length){$("docAdminMsg").textContent="الدليل فارغ بعد — أضف أو ارفع أولاً.";return}
- var txt=doctors.map(function(d){return d.name+" — "+d.spec+" — "+d.phone+" — "+[d.city,d.addr].filter(Boolean).join("، ")}).join("\n");
- if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){
-  $("docAdminMsg").textContent="✓ نُسخت القائمة كاملة."})};
-if($("docSearch"))$("docSearch").oninput=renderDoctors;
-renderDoctors();
+$("srQuote").onclick=function(){
+  var s=selected();if(!s){out("حدّد الجملة أولاً ثم احفظها اقتباساً ❝");return}
+  var a=quotes();if(a.indexOf(s)<0)a.unshift(s);localStorage.setItem("sr-quotes",JSON.stringify(a.slice(0,100)));renderQuotes();out("❝ حُفظ الاقتباس في جهازك.");
+};
+$("srTranslate").onclick=function(){
+  var s=selected()||material.slice(0,1500);
+  aiAsk("ترجم النص التالي ترجمة طبيعية دقيقة: إن كان عربياً إلى الإنجليزية وإن كان إنجليزياً إلى العربية، مع شرح مصطلح صعب واحد إن وجد.\n"+s,function(){return "تعذرت الترجمة الآن، جرّب بعد قليل."});
+};
+$("srQuiz").onclick=function(){
+  var ss=sentences(material).filter(function(s){return s.length<280});
+  if(!ss.length){out("المادة لا تكفي لاختبار.");return}
+  var s=ss[Math.floor(Math.random()*ss.length)];
+  var words=s.match(/[\u0600-\u06FF]{5,}/g)||[];
+  var ans=words.sort(function(a,b){return b.length-a.length})[0];
+  if(!ans){out("جرّب مادة أطول للاختبار.");return}
+  var others=[];sentences(material).join(" ").match(/[\u0600-\u06FF]{5,}/g).forEach(function(w){if(w!==ans&&others.indexOf(w)<0&&others.length<3)others.push(w)});
+  var opts=[ans].concat(others).sort(function(){return .5-Math.random()});
+  out("<b>✏️ أكمل الفراغ من مادتك:</b>\n"+esc(s.replace(ans,"_____"))+"\n\n"+
+    opts.map(function(o,i){return '<button type="button" data-ans="'+esc(o)+'">'+esc(o)+"</button>"}).join(" ")+
+    '\n<span id="srQuizRes"></span>');
+  $("srOut").querySelectorAll("[data-ans]").forEach(function(b){b.onclick=function(){
+    $("srQuizRes").textContent=b.getAttribute("data-ans")===ans?"✅ أحسنت! الدليل من مادتك: "+s:"❌ الصحيحة: "+ans+" — الدليل: "+s;
+  }});
+};
+$("srCards").onclick=function(){
+  var ss=sentences(material).slice(0,8);
+  out("<b>🃏 بطاقات من مادتك</b> — اقرأ السؤال، خمّن، ثم اكشف:\n"+ss.map(function(s,i){
+    var w=(s.match(/[\u0600-\u06FF]{5,}/g)||[]).sort(function(a,b){return b.length-a.length})[0]||"";
+    return "\nبطاقة "+(i+1)+": ما الكلمة المحذوفة؟ "+esc(s.replace(w,"_____"))+' <button type="button" data-card="'+esc(w)+'">اكشف</button>';
+  }).join("\n"));
+  $("srOut").querySelectorAll("[data-card]").forEach(function(b){b.onclick=function(){b.textContent="✅ "+b.getAttribute("data-card")}});
+};
+$("srSearch").oninput=function(){
+  var kw=this.value.trim();var el=$("srText");
+  if(!kw){el.textContent=material;$("srHits").textContent="";return}
+  var parts=material.split(kw);$("srHits").textContent=(parts.length-1)+" نتيجة";
+  el.innerHTML=parts.map(esc).join('<mark class="sr-hit">'+esc(kw)+"</mark>");
+};
+$("srFontUp").onclick=function(){fontSize=Math.min(1.5,fontSize+.1);$("srText").style.fontSize=fontSize+"rem"};
+$("srFontDown").onclick=function(){fontSize=Math.max(.85,fontSize-.1);$("srText").style.fontSize=fontSize+"rem"};
+renderQuotes();
 })();
 </script>
 </body>

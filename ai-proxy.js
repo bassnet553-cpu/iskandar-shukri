@@ -133,6 +133,21 @@ export default {
       "Access-Control-Allow-Headers": "Content-Type",
     };
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
+    const reqUrl = new URL(request.url);
+    if (reqUrl.pathname === "/image") {
+      const topic = String(reqUrl.searchParams.get("topic") || "").slice(0, 180);
+      if (!topic || !env.AI) return json({ error: "لا صورة" }, 400, cors);
+      try {
+        const img = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {
+          prompt: "Clean beautiful educational illustration about " + topic + ", bright colors, clear labeled diagram style, textbook quality, no watermark, no distorted text",
+          steps: 4,
+        });
+        const b64 = img && img.image;
+        if (!b64) throw new Error("no image");
+        const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+        return new Response(bin, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=86400", ...cors } });
+      } catch { return json({ error: "تعذر توليد الصورة الآن" }, 502, cors); }
+    }
     if (request.method !== "POST") return json({ ok: true, service: "iskandar-ai", providers: ["gemini", "openrouter", "cloudflare-ai", "groq", "cerebras", "sambanova", "nvidia", "mistral", "cohere", "huggingface","pollinations"], mode: "parallel-race" }, 200, cors);
     let body;
     try { body = await request.json(); } catch { return json({ error: "طلب غير صالح" }, 400, cors); }

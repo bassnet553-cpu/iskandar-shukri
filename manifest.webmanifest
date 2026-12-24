@@ -1,0 +1,16 @@
+{
+  "name": "سكندر رفيقك التعليمي",
+  "short_name": "سكندر",
+  "description": "رفيقك التعليمي لتسهيل رحلتك التعليمية: شرح وتلخيص واختبارات ومذاكرة من مادتك، بلا حساب.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#07332f",
+  "theme_color": "#07332f",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/lab-cell.jpg", "sizes": "1100x619", "type": "image/jpeg", "purpose": "any" }
+  ]
+}
