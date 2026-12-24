@@ -147,10 +147,14 @@ export default {
           const v = String(tr.response || "").trim();
           if (v.length > 3 && v.length < 320) visual = v;
         } catch {}
-        const img = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {
-          prompt: "One single scientifically accurate educational illustration: " + visual + ". Exactly one main subject, anatomically and physically correct shapes and proportions, clear textbook diagram style, centered, clean plain white background, bright natural colors, sharp details. No extra organs, no extra objects, no people, no hands, no labels, no captions, no text, no letters, no numbers, no watermark, no collage, no arrows, no diagram symbols, no distorted or duplicated parts. For physics topics show one simple real-world scene that demonstrates the concept, not an abstract diagram",
-          steps: 8,
-        });
+        const imgPrompt = "One single scientifically accurate educational illustration: " + visual + ". Exactly one main subject, anatomically and physically correct shapes and proportions, clear textbook diagram style, centered, clean plain white background, bright natural colors, sharp details. No extra organs, no extra objects, no people, no hands, no labels, no captions, no text, no letters, no numbers, no watermark, no collage, no arrows, no diagram symbols, no distorted or duplicated parts. For physics topics show one simple real-world scene that demonstrates the concept, not an abstract diagram";
+        let img = null;
+        try {
+          img = await env.AI.run("@cf/black-forest-labs/flux-2-klein-4b", { prompt: imgPrompt, width: 1024, height: 1024 });
+          if (!img || !img.image) throw new Error("klein empty");
+        } catch {
+          img = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt: imgPrompt, steps: 8 });
+        }
         const b64 = img && img.image;
         if (!b64) throw new Error("no image");
         const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
