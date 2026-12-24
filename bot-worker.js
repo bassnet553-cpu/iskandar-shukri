@@ -242,6 +242,7 @@ async function promptUser(env, chat_id, kind) {
     scholar: "📑 الصق المقال أو النص البحثي، وسألخصه كبطاقة بحثية منظمة:",
     docsearch: "🩺 اكتب اسم الطبيب أو التخصص أو المنطقة، مثل: عظام ذمار:",
     anatomy: "🫀 اكتب العضو أو الجهاز، مثل: القلب، وسأشرحه طبقة طبقة:",
+    lessonfile: "📄 اكتب اسم الدرس الذي تريد ملفه التعليمي، مثل: البرمجة:",
   };
   return tg(env, "sendMessage", {
     chat_id,
@@ -369,7 +370,8 @@ function sourceButtons(item) {
       [btn("💡 اشرحه ببساطة", `ex:${item.lang}:${item.host}:${item.pageid}`), btn("✏️ اختبار من الدرس", `qz:${item.lang}:${item.host}:${item.pageid}`)],
       [btn("🌳 مخطط شجري للدرس", `tr:${item.lang}:${item.host}:${item.pageid}`), btn("🧠 جملة حفظ", `mn:${item.lang}:${item.host}:${item.pageid}`)],
       [btn("📝 لخّص لي", `sm:${item.lang}:${item.host}:${item.pageid}`), btn("💡 بسّط لي", `si:${item.lang}:${item.host}:${item.pageid}`)],
-      [btn("🖼 صور توضيحية", `im:${item.lang}:${item.host}:${item.pageid}`), urlBtn("📖 المصدر", item.url)],
+      [btn("🖼 صور توضيحية", `im:${item.lang}:${item.host}:${item.pageid}`), btn("📄 ملف الدرس", `lf:${item.lang}:${item.host}:${item.pageid}`, "success")],
+      [urlBtn("📖 المصدر", item.url)],
       [appBtn("🧪 مختبر ومنصة"), btn("🧰 أدوات ذكية", "tools")],
       [btn("🔎 بحث آخر", "search"), btn("🏠 القائمة", "menu")],
     ],
@@ -515,6 +517,41 @@ async function topicQuiz(env, chat_id, lang, host, pageid) {
   }
   if (!questions.length) return send(env, chat_id, "تعذر تجهيز أسئلة موثقة من الدرس الآن.", backMenu());
   return sendQuizPolls(env, chat_id, page, questions);
+}
+
+
+function buildLessonHtml(page) {
+  const esc = (x) => escapeHtml(String(x || ""));
+  const sentences = cleanText(page.extract).split(/(?<=[.!؟])\s+/).filter((x) => x.length > 25);
+  const chunks = [];
+  for (let i = 0; i < Math.min(sentences.length, 18); i += 3) chunks.push(sentences.slice(i, i + 3));
+  const heads = ["📌 الفكرة الأساسية", "🧠 الشرح خطوة خطوة", "🔬 التفاصيل المهمة", "💡 أمثلة وتطبيقات", "🎯 نقاط ذهبية للمراجعة", "✅ خلاصة الدرس"];
+  const sections = chunks.map((c, i) => `<section><h2>${heads[Math.min(i, heads.length - 1)]}</h2>${c.map((x) => `<p>${esc(x)}</p>`).join("")}</section>`).join("");
+  const questions = clozeQuestions(page, 5);
+  const quiz = questions.map((q, i) => `<div class="q" data-correct="${q.correct}"><p><b>${i + 1}. ${esc(q.q)}</b></p>${q.options.map((o, j) => `<button type="button" onclick="ans(this,${j})">${esc(o)}</button>`).join("")}<p class="fb"></p><p class="ev">الدليل: ${esc(q.evidence)}</p></div>`).join("");
+  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(page.title)} — سكندر رفيقك التعليمي</title><style>body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:16px;line-height:1.9}main{max-width:760px;margin:auto}h1{color:#38bdf8}section,.q{background:#1e293b;border-radius:14px;padding:14px 16px;margin:14px 0}h2{color:#facc15;font-size:1.1rem}button{display:block;width:100%;text-align:right;margin:6px 0;padding:10px;border:0;border-radius:10px;background:#334155;color:#fff;font-size:1rem}.ok{background:#15803d!important}.bad{background:#b91c1c!important}.ev{display:none;color:#a5b4fc;font-size:.9rem}a{color:#38bdf8}</style></head><body><main><h1>🎓 ${esc(page.title)}</h1><p>ملف درس خفيف من سكندر رفيقك التعليمي — يعمل دون نت بعد تحميله.</p>${sections}<section><h2>✏️ تمرين واختبار من الدرس</h2><p id="score">اختر إجابة، وسيظهر التصحيح فوراً مع الدليل من الدرس.</p>${quiz || "<p>لا أسئلة موثقة كافية من هذا النص.</p>"}</section><p>📖 المصدر: <a href="${esc(page.url)}">${esc(page.url)}</a></p></main><script>var done=0,right=0,total=document.querySelectorAll('.q').length;function ans(b,j){var q=b.parentNode;if(q.dataset.done)return;q.dataset.done=1;done++;var c=+q.dataset.correct;var btns=q.querySelectorAll('button');btns[c].classList.add('ok');if(j===c){right++;q.querySelector('.fb').textContent='✅ أحسنت، إجابة صحيحة';}else{b.classList.add('bad');q.querySelector('.fb').textContent='❌ ليست الصحيحة، الصحيحة مظللة بالأخضر';}q.querySelector('.ev').style.display='block';document.getElementById('score').textContent='نتيجتك: '+right+' من '+done+(done===total?' — انتهى الاختبار 🎉':'');}</script></body></html>`;
+}
+
+async function sendLessonFile(env, chat_id, page) {
+  const html = buildLessonHtml(page);
+  const form = new FormData();
+  form.append("chat_id", String(chat_id));
+  form.append("document", new Blob([html], { type: "text/html" }), "iskandar-lesson.html");
+  form.append("caption", `📄 ملف درس «${page.title}» — حمّله وافتحه بمتصفح هاتفك، يعمل دون نت وفيه شرح واختبار بتصحيح فوري.`);
+  const r = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/sendDocument`, { method: "POST", body: form });
+  const d = await r.json().catch(() => ({}));
+  if (!d.ok) return send(env, chat_id, "تعذر إرسال ملف الدرس الآن، جرّب بعد قليل.", sourceButtons(page));
+  return d;
+}
+
+async function lessonFileByTopic(env, chat_id, topic) {
+  await typing(env, chat_id);
+  const results = await searchSources(topic).catch(() => []);
+  const top = results[0];
+  if (!top) return send(env, chat_id, `لم أجد درساً موثقاً عن «${topic}» لصنع ملفه. جرّب اسماً أبسط.`, backMenu());
+  const page = await getPage(top.lang, top.host, top.pageid).catch(() => null);
+  if (!page || !page.extract) return send(env, chat_id, "تعذر جلب الدرس الآن.", backMenu());
+  return sendLessonFile(env, chat_id, page);
 }
 
 function quizMessage(index, score = 0, game = false) {
@@ -854,6 +891,12 @@ async function handleCallback(env, cb) {
     if (!r) return send(env, chat_id, "🖼 لم أجد صوراً توضيحية حرة لهذا الدرس في ويكيميديا كومنز.", sourceButtons(page));
     return r;
   }
+  if (data.startsWith("lf:")) {
+    const [, lang, host, pageid] = data.split(":");
+    const page = await getPage(lang, host, pageid);
+    if (!page || !page.extract) return send(env, chat_id, "تعذر تجهيز ملف الدرس الآن.", backMenu());
+    return sendLessonFile(env, chat_id, page);
+  }
   if (data.startsWith("qz:")) {
     const [, lang, host, pageid] = data.split(":");
     return topicQuiz(env, chat_id, lang, host, pageid);
@@ -908,6 +951,7 @@ async function handleMessage(env, msg) {
   if (!text) return showHome(env, chat_id, msg.from?.first_name || "");
 
   if (/^\/(start|menu)(@|\s|$)/.test(text) || text === "🏠 القائمة الرئيسية") return showHome(env, chat_id, msg.from?.first_name || "");
+  if (replyText.startsWith("📄 اكتب اسم الدرس")) return lessonFileByTopic(env, chat_id, text);
   if (replyText.startsWith("🔎 اكتب اسم الدرس")) return doSearch(env, chat_id, text);
   if (replyText.startsWith("⬇️ الصق رابط")) return send(env,chat_id,"⬇️ رابطك:\n"+text+"\n\n> افتحه في المنصة لتلخيصه وشرحه، وللتحميل المباشر استخدم زر فتح الرابط.",{inline_keyboard:[[urlBtn("فتح الرابط",text.startsWith("http")?text:"https://"+text)],[appBtn()]]});
   if (replyText.startsWith("🔎 اكتب كلمة للبحث عن قنوات")) return send(env,chat_id,"🔎 قنوات عن «"+text+"»:\n\n> ابحث في تلجرام بهذه الكلمة وستظهر القنوات والمجموعات، وجرّب أيضاً: "+text+" تعليم / "+text+" يمن",{inline_keyboard:[[btn("🌍 العالمي","mega"),btn("🏠 القائمة","menu")]]});
@@ -938,6 +982,7 @@ async function handleMessage(env, msg) {
   }
   if (text === "🔎 ابحث واشرح" || command === "/search") return arg ? doSearch(env, chat_id, arg) : promptUser(env, chat_id, "search");
   if (text === "🤖 اسأل سكندر" || command === "/ask") return arg ? doAsk(env, chat_id, arg) : promptUser(env, chat_id, "ask");
+  if (text === "📄 ملف الدرس" || command === "/lessonfile") return arg ? lessonFileByTopic(env, chat_id, arg) : promptUser(env, chat_id, "lessonfile");
   if (text === "📚 دروس جاهزة" || command === "/lessons") return send(env, chat_id, "📚 اختر المادة، ثم الدرس:", lessonsMenu());
   if (text === "🧪 المختبر 3D" || command === "/lab") {
     return send(env, chat_id, "🧪 افتح المنصة وارفع درسك ليتحول إلى مختبر ثلاثي الأبعاد من محتواه:", {
@@ -1033,6 +1078,7 @@ export default {
           { command: "lessons", description: "دروس جاهزة حسب المادة" },
           { command: "lab", description: "المختبر ثلاثي الأبعاد" },
           { command: "quiz", description: "اختبار سريع" },
+          { command: "lessonfile", description: "ملف HTML تعليمي للدرس يعمل دون نت" },
           { command: "game", description: "سباق المعرفة" },
           { command: "plan", description: "جدول مذاكرة" },
           { command: "summary", description: "تلخيص نص أو درس" },
@@ -1063,7 +1109,7 @@ export default {
         cmds: cmds.ok,
         desc: desc.ok,
         short: short.ok,
-        version: "sikandar-quiz5-image-22",
+        version: "sikandar-lessonfile-23",
       });
     }
 

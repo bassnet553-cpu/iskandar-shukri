@@ -139,7 +139,11 @@ export default {
       if (!topic || !env.AI) return json({ error: "لا صورة" }, 400, cors);
       try {
         let visual = topic;
+        const isComputing = /برمج|حاسوب|كمبيوتر|خوارزم|شبك|بيانات|ذكاء اصطناعي|programming|computer|algorithm|software|code/i.test(topic);
+        const isAnatomy = /قلب|دماغ|مخ|كبد|رئة|كلية|عضو|تشريح|جسم|خلية|عظم|عضل|heart|brain|anatomy|organ|cell/i.test(topic);
+        if (isComputing) visual = "a modern laptop computer viewed from the front-side, its screen showing colorful abstract geometric code blocks and flow shapes without any readable characters, beside a simple flowchart of connected rounded rectangles";
         try {
+          if (isComputing) throw new Error("fixed computing brief");
           const tr = await env.AI.run("@cf/meta/llama-3.1-8b-instruct-fp8-fast", {
             messages: [{ role: "user", content: "Write a precise English visual brief (max 35 words) for one scientifically accurate educational illustration of this study topic. Name the exact main subject, its key visible structures or parts, and the best view (for anatomy: correct organ shape and internal structures in cross-section; for physics: the exact objects and motion). No text or labels in the image. Reply with the brief only: " + topic }],
             max_tokens: 110,
@@ -147,7 +151,7 @@ export default {
           const v = String(tr.response || "").trim();
           if (v.length > 3 && v.length < 320) visual = v;
         } catch {}
-        const imgPrompt = "One single scientifically accurate educational illustration: " + visual + ". Exactly one main subject, anatomically and physically correct shapes and proportions, clear textbook diagram style, centered, clean plain white background, bright natural colors, sharp details. No extra organs, no extra objects, no people, no hands, no labels, no captions, no text, no letters, no numbers, no watermark, no collage, no arrows, no diagram symbols, no distorted or duplicated parts. For physics topics show one simple real-world scene that demonstrates the concept, not an abstract diagram";
+        const imgPrompt = "One single scientifically accurate educational illustration: " + visual + ". Exactly one main subject, anatomically and physically correct shapes and proportions, clear textbook diagram style, centered, clean plain white background, bright natural colors, sharp details. No extra organs, no extra objects, no people, no hands, no labels, no captions, no text, no letters, no numbers, no watermark, no collage, no arrows, no diagram symbols, no distorted or duplicated parts. For physics topics show one simple real-world scene that demonstrates the concept, not an abstract diagram" + (isAnatomy ? "" : ". Absolutely no brain, no human organs, no anatomy unless the topic itself is anatomy") + (isComputing ? ". This is a computing topic: show a laptop and abstract code blocks only, never a brain or organ" : "");
         let img = null;
         try {
           img = await env.AI.run("@cf/black-forest-labs/flux-2-klein-4b", { prompt: imgPrompt, width: 1024, height: 1024 });
