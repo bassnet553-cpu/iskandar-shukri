@@ -28,17 +28,21 @@ async function role(env,from){
  return {isOwner,isAdmin,admins,name,id};
 }
 function menu(r={}){const rows=[[btn("🔎 ابحث بالاسم أو التخصص أو المنطقة","search","success")],...Array.from({length:Math.ceil(SPEC.length/2)},(_,i)=>SPEC.slice(i*2,i*2+2).map(x=>btn(x[0],"doc:"+x[1]))),[btn("📍 حسب المنطقة","regions","success"),btn("➕ أضف رقم طبيب","adddoc","success")]];
- if(r.isAdmin)rows.push([btn("🛠 إضافة أطباء (أدمن)","admin","primary")]);
+ if(r.isAdmin)rows.push([btn("🛠 إضافة أطباء (أدمن)","admin","primary"),btn("✏️ تعديل/حذف طبيب","editsearch","primary")]);
  if(r.isOwner)rows.push([btn("👑 رفع أدمن","promote","primary"),btn("👥 الأدمنية","admins","primary")]);
  return {inline_keyboard:rows}}
 async function send(env,id,text,markup=menu()){const parts=[];let t=text;while(t.length>3800){let cut=t.lastIndexOf("\n",3800);if(cut<500)cut=3800;parts.push(t.slice(0,cut));t=t.slice(cut)}parts.push(t);let r;for(let i=0;i<parts.length;i++)r=await tg(env,"sendMessage",{chat_id:id,text:esc(parts[i]).replace(/^([^\n]+)/,"<b>$1</b>"),parse_mode:"HTML",reply_markup:i===parts.length-1?markup:undefined,disable_web_page_preview:true});return r}
 const norm=t=>String(t||"").replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").toLowerCase();
 async function extraDoctors(env){try{return JSON.parse(await env.DOCTORS_KV.get("extra")||"[]")}catch{return[]}}
+const docKey=d=>{let h1=5381,h2=52711;const t=String(d);for(const c of t){const n=c.codePointAt(0);h1=((h1<<5)+h1+n)>>>0;h2=((h2<<5)-h2+n*31)>>>0}return h1.toString(36)+h2.toString(36)+t.length.toString(36)};
+async function getEdits(env){try{return JSON.parse(await env.DOCTORS_KV.get("edits")||"{}")}catch{return{}}}
+const isAdminMarkup=m=>JSON.stringify(m||{}).includes('"callback_data":"admin"');
+const applyEdits=(d,EDITS)=>{let cur=d;for(let i=0;i<6;i++){const e=EDITS[docKey(cur)];if(!e)return cur;if(e.deleted)return null;if(!e.text||e.text===cur)return cur;cur=e.text}return cur};
 function expandDoc(d){const lines=String(d).split("\n").map(x=>x.trim()).filter(x=>x&&!/^🔅/.test(x)&&!/^➖/.test(x)&&!/^-{3,}$/.test(x));const heads=lines.map((l,i)=>/⚕\s*د\./.test(l)?i:-1).filter(i=>i>=0);if(heads.length<2)return[d];const prefix=lines.slice(0,heads[0]);const tail=lines.slice(heads[heads.length-1]+1).filter(l=>/^[📞☎]/.test(l));return heads.map((h,i)=>{const seg=lines.slice(h,i+1<heads.length?heads[i+1]:lines.length);const shared=[...prefix,...(i===heads.length-1?[]:tail.filter(t=>!seg.includes(t)))];return [...seg,...shared].join("\n")})}
 function titleFor(q){const nq=norm(q).trim();const spec=SPEC.find(x=>x[1]===q||nq.split(/\s+/).some(t=>t.length>2&&new RegExp(x[1]).test(t)));if(spec)return spec[0];const region=REGIONS.find(r=>norm(r)===nq);if(region)return "📍 "+region;return "🩺 "+q}
 function specText(d){const lines=String(d).split("\n").map(x=>x.trim()).filter(Boolean);return lines.filter((l,idx)=>idx<2||(/تخصص|استشاري|اخصائي|أخصائي|تحصص/.test(l)&&!/^📌/.test(l))).join("\n")}
 const pgHash=q=>{let h=5381;for(const c of String(q))h=((h<<5)+h+c.codePointAt(0))>>>0;return h.toString(36)+String(q).length.toString(36)};
-async function search(env,id,q,markup=menu(),page=0){const EXTRA=await extraDoctors(env);const ALL=[...EXTRA,...DOCTORS].filter(d=>!/نظرًا للتحديثات|في تحديث لاماكن/.test(d)).flatMap(expandDoc);const nq=norm(q).trim();const ALIAS={"اب":["اب"],"الحديده":["الحديده","حديده"],"حضرموت":["حضرموت"],"المكلا":["المكلا"]};const isRegion=REGIONS.some(r=>norm(r)===nq);
+async function search(env,id,q,markup=menu(),page=0){const EXTRA=await extraDoctors(env);const EDITS=await getEdits(env);const ALL=[...EXTRA,...DOCTORS].filter(d=>!/نظرًا للتحديثات|في تحديث لاماكن/.test(d)).flatMap(expandDoc).map(d=>applyEdits(d,EDITS)).filter(Boolean);const nq=norm(q).trim();const ALIAS={"اب":["اب"],"الحديده":["الحديده","حديده"],"حضرموت":["حضرموت"],"المكلا":["المكلا"]};const isRegion=REGIONS.some(r=>norm(r)===nq);
  const matchRegion=d=>{const n=norm(d);const al=ALIAS[nq]||[nq];return al.some(a=>a==="اب"?/(^|[\s📌،\-])اب([\s،\-]|$)/.test(n):n.includes(a))};
  const terms=nq.split(/\s+/).filter(Boolean);
  const specEntry=SPEC.find(x=>x[1]===q||(terms.length===1&&new RegExp(x[1]).test(nq)));
@@ -48,7 +52,8 @@ async function search(env,id,q,markup=menu(),page=0){const EXTRA=await extraDoct
  if(!all.length)return send(env,id,`🩺 لم أجد نتائج عن «${q}». جرّب: عظام، دم، باطنية، ذمار، صنعاء.`,markup);
  const pages=Math.ceil(all.length/5);page=Math.max(0,Math.min(Number(page)||0,pages-1));const hits=all.slice(page*5,page*5+5);
  let nav=null;if(pages>1){const h=pgHash(q);await env.DOCTORS_KV.put("pg:"+h,String(q),{expirationTtl:604800}).catch(()=>{});nav=[];if(page>0)nav.push(btn("⬅️ السابق",`pg:${h}:${page-1}`,"success"));nav.push(btn(`📄 ${page+1}/${pages}`,"noop"));if(page<pages-1)nav.push(btn("➡️ المزيد",`pg:${h}:${page+1}`,"success"))}
- const combined={inline_keyboard:[...(nav?[nav]:[]),...(markup?.inline_keyboard||[])]};
+ let editRows=[];if(isAdminMarkup(markup)){for(const d of hits){const k=docKey(d);await env.DOCTORS_KV.put("cand:"+k,d,{expirationTtl:604800}).catch(()=>{});const nm=String(d).split("\n")[0].replace(/[^\u0600-\u06FFa-zA-Z. ]/g,"").trim().slice(0,18);editRows.push([btn("✏️ تعديل "+nm,"ed:"+k),btn("🗑 حذف","del:"+k)])}}
+ const combined={inline_keyboard:[...editRows,...(nav?[nav]:[]),...(markup?.inline_keyboard||[])]};
  const text=`<b>${esc(titleFor(q))}</b> — دليل الأطباء الخيري (${all.length} نتيجة، أعرض ${page*5+1}-${page*5+hits.length})\n\n`+hits.map(fmtDoc).join("\n\n")+`\n\n<blockquote>📌 المصدر: قناة منصة أطباء اليمن @yemdoct. الأرقام قد تتغير، اتصل قبل الذهاب. رابط تلجرام يعمل إن كان الرقم مربوطاً بحساب.</blockquote>\n\n<blockquote>${UPDATE_NOTE}</blockquote>`;
  const payload={chat_id:id,text,parse_mode:"HTML",reply_markup:docButtons(hits,combined),disable_web_page_preview:true};let r=await tg(env,"sendMessage",payload);if(!r.ok){payload.text=text.replace(/<a href="tel:[^"]*">([^<]*)<\/a>/g,"$1");r=await tg(env,"sendMessage",payload)}if(!r.ok){delete payload.parse_mode;payload.text=payload.text.replace(/<[^>]+>/g,"");r=await tg(env,"sendMessage",payload)}return r}
 const parseUsername=t=>{const m=String(t||"").match(/@?([A-Za-z][A-Za-z0-9_]{4,31})/);return m?m[1].toLowerCase():""};
@@ -75,7 +80,7 @@ export default {async fetch(req,env){const url=new URL(req.url);
  if(url.pathname==="/setup"){const hook=await tg(env,"setWebhook",{url:url.origin+"/webhook",allowed_updates:["message","callback_query"]});
   const cmds=await tg(env,"setMyCommands",{commands:[{command:"start",description:"دليل الأطباء الخيري"},{command:"search",description:"ابحث عن طبيب"}]});
   const desc=await tg(env,"setMyDescription",{description:"🩺 دليل خيري لأرقام الأطباء والعيادات في اليمن: ابحث بالتخصص أو المنطقة أو الاسم."});
-  const me=await tg(env,"getMe",{});return Response.json({ok:!!hook.ok,bot:me.result?.username,hook:!!hook.ok,cmds:!!cmds.ok,desc:!!desc.ok,version:"doctors-charity-11",doctors:DOCTORS.length,owner_configured:!!env.OWNER_USERNAME})}
+  const me=await tg(env,"getMe",{});return Response.json({ok:!!hook.ok,bot:me.result?.username,hook:!!hook.ok,cmds:!!cmds.ok,desc:!!desc.ok,version:"doctors-charity-12",doctors:DOCTORS.length,owner_configured:!!env.OWNER_USERNAME})}
  if(req.method!=="POST")return new Response("🩺 دليل الأطباء الخيري يعمل");
  const u=await req.json().catch(()=>({})); if(u.update_id){if(SEEN.has(u.update_id))return new Response("ok");SEEN.add(u.update_id);if(SEEN.size>500)SEEN.delete(SEEN.values().next().value);const seen=await env.DOCTORS_KV.get("u"+u.update_id).catch(()=>null); if(seen)return new Response("ok"); await env.DOCTORS_KV.put("u"+u.update_id,"1",{expirationTtl:3600}).catch(()=>{})}
  if(u.callback_query){const cb=u.callback_query,id=cb.message.chat.id,r=await role(env,cb.from);await tg(env,"answerCallbackQuery",{callback_query_id:cb.id});
@@ -85,6 +90,16 @@ export default {async fetch(req,env){const url=new URL(req.url);
   if(cb.data==="admin"){if(!r.isAdmin)return send(env,id,"🛠 ذا الخيار للأدمنية بس.",menu(r));return tg(env,"sendMessage",{chat_id:id,text:"🛠 إضافة أطباء (أدمن): الصق قائمة أطباء، كل طبيب في سطر: الاسم | التخصص | المنطقة والعنوان | الرقم",reply_markup:{force_reply:true}})}
   if(cb.data==="promote"){if(!r.isOwner)return send(env,id,"👑 رفع الأدمن للمالك بس.",menu(r));return tg(env,"sendMessage",{chat_id:id,text:"👑 رفع أدمن: اكتب يوزر الشخص مثل @username",reply_markup:{force_reply:true}})}
   if(cb.data==="admins"){if(!r.isOwner)return send(env,id,"👑 ذا الخيار للمالك بس.",menu(r));const list=r.admins.length?r.admins.map(a=>"• @"+a.username).join("\n"):"ما في أدمنية بعد.";return send(env,id,"👥 الأدمنية:\n"+list+"\n\nلرفع أدمن اضغط «👑 رفع أدمن» واكتب يوزره.\nلتنزيل أدمن اكتب: /demote @username",menu(r))}
+  if(cb.data==="editsearch"){if(!r.isAdmin)return send(env,id,"🛠 التعديل والحذف للأدمنية بس.",menu(r));return tg(env,"sendMessage",{chat_id:id,text:"✏️ تعديل/حذف طبيب (أدمن): اكتب اسم الطبيب أو رقمه للبحث، وبتظهر أزرار التعديل والحذف تحت كل نتيجة",reply_markup:{force_reply:true}})}
+  if(cb.data.startsWith("ed:")||cb.data.startsWith("del:")||cb.data.startsWith("delok:")||cb.data.startsWith("edf:")){
+   if(!r.isAdmin)return send(env,id,"🛠 التعديل والحذف للأدمنية بس.",menu(r));
+   const[act,k]=cb.data.split(":");const orig=await env.DOCTORS_KV.get("cand:"+k).catch(()=>null);
+   if(!orig)return send(env,id,"⚠️ انتهت حالة الطبيب، ابحث عنه من جديد.",menu(r));
+   if(act==="ed")return tg(env,"sendMessage",{chat_id:id,text:"✏️ الطبيب:\n"+orig.slice(0,900)+"\n\nاختر:",reply_markup:{inline_keyboard:[[btn("✏️ تعديل البيانات","edf:"+k)],[btn("🗑 حذف الطبيب","del:"+k)],[btn("🏠 القائمة","home")]]}});
+   if(act==="edf")return tg(env,"sendMessage",{chat_id:id,text:"✏️ اكتب البيانات الجديدة ["+k+"]: الاسم | التخصص | المنطقة والعنوان | الرقم\nالحالية:\n"+orig.slice(0,700),reply_markup:{force_reply:true}});
+   if(act==="del")return tg(env,"sendMessage",{chat_id:id,text:"🗑 تأكيد حذف هذا الطبيب من الدليل؟\n"+orig.slice(0,700),reply_markup:{inline_keyboard:[[btn("✅ نعم، احذف","delok:"+k)],[btn("↩️ إلغاء","home")]]}});
+   const edits=await getEdits(env);edits[k]={deleted:true,by:r.name||r.id,at:new Date().toISOString()};await env.DOCTORS_KV.put("edits",JSON.stringify(edits));
+   return send(env,id,"🗑 تم حذف الطبيب من الدليل.",menu(r));}
   if(cb.data==="home")return send(env,id,"🩺 دليل الأطباء الخيري، اختر:",menu(r));
   if(cb.data==="noop")return new Response("ok");
   if(cb.data.startsWith("pg:")){const[,h,pg]=cb.data.split(":");const q=await env.DOCTORS_KV.get("pg:"+h).catch(()=>null);if(!q||pgHash(q)!==h)return send(env,id,"⚠️ انتهت حالة البحث، ابحث من جديد.",menu(r));return search(env,id,q,menu(r),Number(pg)||0)}
@@ -93,6 +108,21 @@ export default {async fetch(req,env){const url=new URL(req.url);
  const id=msg.chat.id,text=(msg.text||"").trim(),r=await role(env,msg.from);
  try{await tg(env,"setMessageReaction",{chat_id:id,message_id:msg.message_id,reaction:[{type:"emoji",emoji:"❤️"}]})}catch{}
  if(msg.reply_to_message?.text?.startsWith("👑 رفع أدمن")){await promote(env,id,r,text);return new Response("ok")}
+ if(msg.reply_to_message?.text?.startsWith("✏️ تعديل/حذف طبيب")){if(!r.isAdmin){await send(env,id,"🛠 التعديل والحذف للأدمنية بس.",menu(r));return new Response("ok")}await search(env,id,text,menu(r));return new Response("ok")}
+ if(msg.reply_to_message?.text?.startsWith("✏️ اكتب البيانات الجديدة")){
+   if(!r.isAdmin){await send(env,id,"🛠 التعديل والحذف للأدمنية بس.",menu(r));return new Response("ok")}
+   const k=(msg.reply_to_message.text.match(/\[([a-z0-9]+)\]/)||[])[1];const orig=k?await env.DOCTORS_KV.get("cand:"+k).catch(()=>null):null;
+   if(!k||!orig){await send(env,id,"⚠️ انتهت حالة الطبيب، ابحث عنه من جديد.",menu(r));return new Response("ok")}
+   const parts=text.split("|").map(x=>x.trim()).filter(Boolean);
+   if(parts.length<2||!/7\d{8}/.test(text)){await send(env,id,"⚠️ اكتب: الاسم | التخصص | المنطقة والعنوان | الرقم (7xxxxxxxx)",menu(r));return new Response("ok")}
+   const newText=parts.join("\n");const newPhones=phonesOf(newText).map(x=>x.intl);const newName=norm(parts[0]);
+   const EDITS=await getEdits(env);const EXTRA=await extraDoctors(env);
+   const pool=[...EXTRA,...DOCTORS].flatMap(expandDoc).map(d=>applyEdits(d,EDITS)).filter(Boolean);
+   const dup=pool.some(d=>docKey(d)!==k&&norm(String(d).split("\n")[0]).includes(newName)&&phonesOf(d).some(x=>newPhones.includes(x.intl)));
+   if(dup){await send(env,id,"⚠️ يوجد طبيب بنفس الاسم والرقم أصلاً، ما حفظت التعديل منعاً للتكرار.",menu(r));return new Response("ok")}
+   EDITS[k]={text:newText,by:r.name||r.id,at:new Date().toISOString()};
+   await env.DOCTORS_KV.put("edits",JSON.stringify(EDITS));await env.DOCTORS_KV.put("cand:"+k,newText,{expirationTtl:604800}).catch(()=>{});
+   await send(env,id,"✅ تم تعديل بيانات الطبيب وحفظها:\n"+newText,menu(r));return new Response("ok")}
  const bulk=msg.reply_to_message?.text?.startsWith("🛠 إضافة أطباء")||msg.reply_to_message?.text?.startsWith("🛠 رفع أدمن");
  if(msg.reply_to_message?.text?.startsWith("➕ أضف طبيباً")||bulk){
    if(bulk&&!r.isAdmin){await send(env,id,"🛠 ذا الخيار للأدمنية بس.",menu(r));return new Response("ok")}
