@@ -9063,7 +9063,7 @@ function aiAsk(prompt,fallback){
   .then(function(r){return r.json()}).then(function(d){
     clearTimeout(timer);
     var t=(d&&d.text||"").trim();
-    out(esc(t.length>30?t:fallback()));
+    out(esc((t.length>30?t:fallback()).replace(/\*\*/g,"").replace(/^#{1,6}\s*/gm,"")));
   }).catch(function(){clearTimeout(timer);out(esc(fallback())+"\n\n(النموذج لم يرد، فهذا من مادتك على جهازك)")});
 }
 function localSummary(){

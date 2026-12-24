@@ -412,7 +412,7 @@ async function doSearch(env, chat_id, query) {
   const otherText = results.slice(1, 4).map((r) => `[${r.title}] ${r.extract.slice(0, 900)}`).join("\n");
   const paperText = papers.map((x) => `[${x.title}] ${x.text}`).join("\n");
   const answer = await ai(
-    `أنت سكندر، رفيق تعليمي عربي خبير. اشرح الموضوع للطالب شرحاً شاملاً وعميقاً اعتماداً على المصادر التالية فقط، لا تخترع حقائق خارجها، وإن نقصت معلومة قل إن المصادر لا تذكرها. ${DEEP_FORMAT}\nالموضوع: ${query}\nالمصدر الأساسي (${full?.title || top?.title || ""}): ${mainText.slice(0, 4500)}\nمصادر مساندة: ${otherText.slice(0, 2200)}\nأبحاث: ${paperText.slice(0, 1800)}`
+    `أنت سكندر، رفيق تعليمي عربي خبير. اشرح الموضوع للطالب شرحاً شاملاً وعميقاً اعتماداً على المصادر التالية فقط، لا تخترع حقائق خارجها، وإن نقصت معلومة قل إن المصادر لا تذكرها. ${DEEP_FORMAT}\nالموضوع: ${query}\nالمصدر الأساسي (${full?.title || top?.title || ""}): ${mainText.slice(0, 2600)}\nمصادر مساندة: ${otherText.slice(0, 900)}\nأبحاث: ${paperText.slice(0, 700)}`
   ).catch(() => "");
   let text = answer;
   if (!text) {
@@ -1045,7 +1045,7 @@ export default {
         cmds: cmds.ok,
         desc: desc.ok,
         short: short.ok,
-        version: "sikandar-natural-19",
+        version: "sikandar-natural-20",
       });
     }
 

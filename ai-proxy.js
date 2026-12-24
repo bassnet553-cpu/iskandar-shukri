@@ -138,9 +138,18 @@ export default {
       const topic = String(reqUrl.searchParams.get("topic") || "").slice(0, 180);
       if (!topic || !env.AI) return json({ error: "لا صورة" }, 400, cors);
       try {
+        let visual = topic;
+        try {
+          const tr = await env.AI.run("@cf/meta/llama-3.1-8b-instruct-fp8-fast", {
+            messages: [{ role: "user", content: "Translate this study topic into a short English visual description for an educational illustration, 12 words max, reply with the description only: " + topic }],
+            max_tokens: 60,
+          });
+          const v = String(tr.response || "").trim();
+          if (v.length > 3 && v.length < 160) visual = v;
+        } catch {}
         const img = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {
-          prompt: "Clean beautiful educational illustration about " + topic + ", bright colors, clear labeled diagram style, textbook quality, no watermark, no distorted text",
-          steps: 4,
+          prompt: "Clean beautiful educational scientific illustration of " + visual + ", bright colors, clear diagram, textbook quality, absolutely no text, no letters, no words, no watermark",
+          steps: 6,
         });
         const b64 = img && img.image;
         if (!b64) throw new Error("no image");
