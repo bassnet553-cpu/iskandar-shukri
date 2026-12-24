@@ -48,7 +48,7 @@ async function search(env,id,q,markup=menu(),page=0){const EXTRA=await extraDoct
  const specEntry=SPEC.find(x=>x[1]===q||(terms.length===1&&new RegExp(x[1]).test(nq)));
  let all=ALL.filter(d=>{if(isRegion)return matchRegion(d);if(specEntry)return new RegExp(specEntry[1]).test(norm(specText(d)));const n=norm(d);return terms.every(t=>t.includes("|")?new RegExp(t).test(n):n.includes(t))});
  const seenD=new Set();all=all.filter(d=>{const k=phonesOf(d).map(x=>x.intl).sort().join(",")+"|"+norm(String(d).split("\n")[0]);if(seenD.has(k))return false;seenD.add(k);return true});
- const byName=new Map();for(const d of all){const nm=norm(String(d).split("\n")[0].replace(/[^\u0600-\u06FFa-zA-Z. ]/g,"")).trim();const prev=byName.get(nm);if(!prev||(!phonesOf(prev).length&&phonesOf(d).length))byName.set(nm,d)}all=[...byName.values()];all.sort((a,b)=>(phonesOf(b).some(x=>x.mobile)?1:0)-(phonesOf(a).some(x=>x.mobile)?1:0));
+ const byName=new Map();for(const d of all){const nm=norm(String(d).split("\n")[0].replace(/[^\u0600-\u06FFa-zA-Z. ]/g,"")).trim()+"|"+phonesOf(d).map(x=>x.intl).sort().join(",");const prev=byName.get(nm);if(!prev||(!phonesOf(prev).length&&phonesOf(d).length))byName.set(nm,d)}all=[...byName.values()];all.sort((a,b)=>(phonesOf(b).some(x=>x.mobile)?1:0)-(phonesOf(a).some(x=>x.mobile)?1:0));
  if(!all.length)return send(env,id,`🩺 لم أجد نتائج عن «${q}». جرّب: عظام، دم، باطنية، ذمار، صنعاء.`,markup);
  const pages=Math.ceil(all.length/5);page=Math.max(0,Math.min(Number(page)||0,pages-1));const hits=all.slice(page*5,page*5+5);
  let nav=null;if(pages>1){const h=pgHash(q);await env.DOCTORS_KV.put("pg:"+h,String(q),{expirationTtl:604800}).catch(()=>{});nav=[];if(page>0)nav.push(btn("⬅️ السابق",`pg:${h}:${page-1}`,"success"));nav.push(btn(`📄 ${page+1}/${pages}`,"noop"));if(page<pages-1)nav.push(btn("➡️ المزيد",`pg:${h}:${page+1}`,"success"))}
@@ -57,18 +57,31 @@ async function search(env,id,q,markup=menu(),page=0){const EXTRA=await extraDoct
  const text=`<b>${esc(titleFor(q))}</b> — دليل الأطباء الخيري (${all.length} نتيجة، أعرض ${page*5+1}-${page*5+hits.length})\n\n`+hits.map(fmtDoc).join("\n\n")+`\n\n<blockquote>📌 المصدر: قناة منصة أطباء اليمن @yemdoct. الأرقام قد تتغير، اتصل قبل الذهاب. رابط تلجرام يعمل إن كان الرقم مربوطاً بحساب.</blockquote>\n\n<blockquote>${UPDATE_NOTE}</blockquote>`;
  const payload={chat_id:id,text,parse_mode:"HTML",reply_markup:docButtons(hits,combined),disable_web_page_preview:true};let r=await tg(env,"sendMessage",payload);if(!r.ok){payload.text=text.replace(/<a href="tel:[^"]*">([^<]*)<\/a>/g,"$1");r=await tg(env,"sendMessage",payload)}if(!r.ok){delete payload.parse_mode;payload.text=payload.text.replace(/<[^>]+>/g,"");r=await tg(env,"sendMessage",payload)}return r}
 
-// --- إضافة المستخدم تذهب لمراجعة الإدارة داخل البوت، لا نشر مباشر (doctors-charity-19) ---
+// --- إضافة المستخدم تذهب لمراجعة الإدارة داخل البوت، لا نشر مباشر (doctors-charity-20) ---
 const cleanNameOf=t=>norm(String(t||"").split("|")[0].split("\n")[0]).replace(/[^؀-ۿa-zA-Z ]/g," ").replace(/\b(د|دكتور|دكتوره|الدكتور|الدكتوره)\b/g," ").replace(/\s+/g," ").trim();
 const MED_RE=/باطن|قلب|عظام|اسنان|عيون|اطفال|نساء|توليد|جراح|جلد|مسالك|كلى|كبد|سكري|دم|اعصاب|مخ|انف|اذن|حنجره|نفسي|اورام|غدد|روماتيزم|مفاصل|صدر|تخدير|اشعه|مختبر|صيدل|علاج طبيعي|تغذيه|عقم|ذكوره|بروستات|قنوات|تقويم|زراعه اسنان/;
 const JUNK_RE=/مقوت|قات|مقوتي|شيشه|معسل|دخان|سجاير|خمور|حشيش|مخدر|سحر|شعوذه|حجاب|رقية شرعية بمقابل|اعالجك انا واخوتي|نعالج كل|علاج كل الامراض|يشفي كل|مضمون 100|بدون طبيب/;
 function validateSubmission(line){
  const n=norm(line),parts=line.split("|").map(x=>x.trim()).filter(Boolean);
  if(JUNK_RE.test(n))return{ok:false,reason:"junk"};
- if(parts.length<2)return{ok:false,reason:"format"};
+ if(parts.length<2&&!/\n/.test(line))return{ok:false,reason:"format"};
  const name=cleanNameOf(line);
  if(name.split(/\s+/).filter(w=>w.length>1).length<2&&!/عياده|مستشفى|مستشفي|مركز|مجمع/.test(n))return{ok:false,reason:"name"};
  if(!phonesOf(line).some(x=>x.mobile))return{ok:false,reason:"phone"};
  return{ok:true,name};
+}
+function parseEntries(text){
+ // كل طبيب مدخل كامل: سطر «الاسم | التخصص | الموقع | الرقم» أو كتلة متعددة الأسطر (اسم/تخصص/موقع/رقم).
+ // قبل الإصلاح كانت الإضافة متعددة الأسطر تُحفظ بسطر الرقم فقط فلا تظهر في بحث الاسم/التخصص/المنطقة.
+ const blocks=String(text||"").split(/\n\s*\n|^\s*-{3,}\s*$/m).map(b=>b.trim()).filter(Boolean);
+ const out=[];
+ for(const b of blocks){
+  const ls=b.split("\n").map(x=>x.trim()).filter(Boolean);
+  const pipeLines=ls.filter(x=>x.includes("|")&&phonesOf(x).some(p=>p.mobile));
+  if(pipeLines.length&&pipeLines.length>=ls.filter(x=>phonesOf(x).some(p=>p.mobile)).length){out.push(...pipeLines);continue}
+  if(phonesOf(b).some(p=>p.mobile))out.push(ls.join("\n"));
+ }
+ return out;
 }
 async function getPending(env){try{return JSON.parse(await env.DOCTORS_KV.get("pending")||"[]")}catch{return[]}}
 async function savePending(env,list){await env.DOCTORS_KV.put("pending",JSON.stringify(list.slice(0,300)))}
@@ -205,7 +218,7 @@ export default {async fetch(req,env){const url=new URL(req.url);
  if(url.pathname==="/setup"){const hook=await tg(env,"setWebhook",{url:url.origin+"/webhook",allowed_updates:["message","callback_query"]});
   const cmds=await tg(env,"setMyCommands",{commands:[{command:"start",description:"دليل الأطباء الخيري"},{command:"search",description:"ابحث عن طبيب"}]});
   const desc=await tg(env,"setMyDescription",{description:"🩺 دليل خيري لأرقام الأطباء والعيادات في اليمن: ابحث بالتخصص أو المنطقة أو الاسم."});
-  const me=await tg(env,"getMe",{});return Response.json({ok:!!hook.ok,bot:me.result?.username,hook:!!hook.ok,cmds:!!cmds.ok,desc:!!desc.ok,version:"doctors-charity-19",doctors:DOCTORS.length,owner_configured:!!env.OWNER_USERNAME})}
+  const me=await tg(env,"getMe",{});const extra=await extraDoctors(env);return Response.json({ok:!!hook.ok,bot:me.result?.username,hook:!!hook.ok,cmds:!!cmds.ok,desc:!!desc.ok,version:"doctors-charity-20",doctors:DOCTORS.length+extra.length,base:DOCTORS.length,extra:extra.length,owner_configured:!!env.OWNER_USERNAME})}
  if(req.method!=="POST")return new Response("🩺 دليل الأطباء الخيري يعمل");
  const u=await req.json().catch(()=>({})); if(u.update_id){if(SEEN.has(u.update_id))return new Response("ok");SEEN.add(u.update_id);if(SEEN.size>500)SEEN.delete(SEEN.values().next().value);const seen=await env.DOCTORS_KV.get("u"+u.update_id).catch(()=>null); if(seen)return new Response("ok"); await env.DOCTORS_KV.put("u"+u.update_id,"1",{expirationTtl:3600}).catch(()=>{})}
  if(u.callback_query){const cb=u.callback_query,id=cb.message.chat.id,r=await role(env,cb.from);await tg(env,"answerCallbackQuery",{callback_query_id:cb.id});
@@ -267,10 +280,10 @@ export default {async fetch(req,env){const url=new URL(req.url);
    await env.DOCTORS_KV.put("edits",JSON.stringify(EDITS));await env.DOCTORS_KV.put("cand:"+k,newText,{expirationTtl:604800}).catch(()=>{});
    await send(env,id,"✅ تم تعديل بيانات الطبيب وحفظها:\n"+newText,menu(r));return new Response("ok")}
   const isAdd=msg.reply_to_message?.text?.startsWith("➕")||(msg.photo&&/7\d{8}/.test(text)&&text.includes("|"));
- const bulk=msg.reply_to_message?.text?.startsWith("🛠 إضافة أطباء")||msg.reply_to_message?.text?.startsWith("🛠 رفع أدمن")||(isAdd&&r.isAdmin);
+ const bulk=msg.reply_to_message?.text?.startsWith("🛠 إضافة أطباء")||msg.reply_to_message?.text?.startsWith("🛠 رفع أدمن")||(isAdd&&r.isAdmin)||(r.isAdmin&&phonesOf(text).some(p=>p.mobile)&&(text.includes("|")||/⚕|د\./.test(text))&&!/^\//.test(text));
   if(isAdd||bulk){
    if(bulk&&!r.isAdmin){await send(env,id,"🛠 ذا الخيار للأدمنية بس.",menu(r));return new Response("ok")}
-   const lines=text.split("\n").map(x=>x.trim()).filter(x=>/7\d{8}/.test(x));
+   const lines=parseEntries(text);
    if(!lines.length){await send(env,id,"⚠️ لم أجد رقماً صحيحاً. اكتب ببساطة: اسم الطبيب | التخصص إن عرفته | الموقع أو العيادة | 7xxxxxxxx",menu(r));return new Response("ok")}
    const extra=await extraDoctors(env);const EDITS=await getEdits(env);
    const pool=[...extra,...DOCTORS].filter(d=>!/نظرًا للتحديثات|في تحديث لاماكن/.test(d)).flatMap(expandDoc).map(d=>applyEdits(d,EDITS)).filter(Boolean);
@@ -303,7 +316,7 @@ export default {async fetch(req,env){const url=new URL(req.url);
    await send(env,id,out.join("\n\n")||"⚠️ ما وصلني طلب واضح، اكتب ببساطة: اسم الطبيب | التخصص إن عرفته | الموقع أو العيادة | الرقم",menu(r));
    return new Response("ok")}
   if(msg.reply_to_message?.text?.startsWith("🩺 اكتب اسم الطبيب")){await search(env,id,text,menu(r));return new Response("ok")}
- if(/^\/(start|menu)/.test(text))await send(env,id,`🩺 أهلاً بك في دليل الأطباء الخيري\n\n${DOCTORS.length} منشور طبيب وعيادة في اليمن.\nاختر تخصصاً أو منطقة، أو اكتب مثل: أسنان ذمار`,menu(r));
+ if(/^\/(start|menu)/.test(text)){const extraN=(await extraDoctors(env)).length;await send(env,id,`🩺 أهلاً بك في دليل الأطباء الخيري\n\n${DOCTORS.length+extraN} منشور طبيب وعيادة في اليمن.\nاختر تخصصاً أو منطقة، أو اكتب مثل: أسنان ذمار`,menu(r))}
  else if(text.startsWith("/promote"))await promote(env,id,r,text.replace("/promote",""));
  else if(text.startsWith("/demote"))await demote(env,id,r,text.replace("/demote",""));
  else if(text.startsWith("/admins")){if(!r.isOwner)await send(env,id,"👑 ذا الخيار للمالك بس.",menu(r));else await send(env,id,"👥 الأدمنية:\n"+(r.admins.length?r.admins.map(a=>"• @"+a.username).join("\n"):"ما في أدمنية بعد."),menu(r))}
