@@ -412,7 +412,7 @@ async function doSearch(env, chat_id, query) {
   const mainText = full?.extract || top?.extract || papers.map((x) => x.text).join(" ");
   const otherText = results.slice(1, 4).map((r) => `[${r.title}] ${r.extract.slice(0, 900)}`).join("\n");
   const paperText = papers.map((x) => `[${x.title}] ${x.text}`).join("\n");
-  const answer = await ai(
+  const answer = await ai(env,
     `أنت سكندر، رفيق تعليمي عربي خبير. اشرح الموضوع للطالب شرحاً شاملاً وعميقاً اعتماداً على المصادر التالية فقط، لا تخترع حقائق خارجها، وإن نقصت معلومة قل إن المصادر لا تذكرها. ${DEEP_FORMAT}\nالموضوع: ${query}\nالمصدر الأساسي (${full?.title || top?.title || ""}): ${mainText.slice(0, 2600)}\nمصادر مساندة: ${otherText.slice(0, 900)}\nأبحاث: ${paperText.slice(0, 700)}`
   ).catch(() => "");
   let text = answer;
@@ -439,7 +439,7 @@ async function explainPage(env, chat_id, lang, host, pageid) {
   const page = await getPage(lang, host, pageid);
   if (!page) return send(env, chat_id, "تعذر جلب الدرس الآن، جرّب البحث مرة أخرى.", backMenu());
   const papers = await scholarly(page.title).catch(() => []);
-  const answer = await ai(
+  const answer = await ai(env,
     `أنت سكندر، رفيق تعليمي عربي خبير. اشرح الدرس التالي للطالب شرحاً شاملاً وعميقاً اعتماداً على النص المصدري والأبحاث التالية فقط، لا تضف حقائق من خارجها. ${DEEP_FORMAT}\nالعنوان: ${page.title}\nالنص: ${page.extract.slice(0, 7500)}\nأبحاث مساندة: ${papers.map((x) => `[${x.title}] ${x.text}`).join("\n").slice(0, 1800)}`
   ).catch(() => "");
   const text = answer || `💡 ${page.title}\n\n> ${firstSentences(page.extract, 700)}\n\n📌 أهم النقاط:\n` +
@@ -477,7 +477,7 @@ async function topicQuiz(env, chat_id, lang, host, pageid) {
   await typing(env, chat_id);
   const page = await getPage(lang, host, pageid);
   if (!page || !page.extract) return send(env, chat_id, "تعذر تجهيز الاختبار الآن.", backMenu());
-  const raw = await ai(
+  const raw = await ai(env,
     `اصنع سؤال اختيار من متعدد واحداً من النص المصدري التالي فقط، لا من معرفتك العامة. أعد JSON فقط: {"q":"السؤال","options":["أ","ب","ج","د"],"correct":0,"evidence":"اقتباس حرفي قصير من النص يثبت الإجابة"}. يجب أن يكون evidence منسوخاً حرفياً من النص، وأن تكون الإجابة الصحيحة مذكورة أو مستنتجة مباشرة منه. إن لم تجد حقيقة واضحة أعد {}.\nالعنوان: ${page.title}\nالنص: ${page.extract.slice(0, 7000)}`,
     25000
   ).catch(() => "");
@@ -621,7 +621,7 @@ async function doAsk(env, chat_id, question) {
   await typing(env, chat_id);
   const [results, papers] = await Promise.all([searchSources(question).catch(() => []), scholarly(question).catch(() => [])]);
   const grounding = [...results.slice(0, 3).map((r) => `[${r.title}] ${r.extract.slice(0, 1600)} (${r.url})`), ...papers.map((x) => `[${x.title}] ${x.text} (${x.url})`)].join("\n");
-  const answer = await ai(
+  const answer = await ai(env,
     `أنت سكندر، رفيق تعليمي عربي خبير. أجب عن سؤال الطالب إجابة شاملة وعميقة ودقيقة، مستنداً إلى المصادر التالية إن وجدت ولا تخترع خارجها. ${DEEP_FORMAT}\nالسؤال: ${question}\nالمصادر: ${grounding.slice(0, 8000)}`
   ).catch(() => "");
   if (answer) {
@@ -640,7 +640,7 @@ async function doAsk(env, chat_id, question) {
 
 async function doSummary(env, chat_id, text) {
   await typing(env, chat_id);
-  const answer = await ai(
+  const answer = await ai(env,
     `لخّص النص التالي للطالب بالعربية من النص فقط، ونسّق الرد لتلجرام: أقسام 📝 الفكرة العامة، 📌 أهم النقاط، 🧠 المصطلحات المهمة، ✅ الخلاصة؛ تحت كل قسم نقاط • وعناوين فرعية ▪️، وسيحوّلها البوت إلى اقتباسات قابلة للطي. لا تضف معلومات خارج النص ولا جداول.\n\n${text.slice(0, 9000)}`
   ).catch(() => "");
   const fallbackSummary = (() => { const ss = cleanText(text).split(/(?<=[.!؟])\s+/).filter(x=>x.length>25); const pick = ss.filter((_,i)=>i%Math.max(1,Math.floor(ss.length/6||1))===0).slice(0,6); return `📝 ملخص سريع:\n\n📌 أهم النقاط:\n${pick.map(x=>`• ${firstSentences(x,110)}`).join("\n")}`; })();
@@ -678,7 +678,7 @@ async function doTree(env, chat_id, input, page = null) {
     }
   }
   if (!sourceText) sourceText = input;
-  const answer = await ai(
+  const answer = await ai(env,
     `حوّل المادة التالية إلى مخطط شجري نصي واضح للطالب باستخدام رموز ├─ و└─ و│. ابدأ بعنوان رئيسي، ثم 4 إلى 7 فروع رئيسية، وتحت كل فرع نقاط قصيرة دقيقة من المحتوى فقط. لا تستخدم جدولاً ولا شرحاً طويلاً خارج المخطط.\nالعنوان: ${title}\nالمحتوى: ${sourceText.slice(0, 9000)}`,
     25000
   ).catch(() => "");
@@ -693,7 +693,7 @@ async function doTree(env, chat_id, input, page = null) {
 
 async function doTranslate(env, chat_id, text) {
   await typing(env, chat_id);
-  const answer = await ai(
+  const answer = await ai(env,
     `ترجم النص التالي ترجمة طبيعية دقيقة. إن كان عربياً ترجمه إلى الإنجليزية، وإن كان إنجليزياً ترجمه إلى العربية، ما لم يطلب المستخدم لغة أخرى. أعد الترجمة فقط مع شرح قصير لأي مصطلح صعب.\n\n${text.slice(0, 5000)}`
   ).catch(() => "");
   return send(env, chat_id, answer || "تعذرت الترجمة الآن، جرّب بعد قليل.", backMenu());
@@ -701,7 +701,7 @@ async function doTranslate(env, chat_id, text) {
 
 async function doPlan(env, chat_id, text) {
   await typing(env, chat_id);
-  const answer = await ai(
+  const answer = await ai(env,
     `اصنع جدول مذاكرة عملياً للطالب بناء على طلبه التالي، ونسّقه لتلجرام بعناوين أيام بإيموجي ونقاط • للجلسات والفواصل والمراجعة والاختبار الذاتي، بلا جداول.\nطلب الطالب: ${text}`
   ).catch(() => "");
   const fallback = `📅 خطة مذاكرة بسيطة بناء على: ${text}\n\n• جلسة 25 دقيقة تركيز + 5 دقائق راحة.\n• ابدأ بالمادة الأصعب وأنت نشيط.\n• بعد كل درس: لخّصه في 5 نقاط وحل 5 أسئلة.\n• آخر اليوم: مراجعة سريعة 15 دقيقة.\n• كل 3 أيام: اختبار شامل وتصحيح الأخطاء.\n\nافتح المنصة لصنع جدول مفصل من موادك وملفاتك.`;
@@ -753,7 +753,7 @@ async function doYoutube(env, chat_id, videoId) {
       inline_keyboard: [[appBtn("🎬 افتح المنصة")], [btn("📝 لخّص تفريغاً", "summary"), btn("🏠 القائمة", "menu")]],
     });
   }
-  const answer = await ai(
+  const answer = await ai(env,
     `لخّص واشرح محاضرة الفيديو التالية للطالب: العنوان، الفكرة العامة، أهم النقاط مرتبة، وأسئلة مراجعة قصيرة.\nالعنوان: ${title}\nالتفريغ: ${text.slice(0, 9000)}`
   ).catch(() => "");
   return send(env, chat_id, answer || `🎬 ${title}\n\n${firstSentences(text, 2200)}`, {
