@@ -3,4 +3,8 @@ main = "bot-worker.js"
 compatibility_date = "2025-01-01"
 workers_dev = true
 
-# bot version stronger-tools-images-7
+[[services]]
+binding = "AI_PROXY_SVC"
+service = "iskandar-ai"
+
+# bot version sikandar-natural-21

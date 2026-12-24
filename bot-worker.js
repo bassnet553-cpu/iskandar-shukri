@@ -50,17 +50,18 @@ async function tg(env, method, payload) {
   return first;
 }
 
-async function ai(prompt, timeoutMs = 55000) {
+async function ai(env, prompt, timeoutMs = 55000) {
   for (let attempt = 0; attempt < 1; attempt++) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
-      const r = await fetch(AI_PROXY, {
+      const init = {
         method: "POST",
         headers: { "Content-Type": "application/json", Origin: PLATFORM },
         body: JSON.stringify({ prompt: prompt.slice(0, 19000) }),
         signal: ctrl.signal,
-      });
+      };
+      const r = env && env.AI_PROXY_SVC ? await env.AI_PROXY_SVC.fetch(AI_PROXY, init) : await fetch(AI_PROXY, init);
       const d = await r.json().catch(() => ({}));
       const text = (d.text || "").trim();
       if (text.length > 20) return text.replace(/^#{1,6}\s*/gm,"").replace(/\*\*/g,"");
@@ -401,7 +402,7 @@ async function doSearch(env, chat_id, query) {
   await typing(env, chat_id);
   const [results, papers] = await Promise.all([searchSources(query), scholarly(query).catch(() => [])]);
   if (!results.length && !papers.length) {
-    const answer = await ai(`أنت سكندر، رفيق تعليمي عربي خبير. اشرح الموضوع التالي شرحاً علمياً شاملاً وعميقاً، واذكر أنك لم تجد مصدراً مباشراً في البحث. ${DEEP_FORMAT}\nالموضوع: ${query}`).catch(() => "");
+    const answer = await ai(env, `أنت سكندر، رفيق تعليمي عربي خبير. اشرح الموضوع التالي شرحاً علمياً شاملاً وعميقاً، واذكر أنك لم تجد مصدراً مباشراً في البحث. ${DEEP_FORMAT}\nالموضوع: ${query}`).catch(() => "");
     return sendLong(env, chat_id, answer || `لم أجد نتيجة مباشرة عن «${query}». جرّب كلمات أبسط أو افتح المنصة للبحث الموسع.`, {
       inline_keyboard: [[btn("🔎 بحث آخر", "search", "primary"), appBtn()], [btn("🏠 القائمة", "menu", "success")]],
     });
@@ -417,8 +418,12 @@ async function doSearch(env, chat_id, query) {
   let text = answer;
   if (!text) {
     const sentences = cleanText(mainText).split(/(?<=[.!؟])\s+/).filter((x) => x.length > 25);
-    text = `🔎 ${full?.title || top?.title || query}\n\n> ${firstSentences(mainText, 900)}\n\n📌 أهم النقاط من المصادر:\n` +
-      sentences.slice(0, 12).map((x) => `• ${firstSentences(x, 320)}`).join("\n");
+    const intro = sentences.slice(0, 3);
+    const rest = sentences.slice(3, 15);
+    text = `🎓 ${full?.title || top?.title || query}\n\n📌 التعريف والفكرة:\n` +
+      intro.map((x) => `• ${firstSentences(x, 340)}`).join("\n") +
+      (rest.length ? `\n\n🧠 تفاصيل من المصدر:\n` + rest.map((x) => `• ${firstSentences(x, 340)}`).join("\n") : "") +
+      `\n\n🎯 للمراجعة السريعة:\n• أعد قراءة التعريف ثم التفاصيل، واختبر نفسك من زر الاختبار تحت الرد.`;
   }
   const qw2 = query.split(/\s+/).filter((w) => w.length > 3);
   const rel2 = (s) => qw2.some((w) => s.includes(w));
@@ -593,7 +598,7 @@ async function doTool(env, chat_id, kind, input) {
     anatomy: `اشرح العضو/الجهاز التالي كتشريح تفاعلي تعليمي: 🫀 الموقع، 🧩 الأجزاء طبقة طبقة، 🔄 الوظيفة، 🩸 التروية/التعصيب إن وجد، ⚠️ أمراض شائعة، 📌 نقاط امتحانية، واختم بسؤال تحقق: ${input}`,
     compare: `قارن بين الطرفين التاليين تعليمياً دون جدول Markdown خام: أوجه التشابه، الفروق الحاسمة، علامات التمييز، وأخطاء شائعة، ونسّق بأقسام إيموجي ونقاط: ${input}`,
   };
-  let answer = await ai(`أنت سكندر، رفيق تعليمي عربي دقيق. ${instructions[kind] || instructions.why}`).catch(() => "");
+  let answer = await ai(env, `أنت سكندر، رفيق تعليمي عربي دقيق. ${instructions[kind] || instructions.why}`).catch(() => "");
   if(!answer && kind==="cards"){const parts=input.split(/[،,:؛\n]/).map(x=>x.trim()).filter(x=>x.length>2);answer="🃏 فلاش كاردز:\n\n"+parts.slice(0,10).map((x,i)=>`${i+1}. ❓ ما المقصود بـ«${x}»؟\n   💡 راجعها في درسك واكتب تعريفها بكلماتك.`).join("\n\n")}
   return send(env, chat_id, answer || "تعذرت الأداة الآن بعد محاولتين، جرّب بعد قليل أو افتح المنصة حيث تعمل الأدوات كاملة.", {
     inline_keyboard: [[btn("🧰 أدوات أخرى", "tools"), btn("🏠 القائمة", "menu")], [appBtn()]],
@@ -602,7 +607,7 @@ async function doTool(env, chat_id, kind, input) {
 
 async function doCase(env, chat_id) {
   await typing(env, chat_id);
-  const raw = await ai(`اصنع سؤال حالة سريرية تعليمي MCQ واحداً لطالب طب، بمستوى متوسط، مع دليل/تفسير في why. أعد JSON فقط: {"q":"الحالة والسؤال","options":["أ","ب","ج","د"],"correct":0,"why":"التفسير"}.`, 25000).catch(() => "");
+  const raw = await ai(env, `اصنع سؤال حالة سريرية تعليمي MCQ واحداً لطالب طب، بمستوى متوسط، مع دليل/تفسير في why. أعد JSON فقط: {"q":"الحالة والسؤال","options":["أ","ب","ج","د"],"correct":0,"why":"التفسير"}.`, 25000).catch(() => "");
   try {
     const q = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1));
     if (!q.q || !Array.isArray(q.options) || q.options.length < 3) throw new Error("bad");
@@ -1045,7 +1050,7 @@ export default {
         cmds: cmds.ok,
         desc: desc.ok,
         short: short.ok,
-        version: "sikandar-natural-20",
+        version: "sikandar-natural-21",
       });
     }
 
