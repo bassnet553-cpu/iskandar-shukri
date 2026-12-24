@@ -27,7 +27,7 @@ async function role(env,from){
  const isAdmin=isOwner||admins.some(a=>(id&&a.id===id)||(name&&a.username===name));
  return {isOwner,isAdmin,admins,name,id};
 }
-function menu(r={}){const rows=[[btn("🔎 ابحث بالاسم أو التخصص أو المنطقة","search","success")],...Array.from({length:Math.ceil(SPEC.length/2)},(_,i)=>SPEC.slice(i*2,i*2+2).map(x=>btn(x[0],"doc:"+x[1]))),[btn("📍 حسب المنطقة","regions","success"),btn("➕ أضف رقم طبيب","adddoc","success")]];
+function menu(r={}){const rows=[[btn("🔎 ابحث بالاسم أو التخصص أو المنطقة","search","success")],...Array.from({length:Math.ceil(SPEC.length/2)},(_,i)=>SPEC.slice(i*2,i*2+2).map(x=>btn(x[0],"doc:"+x[1]))),[btn("📍 حسب المنطقة","regions","success"),btn("➕ إضافة طبيب","adddoc","success")]];
  if(r.isAdmin)rows.push([btn("🛠 إضافة أطباء (أدمن)","admin","primary"),btn("✏️ تعديل/حذف طبيب","editsearch","primary")],[btn("📥 طلبات إضافة للمراجعة","pending","primary")]);
  if(r.isOwner)rows.push([btn("👑 رفع أدمن","promote","primary"),btn("👥 الأدمنية","admins","primary")]);
  return {inline_keyboard:rows}}
@@ -57,7 +57,7 @@ async function search(env,id,q,markup=menu(),page=0){const EXTRA=await extraDoct
  const text=`<b>${esc(titleFor(q))}</b> — دليل الأطباء الخيري (${all.length} نتيجة، أعرض ${page*5+1}-${page*5+hits.length})\n\n`+hits.map(fmtDoc).join("\n\n")+`\n\n<blockquote>📌 المصدر: قناة منصة أطباء اليمن @yemdoct. الأرقام قد تتغير، اتصل قبل الذهاب. رابط تلجرام يعمل إن كان الرقم مربوطاً بحساب.</blockquote>\n\n<blockquote>${UPDATE_NOTE}</blockquote>`;
  const payload={chat_id:id,text,parse_mode:"HTML",reply_markup:docButtons(hits,combined),disable_web_page_preview:true};let r=await tg(env,"sendMessage",payload);if(!r.ok){payload.text=text.replace(/<a href="tel:[^"]*">([^<]*)<\/a>/g,"$1");r=await tg(env,"sendMessage",payload)}if(!r.ok){delete payload.parse_mode;payload.text=payload.text.replace(/<[^>]+>/g,"");r=await tg(env,"sendMessage",payload)}return r}
 
-// --- إضافة سهلة: كشف الرقم في البحث العام + مراجعة أدمن (doctors-charity-17) ---
+// --- إضافة سهلة: كشف الرقم في البحث العام + مراجعة أدمن (doctors-charity-18) ---
 const cleanNameOf=t=>norm(String(t||"").split("|")[0].split("\n")[0]).replace(/[^؀-ۿa-zA-Z ]/g," ").replace(/\b(د|دكتور|دكتوره|الدكتور|الدكتوره)\b/g," ").replace(/\s+/g," ").trim();
 const MED_RE=/باطن|قلب|عظام|اسنان|عيون|اطفال|نساء|توليد|جراح|جلد|مسالك|كلى|كبد|سكري|دم|اعصاب|مخ|انف|اذن|حنجره|نفسي|اورام|غدد|روماتيزم|مفاصل|صدر|تخدير|اشعه|مختبر|صيدل|علاج طبيعي|تغذيه|عقم|ذكوره|بروستات|قنوات|تقويم|زراعه اسنان/;
 const JUNK_RE=/مقوت|قات|مقوتي|شيشه|معسل|دخان|سجاير|خمور|حشيش|مخدر|سحر|شعوذه|حجاب|رقية شرعية بمقابل|اعالجك انا واخوتي|نعالج كل|علاج كل الامراض|يشفي كل|مضمون 100|بدون طبيب/;
@@ -202,22 +202,16 @@ async function demote(env,id,r,raw){
  return send(env,id,`✅ تم تنزيل @${name} من الأدمنية.`,menu(r));
 }
 export default {async fetch(req,env){const url=new URL(req.url);
- if(url.pathname==="/kashfdiag"){ // تشخيص ثابت برقم طبيب منشور أصلاً في الدليل، بلا مدخلات ولا أسرار
-  const line="د. ماهر الحاج | انف واذن وحنجرة | ذمار | 778991004",local="778991004";
-  const sources=[["brave","https://search.brave.com/search?q="+encodeURIComponent('"'+local+'" دكتور')],["bing","https://www.bing.com/search?q="+encodeURIComponent('"'+local+'"')],["ddg","https://html.duckduckgo.com/html/?q="+encodeURIComponent('"'+local+'"')], ["telegram-yemdoct",`https://t.me/s/yemdoct?q=${local}`],["telegram-famousdoctors",`https://t.me/s/famousdoctors?q=${local}`]];
-  const out={version:"doctors-charity-17"};
-  for(const [name,u] of sources){const info=await fetchInfo(u);const engine=name.startsWith("telegram")?"telegram":name;const scan=info.html?kashfScan(info.html,engine,line,new Set()):{total:0,strong:0};out[name]={status:info.status,len:info.len||0,total:scan.total,strong:scan.strong}}
-  out.verify=await verifyOnWeb(line);return Response.json(out)}
  if(url.pathname==="/setup"){const hook=await tg(env,"setWebhook",{url:url.origin+"/webhook",allowed_updates:["message","callback_query"]});
   const cmds=await tg(env,"setMyCommands",{commands:[{command:"start",description:"دليل الأطباء الخيري"},{command:"search",description:"ابحث عن طبيب"}]});
   const desc=await tg(env,"setMyDescription",{description:"🩺 دليل خيري لأرقام الأطباء والعيادات في اليمن: ابحث بالتخصص أو المنطقة أو الاسم."});
-  const me=await tg(env,"getMe",{});return Response.json({ok:!!hook.ok,bot:me.result?.username,hook:!!hook.ok,cmds:!!cmds.ok,desc:!!desc.ok,version:"doctors-charity-17",doctors:DOCTORS.length,owner_configured:!!env.OWNER_USERNAME})}
+  const me=await tg(env,"getMe",{});return Response.json({ok:!!hook.ok,bot:me.result?.username,hook:!!hook.ok,cmds:!!cmds.ok,desc:!!desc.ok,version:"doctors-charity-18",doctors:DOCTORS.length,owner_configured:!!env.OWNER_USERNAME})}
  if(req.method!=="POST")return new Response("🩺 دليل الأطباء الخيري يعمل");
  const u=await req.json().catch(()=>({})); if(u.update_id){if(SEEN.has(u.update_id))return new Response("ok");SEEN.add(u.update_id);if(SEEN.size>500)SEEN.delete(SEEN.values().next().value);const seen=await env.DOCTORS_KV.get("u"+u.update_id).catch(()=>null); if(seen)return new Response("ok"); await env.DOCTORS_KV.put("u"+u.update_id,"1",{expirationTtl:3600}).catch(()=>{})}
  if(u.callback_query){const cb=u.callback_query,id=cb.message.chat.id,r=await role(env,cb.from);await tg(env,"answerCallbackQuery",{callback_query_id:cb.id});
   if(cb.data==="search")return tg(env,"sendMessage",{chat_id:id,text:"🩺 اكتب اسم الطبيب أو التخصص أو المنطقة، مثل: أسنان ذمار:",reply_markup:{force_reply:true}});
   if(cb.data==="regions")return send(env,id,"📍 اختر المنطقة:",{inline_keyboard:[...Array.from({length:Math.ceil(REGIONS.length/3)},(_,i)=>REGIONS.slice(i*3,i*3+3).map(x=>btn(x,"doc:"+x))),[btn("🏠 القائمة","home")]]});
-  if(cb.data==="adddoc")return tg(env,"sendMessage",{chat_id:id,text:"➕ أضف رقم طبيب بسهولة:\n١) اكتب اسم الطبيب ورقمه وموقعه أو عيادته، والتخصص إن عرفته.\nمثال: د. أحمد محمد | أسنان | ذمار، شارع صنعاء | 7xxxxxxxx\n٢) اضغط إرسال، والبوت يعمل كشفاً للرقم في النت بنفسه.\nإذا وجد اسم الطبيب ورقمه معاً في القنوات الطبية العامة أو البحث، يعتمده وينشره فوراً، وإذا ما تأكد يروح لاعتماد المالك بزر واحد ويوصلك خبر.\nصورة البطاقة أو لافتة العيادة اختيارية، بس تسرّع الاعتماد إن أرسلتها مع البيانات.",reply_markup:{force_reply:true}});
+  if(cb.data==="adddoc"){if(r.isAdmin)return tg(env,"sendMessage",{chat_id:id,text:"🛠 إضافة أطباء (أدمن): الصق قائمة أطباء، كل طبيب في سطر: الاسم | التخصص | المنطقة والعنوان | الرقم",reply_markup:{force_reply:true}});return tg(env,"sendMessage",{chat_id:id,text:"➕ إضافة طبيب\n\nللإضافة تواصل مع الإدارة، وهي تتحقق من البيانات وتضيف الطبيب إلى الدليل.\nأرسل لهم اسم الطبيب وتخصصه وموقعه أو عيادته ورقمه.",reply_markup:{inline_keyboard:[[{text:"📩 مراسلة الإدارة @p998l",url:"https://t.me/p998l"}],[{text:"📩 @yemenmedbot",url:"https://t.me/yemenmedbot"}],[btn("🏠 القائمة","home")]]}})}
   if(cb.data==="admin"){if(!r.isAdmin)return send(env,id,"🛠 ذا الخيار للأدمنية بس.",menu(r));return tg(env,"sendMessage",{chat_id:id,text:"🛠 إضافة أطباء (أدمن): الصق قائمة أطباء، كل طبيب في سطر: الاسم | التخصص | المنطقة والعنوان | الرقم",reply_markup:{force_reply:true}})}
   if(cb.data==="promote"){if(!r.isOwner)return send(env,id,"👑 رفع الأدمن للمالك بس.",menu(r));return tg(env,"sendMessage",{chat_id:id,text:"👑 رفع أدمن: اكتب يوزر الشخص مثل @username",reply_markup:{force_reply:true}})}
   if(cb.data==="admins"){if(!r.isOwner)return send(env,id,"👑 ذا الخيار للمالك بس.",menu(r));const list=r.admins.length?r.admins.map(a=>"• @"+a.username).join("\n"):"ما في أدمنية بعد.";return send(env,id,"👥 الأدمنية:\n"+list+"\n\nلرفع أدمن اضغط «👑 رفع أدمن» واكتب يوزره.\nلتنزيل أدمن اكتب: /demote @username",menu(r))}
@@ -272,10 +266,11 @@ export default {async fetch(req,env){const url=new URL(req.url);
    EDITS[k]={text:newText,by:r.name||r.id,at:new Date().toISOString()};
    await env.DOCTORS_KV.put("edits",JSON.stringify(EDITS));await env.DOCTORS_KV.put("cand:"+k,newText,{expirationTtl:604800}).catch(()=>{});
    await send(env,id,"✅ تم تعديل بيانات الطبيب وحفظها:\n"+newText,menu(r));return new Response("ok")}
- const bulk=msg.reply_to_message?.text?.startsWith("🛠 إضافة أطباء")||msg.reply_to_message?.text?.startsWith("🛠 رفع أدمن");
-  const isAdd=msg.reply_to_message?.text?.startsWith("➕ أضف")||(msg.photo&&/7\d{8}/.test(text)&&text.includes("|"));
+  const isAdd=msg.reply_to_message?.text?.startsWith("➕")||(msg.photo&&/7\d{8}/.test(text)&&text.includes("|"));
+ const bulk=msg.reply_to_message?.text?.startsWith("🛠 إضافة أطباء")||msg.reply_to_message?.text?.startsWith("🛠 رفع أدمن")||(isAdd&&r.isAdmin);
   if(isAdd||bulk){
    if(bulk&&!r.isAdmin){await send(env,id,"🛠 ذا الخيار للأدمنية بس.",menu(r));return new Response("ok")}
+   if(isAdd&&!r.isAdmin){await tg(env,"sendMessage",{chat_id:id,text:"➕ إضافة طبيب\n\nللإضافة تواصل مع الإدارة، وهي تتحقق من البيانات وتضيف الطبيب إلى الدليل.\nأرسل لهم اسم الطبيب وتخصصه وموقعه أو عيادته ورقمه.",reply_markup:{inline_keyboard:[[{text:"📩 مراسلة الإدارة @p998l",url:"https://t.me/p998l"}],[{text:"📩 @yemenmedbot",url:"https://t.me/yemenmedbot"}],[btn("🏠 القائمة","home")]]}});return new Response("ok")}
    const lines=text.split("\n").map(x=>x.trim()).filter(x=>/7\d{8}/.test(x));
    if(!lines.length){await send(env,id,"⚠️ لم أجد رقماً صحيحاً. اكتب ببساطة: اسم الطبيب | التخصص إن عرفته | الموقع أو العيادة | 7xxxxxxxx",menu(r));return new Response("ok")}
    const extra=await extraDoctors(env);const EDITS=await getEdits(env);
