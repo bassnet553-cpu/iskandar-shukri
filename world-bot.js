@@ -1,5 +1,5 @@
 // سكندر العالم — أقسام داخلية عاملة داخل البوت نفسه
-const VERSION = "world-quran-1";
+const VERSION = "world-internal-4";
 const STORE_HOSTS = new Set(["play.google.com","apps.apple.com","itunes.apple.com","appgallery.huawei.com","galaxystore.samsung.com","apps.microsoft.com"]);
 const APP_EXT = [".apk",".apks",".xapk",".aab",".ipa"];
 const DANGER_EXT = [".exe",".msi",".bat",".cmd",".sh",".ps1",".jar",".scr",".com",".dll",".vbs",".js"];
@@ -35,7 +35,7 @@ const HOME=[[{text:"🩺 دليل الأطباء",callback_data:"sec:doctors"},{
 [{text:"🏪 المتجر",callback_data:"sec:store"},{text:"💼 سكندر الأعمال",callback_data:"sec:business"}],
 [{text:"📣 التسويق",callback_data:"sec:marketing"},{text:"📡 البث",callback_data:"sec:broadcast"}],
 [{text:"🏙 المدينة والطقس",callback_data:"sec:city"},{text:"🎮 الألعاب",callback_data:"sec:games"}],
-[{text:"🎬 تحميل فيديو (قيد البناء)",callback_data:"sec:video"},{text:"🌿 نشر الآيات والجبر",callback_data:"sec:jabr"}],
+[{text:"🎬 تحميل فيديو (قيد البناء)",callback_data:"sec:video"},{text:"🌿 آيات وجبر",callback_data:"sec:jabr"}],
 [{text:"🧰 أدوات",callback_data:"sec:tools"},{text:"💬 مولد تعليقات",callback_data:"sec:comments"}],
 [{text:"🌐 افتح التطبيق المصغر",web_app:{url:"https://iskandar-world.bassnet553.workers.dev/miniapp"}}]];
 const HOME_TEXT="🌍 <b>سكندر العالم</b>\n\nكل الأقسام هنا داخل البوت نفسه، اختر قسماً أو الصق رابط تطبيق مباشرة.";
@@ -116,7 +116,7 @@ async function section(env,chat,key){
  let kb=BACK;
  if(key==="wallet")kb=[[{text:"👛 عرض الرصيد",callback_data:"wallet:show"},{text:"🧹 تصفير",callback_data:"wallet:reset"}],...BACK];
  if(key==="store")kb=[[{text:"🏪 منتجاتي",callback_data:"store:list"}],...BACK];
- if(key==="jabr")return qHome(env,chat);
+ if(key==="jabr")kb=[[{text:"🌿 رسالة جبر جديدة",callback_data:"jabr:next"}],...BACK];
  if(key==="games"){games.set(chat,1+Math.floor(Math.random()*20));kb=[[{text:"🎲 نرد",callback_data:"games:dice"},{text:"🔄 رقم جديد",callback_data:"sec:games"}],...BACK]}
  return send(env,chat,text,kb);
 }
@@ -124,15 +124,6 @@ async function handleMessage(env,msg){
  const chat=msg.chat.id,text=(msg.text||"").trim();
  if(msg.web_app_data&&msg.web_app_data.data)return section(env,chat,msg.web_app_data.data);
  if(/^\/(start|menu)(@\w+)?$/.test(text)){modes.delete(chat);return send(env,chat,HOME_TEXT,HOME)}
- if(msg.forward_from_chat)return qLink(env,msg);
- if(modes.get(chat)==="quran_custom"){
-  const h=Number(text);
-  if(!Number.isInteger(h)||h<1||h>168)return send(env,chat,"اكتب عدد ساعات صحيحاً من 1 إلى 168.",Q_HOME_KB);
-  const c=await qUserChannel(env,msg.from&&msg.from.id);
-  if(!c)return qChannelView(env,chat,msg.from&&msg.from.id);
-  c.interval=h;await qSaveChannel(env,c);modes.set(chat,"quran");
-  return qSettings(env,chat,msg.from.id);
- }
  const m=text.match(/https?:\/\/\S+/);
  if(m){
   const a=await analyzeAppUrl(m[0]);
@@ -197,167 +188,9 @@ async function handleCallback(env,q){
  if(q.data==="wallet:reset"){wallets.set(chat,{income:0,expense:0});return send(env,chat,"🧹 صفّرت المحفظة.",BACK)}
  if(q.data==="store:list"){const s=shops.get(chat)||[];return send(env,chat,s.length?"🏪 <b>منتجاتي</b>\n"+s.map((p,i)=>`${i+1}. ${esc(p[0])} — ${p[1]}`).join("\n"):"🏪 ما عندك منتجات بعد. أضف: منتج: الاسم - السعر",BACK)}
  if(q.data==="jabr:next"){const msgs=["🌿 «إِنَّ مَعَ الْعُسْرِ يُسْرًا» — الشرح 6\nسيجبر الله قلبك جبراً يليق بصبرك.","🌿 «وَقُل رَّبِّ زِدْنِي عِلْمًا» — طه 114\nخطوة صغيرة اليوم خير من انتظار كبير.","🌿 «فَإِنَّ اللَّهَ مَعَ الصَّابِرِينَ» — البقرة 153\nأنت أقوى مما تظن، وربك معك."];return send(env,chat,msgs[Math.floor(Math.random()*msgs.length)],[[{text:"🌿 رسالة أخرى",callback_data:"jabr:next"}],...BACK])}
- if(q.data&&q.data.startsWith("q:")){
-  const userId=q.from&&q.from.id,parts=q.data.split(":");
-  if(parts[1]==="now")return qNow(env,chat,parts[2]);
-  if(parts[1]==="channel")return qChannelView(env,chat,userId);
-  if(parts[1]==="settings")return qSettings(env,chat,userId);
-  if(parts[1]==="help")return send(env,chat,"❓ <b>مساعدة النشر</b>\n\n• آية/تحفيز/جبر الآن: رسالة فورية دون تكرار لك.\n• قناتي: اجعل البوت مشرفاً في قناتك بصلاحية النشر، ثم أعد توجيه رسالة منها إلى هنا.\n• إعدادات النشر: تشغيل/إيقاف، كل 1 أو 3 أو 6 أو 12 أو 24 ساعة أو عدد مخصص، وتفعيل الأنواع.\n• لا تتكرر أي رسالة في قناتك أبداً؛ عند الاستنفاد أتوقف وأبلغك.",Q_HOME_KB);
-  const c=await qUserChannel(env,userId);
-  if(!c)return qChannelView(env,chat,userId);
-  if(parts[1]==="toggle")c.enabled=!c.enabled;
-  if(parts[1]==="int"&&parts[2]==="custom"){modes.set(chat,"quran_custom");return send(env,chat,"✏️ اكتب عدد الساعات بين كل رسالة (1 إلى 168)، مثل: 3",BACK)}
-  if(parts[1]==="int")c.interval=Number(parts[2]);
-  if(parts[1]==="type")c.types[parts[2]]=!c.types[parts[2]];
-  await qSaveChannel(env,c);
-  return qSettings(env,chat,userId);
- }
  if(q.data==="games:dice")return send(env,chat,`🎲 النرد: ${1+Math.floor(Math.random()*6)}`,BACK);
 }
 
-// ===== نشر الآيات والتحفيز والجبر — نصوص أصلية وآيات بمرجعها، دون تكرار لكل قناة =====
-const VERSES=[
-["إِنَّ اللَّهَ مَعَ الصَّابِرِينَ","البقرة",153],["فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ","البقرة",152],
-["وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ","البقرة",186],["وَعَسَىٰ أَن تَكْرَهُوا شَيْئًا وَهُوَ خَيْرٌ لَّكُمْ","البقرة",216],
-["لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا","البقرة",286],["وَلَا تَهِنُوا وَلَا تَحْزَنُوا وَأَنتُمُ الْأَعْلَوْنَ إِن كُنتُم مُّؤْمِنِينَ","آل عمران",139],
-["إِن يَنصُرْكُمُ اللَّهُ فَلَا غَالِبَ لَكُمْ","آل عمران",160],["حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ","آل عمران",173],
-["وَرَحْمَتِي وَسِعَتْ كُلَّ شَيْءٍ","الأعراف",156],["قُل لَّن يُصِيبَنَا إِلَّا مَا كَتَبَ اللَّهُ لَنَا هُوَ مَوْلَانَا","التوبة",51],
-["أَلَا إِنَّ أَوْلِيَاءَ اللَّهِ لَا خَوْفٌ عَلَيْهِمْ وَلَا هُمْ يَحْزَنُونَ","يونس",62],["وَمَا تَوْفِيقِي إِلَّا بِاللَّهِ عَلَيْهِ تَوَكَّلْتُ وَإِلَيْهِ أُنِيبُ","هود",88],
-["إِنَّمَا أَشْكُو بَثِّي وَحُزْنِي إِلَى اللَّهِ","يوسف",86],["إِنَّهُ لَا يَيْأَسُ مِن رَّوْحِ اللَّهِ إِلَّا الْقَوْمُ الْكَافِرُونَ","يوسف",87],
-["أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ","الرعد",28],["لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ","إبراهيم",7],
-["مَنْ عَمِلَ صَالِحًا مِّن ذَكَرٍ أَوْ أُنثَىٰ وَهُوَ مُؤْمِنٌ فَلَنُحْيِيَنَّهُ حَيَاةً طَيِّبَةً","النحل",97],
-["وَنُنَزِّلُ مِنَ الْقُرْآنِ مَا هُوَ شِفَاءٌ وَرَحْمَةٌ لِّلْمُؤْمِنِينَ","الإسراء",82],
-["الْمَالُ وَالْبَنُونَ زِينَةُ الْحَيَاةِ الدُّنْيَا وَالْبَاقِيَاتُ الصَّالِحَاتُ خَيْرٌ عِندَ رَبِّكَ ثَوَابًا وَخَيْرٌ أَمَلًا","الكهف",46],
-["وَقُل رَّبِّ زِدْنِي عِلْمًا","طه",114],["لَّا إِلَٰهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ","الأنبياء",87],
-["فَاسْتَجَبْنَا لَهُ وَنَجَّيْنَاهُ مِنَ الْغَمِّ ۚ وَكَذَٰلِكَ نُنجِي الْمُؤْمِنِينَ","الأنبياء",88],
-["وَإِذَا مَرِضْتُ فَهُوَ يَشْفِينِ","الشعراء",80],["أَمَّن يُجِيبُ الْمُضْطَرَّ إِذَا دَعَاهُ وَيَكْشِفُ السُّوءَ","النمل",62],
-["رَبِّ إِنِّي لِمَا أَنزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ","القصص",24],["وَالَّذِينَ جَاهَدُوا فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا","العنكبوت",69],
-["فَاصْبِرْ إِنَّ وَعْدَ اللَّهِ حَقٌّ","الروم",60],["وَتَوَكَّلْ عَلَى اللَّهِ ۚ وَكَفَىٰ بِاللَّهِ وَكِيلًا","الأحزاب",3],
-["مَّا يَفْتَحِ اللَّهُ لِلنَّاسِ مِن رَّحْمَةٍ فَلَا مُمْسِكَ لَهَا","فاطر",2],
-["إِنَّمَا أَمْرُهُ إِذَا أَرَادَ شَيْئًا أَن يَقُولَ لَهُ كُن فَيَكُونُ","يس",82],
-["إِنَّمَا يُوَفَّى الصَّابِرُونَ أَجْرَهُم بِغَيْرِ حِسَابٍ","الزمر",10],
-["قُلْ يَا عِبَادِيَ الَّذِينَ أَسْرَفُوا عَلَىٰ أَنفُسِهِمْ لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ","الزمر",53],
-["وَأُفَوِّضُ أَمْرِي إِلَى اللَّهِ","غافر",44],["وَقَالَ رَبُّكُمُ ادْعُونِي أَسْتَجِبْ لَكُمْ","غافر",60],
-["إِنَّ الَّذِينَ قَالُوا رَبُّنَا اللَّهُ ثُمَّ اسْتَقَامُوا تَتَنَزَّلُ عَلَيْهِمُ الْمَلَائِكَةُ أَلَّا تَخَافُوا وَلَا تَحْزَنُوا","فصلت",30],
-["اللَّهُ لَطِيفٌ بِعِبَادِهِ","الشورى",19],["إِن تَنصُرُوا اللَّهَ يَنصُرْكُمْ وَيُثَبِّتْ أَقْدَامَكُمْ","محمد",7],
-["هُوَ الَّذِي أَنزَلَ السَّكِينَةَ فِي قُلُوبِ الْمُؤْمِنِينَ","الفتح",4],["وَنَحْنُ أَقْرَبُ إِلَيْهِ مِنْ حَبْلِ الْوَرِيدِ","ق",16],
-["إِنَّ اللَّهَ هُوَ الرَّزَّاقُ ذُو الْقُوَّةِ الْمَتِينُ","الذاريات",58],["وَأَن لَّيْسَ لِلْإِنسَانِ إِلَّا مَا سَعَىٰ","النجم",39],
-["فَبِأَيِّ آلَاءِ رَبِّكُمَا تُكَذِّبَانِ","الرحمن",13],["وَهُوَ مَعَكُمْ أَيْنَ مَا كُنتُمْ","الحديد",4],
-["يَرْفَعِ اللَّهُ الَّذِينَ آمَنُوا مِنكُمْ وَالَّذِينَ أُوتُوا الْعِلْمَ دَرَجَاتٍ","المجادلة",11],
-["مَا أَصَابَ مِن مُّصِيبَةٍ إِلَّا بِإِذْنِ اللَّهِ ۗ وَمَن يُؤْمِن بِاللَّهِ يَهْدِ قَلْبَهُ","التغابن",11],
-["وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا","الطلاق",2],["وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ","الطلاق",3],
-["سَيَجْعَلُ اللَّهُ بَعْدَ عُسْرٍ يُسْرًا","الطلاق",7],["تَبَارَكَ الَّذِي بِيَدِهِ الْمُلْكُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ","الملك",1],
-["هُوَ الَّذِي جَعَلَ لَكُمُ الْأَرْضَ ذَلُولًا فَامْشُوا فِي مَنَاكِبِهَا وَكُلُوا مِن رِّزْقِهِ","الملك",15],
-["فَقُلْتُ اسْتَغْفِرُوا رَبَّكُمْ إِنَّهُ كَانَ غَفَّارًا","نوح",10],["وَاذْكُرِ اسْمَ رَبِّكَ وَتَبَتَّلْ إِلَيْهِ تَبْتِيلًا","المزمل",8],
-["يَا أَيَّتُهَا النَّفْسُ الْمُطْمَئِنَّةُ ارْجِعِي إِلَىٰ رَبِّكِ رَاضِيَةً مَّرْضِيَّةً","الفجر","27-28"],
-["مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ","الضحى",3],["وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ","الضحى",5],
-["وَأَمَّا بِنِعْمَةِ رَبِّكَ فَحَدِّثْ","الضحى",11],["فَإِنَّ مَعَ الْعُسْرِ يُسْرًا إِنَّ مَعَ الْعُسْرِ يُسْرًا","الشرح","5-6"],
-["اقْرَأْ بِاسْمِ رَبِّكَ الَّذِي خَلَقَ","العلق",1],["لَيْلَةُ الْقَدْرِ خَيْرٌ مِّنْ أَلْفِ شَهْرٍ","القدر",3],
-["فَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ خَيْرًا يَرَهُ","الزلزلة",7],
-["إِنَّ الْإِنسَانَ لَفِي خُسْرٍ إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ","العصر","2-3"],
-["قُلْ هُوَ اللَّهُ أَحَدٌ","الإخلاص",1]];
-const MOTIV_OPEN=["ابدأ بخطوة صغيرة اليوم","لا تنتظر الكمال لتبدأ","تعبك اليوم بذرة غدك","كل يوم جديد فرصة جديدة","ثباتك أهم من سرعتك","اصبر على الطريق ولو طال","قيمتك لا تقاس بيوم عابر","اجعل نيتك قوية وخطوتك ثابتة","ما ضاع جهد صادق أبداً","ارفع رأسك وواصل بهدوء","النجاح يحب من يعود بعد التعثر","وقتك أمانة فلا تتركه للفراغ"];
-const MOTIV_CORE=["وركّز على ما تستطيع فعله الآن لا على ما فات","فالتقدم البطيء تقدم ما دمت لا تقف","واستعن بالله ثم خذ بالأسباب","فالأبواب تفتح لمن يطرقها بصبر","ولا تقارن بدايتك بمواسم حصاد غيرك","واجعل لك ورداً من الذكر يثبت قلبك","فرب خطوة خفية غيّرت العمر كله","وتذكّر أن الله يرى سعيك ولو لم يره الناس","واكتب هدفك واعمل له كل يوم قليلاً","فالعادة الصغيرة تصنع أثراً كبيراً","ولا تدع كلام المحبطين يسرق همتك","واختم يومك بشكر الله على ما أتممت"];
-const JABR_OPEN=["يا صاحب القلب المتعب","لمن ضاق صدره اليوم","رسالة لقلبك قبل عينك","لا تحزن وربك قريب","مهما طال الليل","جبر الله قلبك","طمئن قلبك قليلاً","لمن ينتظر فرجاً","أنت لست وحدك","صبرك لم يضع","دمعتك عند الله غالية","سيأتيك العوض أجمل مما تتوقع"];
-const JABR_CORE=["فالله يعلم ما في صدرك وسيجبرك جبراً يليق بكرمه","فما أغلق باب إلا وفتح الله أبواباً أرحم","واستودع الله همّك فهو أرحم بك من نفسك","فالفرج قد يكون أقرب مما تظن","واذكر الله يطمئن قلبك وتهون عليك الدنيا","فربك لا ينسى عبداً رفع يديه بصدق","وما كسرك اليوم قد يكون بداية قوتك غداً","فاصبر صبراً جميلاً وانتظر لطف الله","فالله مع الصابرين وهو نعم المولى ونعم النصير","وسيعوضك الله عن كل ألم رضاً وسكينة","فلا تيأس من روح الله ورحمته واسعة","واجعل دعاءك سلاحك وثقتك بالله زادك"];
-const Q_TEMPLATES=[
- (e,t,b)=>`${e} <b>${t}</b>\n\n<blockquote>${b}</blockquote>`,
- (e,t,b)=>`${e} <b>${t}</b>\n\n${b}\n\n🌿 شاركها لعلها تجبر قلباً.`,
- (e,t,b)=>`✨ ${e} <b>${t}</b> ✨\n\n<blockquote expandable>${b}</blockquote>`,
- (e,t,b)=>`${e} <b>${t}</b>\n➖➖➖\n${b}`,
- (e,t,b)=>`🌙 ${e} <b>${t}</b>\n\n${b}\n\n🤲 اللهم اجعلها نوراً لقلوبنا.`,
- (e,t,b)=>`${e} <b>${t}</b>\n\n<blockquote>${b}</blockquote>\n\n💚 تذكير لطيف لليوم.`];
-const Q_TYPES={verse:["📖","آية"],motiv:["🔥","تحفيز"],jabr:["💚","جبر خاطر"]};
-function qStock(type){
- const out=[];
- if(type==="verse")VERSES.forEach((v,i)=>Q_TEMPLATES.forEach((t,j)=>out.push({id:`v${i}-${j}`,text:t("📖","آية من القرآن",`﴿${v[0]}﴾\n— سورة ${v[1]}، الآية ${v[2]}`)})));
- if(type==="motiv")MOTIV_OPEN.forEach((a,i)=>MOTIV_CORE.forEach((b,j)=>{const k=(i*MOTIV_CORE.length+j)%Q_TEMPLATES.length;out.push({id:`m${i}-${j}`,text:Q_TEMPLATES[k]("🔥","تحفيز",`${a}، ${b}.`)})}));
- if(type==="jabr")JABR_OPEN.forEach((a,i)=>JABR_CORE.forEach((b,j)=>{const k=(i*JABR_CORE.length+j)%Q_TEMPLATES.length;out.push({id:`j${i}-${j}`,text:Q_TEMPLATES[k]("💚","جبر خاطر",`${a}، ${b}.`)})}));
- return out;
-}
-const qMem=new Map();
-const qKv=env=>env.WORLD_KV||env.DOCTORS_KV||null;
-async function qGet(env,key,def){const kv=qKv(env);if(kv){try{const v=await kv.get(key,"json");return v??def}catch{return def}}return qMem.has(key)?qMem.get(key):def}
-async function qPut(env,key,val){const kv=qKv(env);if(kv){await kv.put(key,JSON.stringify(val));return}qMem.set(key,val)}
-const qHash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36)};
-async function qPick(env,scope,type){
- const stock=qStock(type),usedKey=`quran:used:${scope}:${type}`;
- const used=new Set(await qGet(env,usedKey,[]));
- const left=stock.filter(x=>!used.has(x.id)&&!used.has(qHash(x.text)));
- if(!left.length)return null;
- const item=left[Math.floor(Math.random()*left.length)];
- used.add(item.id);used.add(qHash(item.text));
- await qPut(env,usedKey,[...used]);
- return item;
-}
-async function qChannels(env){return qGet(env,"quran:channels",[])}
-async function qChannel(env,id){return qGet(env,`quran:channel:${id}`,null)}
-async function qSaveChannel(env,c){await qPut(env,`quran:channel:${c.id}`,c);const ids=await qChannels(env);if(!ids.includes(c.id)){ids.push(c.id);await qPut(env,"quran:channels",ids)}}
-async function qUserChannel(env,userId){for(const id of await qChannels(env)){const c=await qChannel(env,id);if(c&&c.owner===userId)return c}return null}
-const Q_HOME_KB=[[{text:"📖 آية الآن",callback_data:"q:now:verse"},{text:"🔥 تحفيز الآن",callback_data:"q:now:motiv"}],
-[{text:"💚 جبر الآن",callback_data:"q:now:jabr"},{text:"📢 قناتي",callback_data:"q:channel"}],
-[{text:"⚙️ إعدادات النشر",callback_data:"q:settings"},{text:"❓ مساعدة",callback_data:"q:help"}],...BACK];
-async function qHome(env,chat){modes.set(chat,"quran");return send(env,chat,"🌿 <b>نشر الآيات والجبر</b>\n\nآيات بمرجعها وتحفيز وجبر خاطر بنصوص أصلية، ونشر تلقائي لقناتك دون تكرار أي رسالة أبداً.",Q_HOME_KB)}
-async function qNow(env,chat,type){
- const item=await qPick(env,`chat${chat}`,type);
- if(!item)return send(env,chat,`🌿 استنفدت كل رسائل ${Q_TYPES[type][1]} المتاحة لك هنا، ولن أكرر رسالة أبداً.`,Q_HOME_KB);
- return send(env,chat,item.text,Q_HOME_KB);
-}
-async function qChannelView(env,chat,userId){
- const c=await qUserChannel(env,userId);
- if(!c)return send(env,chat,"📢 <b>قناتي</b>\n\nما ربطت قناة بعد.\n1) اجعل البوت مشرفاً في قناتك بصلاحية نشر الرسائل.\n2) أعد توجيه أي رسالة من قناتك إلى هنا.\nلن أنشر شيئاً قبل ربطك الصريح.",Q_HOME_KB);
- return send(env,chat,`📢 <b>قناتي</b>\n\nالقناة: <b>${esc(c.title||c.id)}</b>\nالنشر: ${c.enabled?"مفعّل ✅":"موقوف ⏸"}\nكل: ${c.interval} ساعة\nالأنواع: ${Object.keys(Q_TYPES).filter(t=>c.types[t]).map(t=>Q_TYPES[t][1]).join("، ")||"لا شيء"}`,Q_HOME_KB);
-}
-async function qSettings(env,chat,userId){
- const c=await qUserChannel(env,userId);
- if(!c)return qChannelView(env,chat,userId);
- const kb=[[{text:c.enabled?"⏸ إيقاف النشر":"▶️ تشغيل النشر",callback_data:"q:toggle"}],
- [1,3,6,12,24].map(h=>({text:`${c.interval===h?"✅ ":""}كل ${h} ساعة`,callback_data:`q:int:${h}`})),
- [{text:"✏️ عدد ساعات مخصص",callback_data:"q:int:custom"}],
- Object.keys(Q_TYPES).map(t=>({text:`${c.types[t]?"✅":"⬜"} ${Q_TYPES[t][1]}`,callback_data:`q:type:${t}`})),
- ...BACK];
- return send(env,chat,`⚙️ <b>إعدادات النشر</b>\n\nالقناة: <b>${esc(c.title||c.id)}</b>\nالحالة: ${c.enabled?"مفعّل ✅":"موقوف ⏸"}\nالفاصل: كل ${c.interval} ساعة\nلا تتكرر أي رسالة في قناتك أبداً؛ عند استنفاد نوع أتوقف عنه وأبلغك.`,kb);
-}
-async function qLink(env,msg){
- const chat=msg.chat.id,fc=msg.forward_from_chat;
- if(!fc||fc.type!=="channel")return false;
- const userId=msg.from&&msg.from.id;
- const member=await tg(env,"getChatMember",{chat_id:fc.id,user_id:userId});
- const st=member&&member.result&&member.result.status;
- if(!["creator","administrator"].includes(st))return send(env,chat,"⛔ ما قدرت أتحقق أنك مالك أو مشرف في هذه القناة، فما ربطتها. اجعل نفسك مشرفاً ثم أعد توجيه رسالة منها.",Q_HOME_KB);
- const me=await tg(env,"getMe",{});
- const botId=me&&me.result&&me.result.id;
- const bm=botId?await tg(env,"getChatMember",{chat_id:fc.id,user_id:botId}):null;
- const bst=bm&&bm.result&&bm.result.status;
- if(!["creator","administrator"].includes(bst))return send(env,chat,"⛔ البوت ليس مشرفاً في قناتك بعد. اجعله مشرفاً بصلاحية نشر الرسائل، ثم أعد توجيه رسالة من القناة.",Q_HOME_KB);
- let c=await qChannel(env,fc.id);
- if(!c)c={id:fc.id,title:fc.title||"",owner:userId,enabled:true,interval:3,types:{verse:true,motiv:true,jabr:true},last:0,rot:0,exhaustedNotified:false};
- c.title=fc.title||c.title;c.owner=userId;
- await qSaveChannel(env,c);
- return send(env,chat,`✅ ربطت قناتك <b>${esc(c.title)}</b>.\nالنشر مفعّل كل ${c.interval} ساعة (آية/تحفيز/جبر بالتناوب) ودون تكرار أبداً. عدّل من إعدادات النشر.`,Q_HOME_KB);
-}
-async function qPublishDue(env,nowMs=Date.now()){
- const out=[];
- for(const id of await qChannels(env)){
-  const c=await qChannel(env,id);if(!c||!c.enabled)continue;
-  if(nowMs-(c.last||0)<c.interval*3600*1000){out.push({id,skipped:"not-due"});continue}
-  const types=Object.keys(Q_TYPES).filter(t=>c.types[t]);
-  let sent=null;
-  for(let k=0;k<types.length;k++){
-   const type=types[(c.rot+k)%types.length];
-   const item=await qPick(env,`chan${c.id}`,type);
-   if(item){const r=await send(env,c.id,item.text);if(r&&r.ok){sent={type,id:item.id};c.rot=(c.rot+k+1)%Math.max(types.length,1)}break}
-  }
-  if(sent){c.last=nowMs;c.exhaustedNotified=false;await qSaveChannel(env,c);out.push({id,sent:sent.type})}
-  else{
-   if(!c.exhaustedNotified){c.exhaustedNotified=true;await qSaveChannel(env,c);
-    await send(env,c.owner,`🌿 استنفدت الرسائل غير المكررة لقناتك <b>${esc(c.title||c.id)}</b> في الأنواع المفعّلة، فتوقفت بدل التكرار. فعّل نوعاً آخر أو انتظر مخزوناً جديداً.`)}
-   out.push({id,skipped:"exhausted"});
-  }
- }
- return out;
-}
-export {qStock,qPick,qPublishDue,qSaveChannel,qChannel};
 
 const MINIAPP=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>سكندر العالم</title><script src="https://telegram.org/js/telegram-web-app.js"></script><style>body{font-family:system-ui;background:#0b2a4a;color:#fff;margin:0;padding:20px}h1{text-align:center}button{display:block;width:100%;margin:10px 0;padding:16px;border:0;border-radius:14px;background:#1b6ac9;color:#fff;font-size:18px}</style></head><body><h1>🌍 سكندر العالم</h1><p style="text-align:center">كل الأقسام داخل البوت نفسه</p><script>const secs=[["🩺 دليل الأطباء","doctors"],["📱 تحميل تطبيق","app"],["💱 العملات","currency"],["👛 المحافظ","wallet"],["🏪 المتجر","store"],["💼 الأعمال","business"],["📣 التسويق","marketing"],["📡 البث","broadcast"],["🏙 المدينة والطقس","city"],["🎮 الألعاب","games"],["🌿 آيات وجبر","jabr"],["🧰 أدوات","tools"]];for(const [t,k] of secs){const b=document.createElement("button");b.textContent=t;b.onclick=()=>{try{Telegram.WebApp.sendData(k)}catch(e){} Telegram.WebApp.close()};document.body.appendChild(b)}Telegram.WebApp.ready()</script></body></html>`;
 const seenUpdates=new Set();
@@ -370,7 +203,7 @@ export default{
    const desc=await tg(env,"setMyDescription",{description:"سكندر العالم 🌍 أقسام داخلية: أطباء وتطبيقات وعملات ومحافظ ومتجر وأعمال وتسويق وبث ومدينة وألعاب. ابدأ بـ /start"});
    const short=await tg(env,"setMyShortDescription",{short_description:"أقسام داخلية في بوت واحد 🌍"});
    const me=await tg(env,"getMe",{});
-   return Response.json({ok:true,bot:me.result?.username,hook:hook.ok,cmds:cmds.ok,desc:desc.ok,short:short.ok,version:VERSION,kv:!!qKv(env),cron:"hourly-check",quran_stock:{verse:qStock("verse").length,motiv:qStock("motiv").length,jabr:qStock("jabr").length}});
+   return Response.json({ok:true,bot:me.result?.username,hook:hook.ok,cmds:cmds.ok,desc:desc.ok,short:short.ok,version:VERSION});
   }
   if(url.pathname==="/miniapp")return new Response(MINIAPP,{headers:{"Content-Type":"text/html; charset=utf-8"}});
   if(url.pathname!=="/webhook"||req.method!=="POST")return new Response("سكندر العالم يعمل 🌍");
@@ -387,9 +220,5 @@ export default{
    if(chat)await send(env,chat,"حدثت مشكلة مؤقتة، جرّب مرة أخرى.",HOME).catch(()=>{})}})();
   if(ctx&&ctx.waitUntil)ctx.waitUntil(work);else await work;
   return new Response("ok");
- },
- async scheduled(event,env,ctx){
-  const work=qPublishDue(env,event&&event.scheduledTime?event.scheduledTime:Date.now());
-  if(ctx&&ctx.waitUntil)ctx.waitUntil(work);else await work;
  }
 };
