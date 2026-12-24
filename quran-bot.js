@@ -1,6 +1,6 @@
 // بوت نشر الآيات والتحفيز والجبر — بوت مستقل يصنع منشوراته بنفسه من مخزونه الأصلي
 // لا يعيد توجيه محتوى من أي قناة. إعادة توجيه رسالة من قناة المستخدم للتعريف بالقناة فقط عند الربط.
-const VERSION="quran-poster-4";
+const VERSION="quran-poster-5";
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 async function tg(env,method,body){const r=await fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/${method}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});return r.json().catch(()=>({ok:false}))}
 async function send(env,chat_id,text,keyboard){
@@ -97,7 +97,7 @@ async function qSaveUser(env,u){await qPut(env,`quran:user:${u.id}`,u);const ids
 async function qRegisterUser(env,userId,chatId){
  if(!userId||!chatId)return null;
  let u=await qUser(env,userId);
- if(!u)u={id:userId,chat:chatId,enabled:true,last:Date.now(),rot:0,joined:Date.now()};
+ if(!u)u={id:userId,chat:chatId,enabled:true,last:0,rot:0,joined:Date.now(),firstDone:false};
  u.chat=chatId;await qSaveUser(env,u);return u;
 }
 async function qChannels(env){return qGet(env,"quran:channels",[])}
@@ -154,11 +154,12 @@ async function qPublishDue(env,nowMs=Date.now()){
  const out=[];
  for(const uid of await qUsers(env)){
   const u=await qUser(env,uid);if(!u||!u.enabled)continue;
-  if(nowMs-(u.last||0)<3*3600*1000){out.push({user:uid,skipped:"not-due"});continue}
+  const firstDue=!u.firstDone&&!u.rot&&u.joined&&nowMs-u.joined>=2*3600*1000;
+  if(u.last&&!firstDue&&nowMs-u.last<3*3600*1000){out.push({user:uid,skipped:"not-due"});continue}
   const types=Object.keys(Q_TYPES),type=types[(u.rot||0)%types.length];
   const item=await qPick(env,`user${u.id}`,type);
   const r=item?await send(env,u.chat,item.text):null;
-  if(r&&r.ok){u.last=nowMs;u.rot=((u.rot||0)+1)%types.length;await qSaveUser(env,u);out.push({user:uid,sent:type})}
+  if(r&&r.ok){u.last=nowMs;u.firstDone=true;u.rot=((u.rot||0)+1)%types.length;await qSaveUser(env,u);out.push({user:uid,sent:type})}
   else out.push({user:uid,skipped:"send-failed"});
  }
  for(const id of await qChannels(env)){
