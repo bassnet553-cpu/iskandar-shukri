@@ -7,3 +7,7 @@ workers_dev = true
 binding = "AI"
 
 # multi-provider free models v1
+
+[[kv_namespaces]]
+binding = "STATS_KV"
+id = "c362c57b13c647e0a9d1ce06ac18fbc9"

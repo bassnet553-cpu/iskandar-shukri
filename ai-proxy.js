@@ -129,11 +129,44 @@ export default {
     const origin = request.headers.get("Origin") || "";
     const cors = {
       "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[2],
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, X-Stats-Key",
     };
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
     const reqUrl = new URL(request.url);
+    // عدّاد زيارات: أعداد فقط في KV، بلا IP ولا أسماء ولا تتبع
+    if (reqUrl.pathname === "/visit" && request.method === "POST") {
+      try {
+        if (env.STATS_KV) {
+          let first = false;
+          try { first = !!(await request.json()).first; } catch {}
+          const day = new Date().toISOString().slice(0, 10);
+          const inc = async (k, by) => { const v = parseInt((await env.STATS_KV.get(k)) || "0", 10) || 0; await env.STATS_KV.put(k, String(v + by)); };
+          await inc("stats:total", 1);
+          await inc("stats:visits:" + day, 1);
+          if (first) await inc("stats:unique:" + day, 1);
+        }
+      } catch {}
+      return json({ ok: true }, 200, cors);
+    }
+    // إحصاء المالك وحده بمفتاح سري في أسرار Cloudflare (STATS_KEY)، لا يظهر للعامة
+    if (reqUrl.pathname === "/stats") {
+      const key = request.headers.get("X-Stats-Key") || "";
+      if (!env.STATS_KEY || key !== env.STATS_KEY) return json({ error: "غير متاح" }, 403, cors);
+      if (!env.STATS_KV) return json({ error: "غير مفعّل" }, 503, cors);
+      const total = parseInt((await env.STATS_KV.get("stats:total")) || "0", 10) || 0;
+      const days = {};
+      const list = await env.STATS_KV.list({ prefix: "stats:visits:" });
+      for (const k of list.keys) {
+        const day = k.name.slice("stats:visits:".length);
+        days[day] = {
+          visits: parseInt((await env.STATS_KV.get(k.name)) || "0", 10) || 0,
+          unique: parseInt((await env.STATS_KV.get("stats:unique:" + day)) || "0", 10) || 0,
+        };
+      }
+      const todayKey = new Date().toISOString().slice(0, 10);
+      return json({ total, today: days[todayKey] || { visits: 0, unique: 0 }, days }, 200, cors);
+    }
     if (reqUrl.pathname === "/image") {
       const topic = String(reqUrl.searchParams.get("topic") || "").slice(0, 180);
       if (!topic || !env.AI) return json({ error: "لا صورة" }, 400, cors);
@@ -165,7 +198,7 @@ export default {
         return new Response(bin, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=86400", ...cors } });
       } catch { return json({ error: "تعذر توليد الصورة الآن" }, 502, cors); }
     }
-    if (request.method !== "POST") return json({ ok: true, service: "iskandar-ai", providers: ["gemini", "openrouter", "cloudflare-ai", "groq", "cerebras", "sambanova", "nvidia", "mistral", "cohere", "huggingface","pollinations"], mode: "parallel-race" }, 200, cors);
+    if (request.method !== "POST") return json({ ok: true }, 200, cors);
     let body;
     try { body = await request.json(); } catch { return json({ error: "طلب غير صالح" }, 400, cors); }
     const prompt = String(body.prompt || "").slice(0, MAX_CHARS);
@@ -191,16 +224,16 @@ export default {
     // سباق متوازٍ: أول نموذج يرد رداً صالحاً يكفي، فلا توقف المنصة على نموذج بطيء
     try {
       const winner = await Promise.any(providers.map(([name, fn]) => timed(name, fn, 35000)));
-      return json(winner, 200, cors);
+      return json({ text: winner.text }, 200, cors);
     } catch {}
     // محاولة أخيرة متسلسلة بمهلة أطول
     for (const [name, fn] of providers) {
       try {
         const winner = await timed(name, fn, 60000);
-        return json(winner, 200, cors);
+        return json({ text: winner.text }, 200, cors);
       } catch {}
     }
-    return json({ error: "تعذر الرد من النماذج الآن، حاول بعد قليل" }, 502, cors);
+    return json({ error: "تعذر الرد الآن، حاول بعد قليل" }, 502, cors);
   },
 };
 
