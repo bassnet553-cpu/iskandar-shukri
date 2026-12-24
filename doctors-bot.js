@@ -57,7 +57,7 @@ async function search(env,id,q,markup=menu(),page=0){const EXTRA=await extraDoct
  const text=`<b>${esc(titleFor(q))}</b> — دليل الأطباء الخيري (${all.length} نتيجة، أعرض ${page*5+1}-${page*5+hits.length})\n\n`+hits.map(fmtDoc).join("\n\n")+`\n\n<blockquote>📌 المصدر: قناة منصة أطباء اليمن @yemdoct. الأرقام قد تتغير، اتصل قبل الذهاب. رابط تلجرام يعمل إن كان الرقم مربوطاً بحساب.</blockquote>\n\n<blockquote>${UPDATE_NOTE}</blockquote>`;
  const payload={chat_id:id,text,parse_mode:"HTML",reply_markup:docButtons(hits,combined),disable_web_page_preview:true};let r=await tg(env,"sendMessage",payload);if(!r.ok){payload.text=text.replace(/<a href="tel:[^"]*">([^<]*)<\/a>/g,"$1");r=await tg(env,"sendMessage",payload)}if(!r.ok){delete payload.parse_mode;payload.text=payload.text.replace(/<[^>]+>/g,"");r=await tg(env,"sendMessage",payload)}return r}
 
-// --- إضافة سهلة: كشف الرقم في البحث العام + مراجعة أدمن (doctors-charity-15) ---
+// --- إضافة سهلة: كشف الرقم في البحث العام + مراجعة أدمن (doctors-charity-16) ---
 const cleanNameOf=t=>norm(String(t||"").split("|")[0].split("\n")[0]).replace(/[^؀-ۿa-zA-Z ]/g," ").replace(/\b(د|دكتور|دكتوره|الدكتور|الدكتوره)\b/g," ").replace(/\s+/g," ").trim();
 const MED_RE=/باطن|قلب|عظام|اسنان|عيون|اطفال|نساء|توليد|جراح|جلد|مسالك|كلى|كبد|سكري|دم|اعصاب|مخ|انف|اذن|حنجره|نفسي|اورام|غدد|روماتيزم|مفاصل|صدر|تخدير|اشعه|مختبر|صيدل|علاج طبيعي|تغذيه|عقم|ذكوره|بروستات|قنوات|تقويم|زراعه اسنان/;
 const JUNK_RE=/مقوت|قات|مقوتي|شيشه|معسل|دخان|سجاير|خمور|حشيش|مخدر|سحر|شعوذه|حجاب|رقية شرعية بمقابل|اعالجك انا واخوتي|نعالج كل|علاج كل الامراض|يشفي كل|مضمون 100|بدون طبيب/;
@@ -88,43 +88,74 @@ async function fetchTextSafe(url){
  try{const u=new URL(url);if(u.protocol!=="https:")return"";
   const h=u.hostname.toLowerCase();
   if(h==="localhost"||h.endsWith(".local")||/^\d+\.\d+\.\d+\.\d+$/.test(h)||h.includes(":"))return"";
-  const r=await fetch(u.href,{headers:{"User-Agent":"Mozilla/5.0 (compatible; IskandarDoctorsBot/15)"},signal:AbortSignal.timeout(8000)});
+  const r=await fetch(u.href,{headers:{"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36","Accept-Language":"ar,en;q=0.8"},signal:AbortSignal.timeout(8000)});
   if(!r.ok)return"";return (await r.text()).slice(0,300000);
  }catch{return""}
 }
-const KASHF_MED=/دكتور|الدكتور|دكتوره|الدكتوره|طبيب|عياده|مستشفى|مستشفي|مركز طبي|مجمع طبي|\bdr\.?\b|doctor|clinic|hospital/i;
-function kashfCount(html,line){
- // عدّ النتائج المستقلة في صفحة بحث عام: كل نتيجة تذكر الرقم مع سياق طبي أو اسم الطبيب.
- const phone=phonesOf(line).find(x=>x.mobile);if(!phone)return 0;
- const local=phone.intl.slice(3),tokens=cleanNameOf(line).split(/\s+/).filter(w=>w.length>2);
- const blocks=String(html||"").split(/result__body|result results_links/).slice(1);
- const seen=new Set();let count=0;
- for(const b of blocks){
-  const text=norm(b.replace(/<[^>]+>/g," ").replace(/&[a-z#0-9]+;/gi," "));
-  const digits=text.replace(/\D/g,"");
-  if(!digits.includes(local)&&!digits.includes(phone.intl))continue;
-  const nameHit=tokens.filter(w=>text.includes(w)).length;
-  if(!KASHF_MED.test(text)&&nameHit<Math.min(2,tokens.length))continue;
-  const href=(b.match(/uddg=([^&"]+)/)||b.match(/href="([^"]+)"/)||[])[1]||text.slice(0,80);
-  let key;try{key=new URL(decodeURIComponent(href)).hostname+text.slice(0,60)}catch{key=String(href).slice(0,120)}
-  if(seen.has(key))continue;seen.add(key);count++;
+const KASHF_MED=/دكتور|الدكتور|دكتوره|الدكتوره|طبيب|عياده|مستشفى|مستشفي|مركز طبي|مجمع طبي|تخصص|استشاري|اخصائي|جراحه|باطنيه|\bdr\.?\b|doctor|clinic|hospital|yemdoct|famousdoctors/i;
+function kashfText(html){return norm(toEn(String(html||"").replace(/<script[\s\S]*?<\/script>/gi," ").replace(/<style[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/&[a-z#0-9]+;/gi," ")))}
+function hasExactPhone(text,local){
+ // الرقم نفسه كاملاً بصيغه: 7xxxxxxxx أو +967/00967 أو بمسافات/شرطات، لا أرقام ملتصقة عشوائياً.
+ for(const m of String(text||"").matchAll(/(?<!\d)(?:\+?967[\s\-]?|00967[\s\-]?)?(7(?:[\s\-]?\d){8})(?!\d)/g)){
+  if(m[1].replace(/\D/g,"")===local)return true;
  }
- return count;
+ return false;
+}
+function kashfBlocks(html,engine){
+ const h=String(html||"");
+ if(engine==="brave")return h.split(/<div class="snippet [^"]*" data-pos=/).slice(1);
+ if(engine==="bing")return h.split(/<li class="b_algo"/).slice(1);
+ return h.split(/result__body|result results_links/).slice(1); // duckduckgo
+}
+function kashfScan(html,engine,line,seen){
+ // يرجع {total,strong}: نتائج مستقلة تذكر الرقم بالضبط مع سياق طبي، وstrong منها ما ذكر اسم الطبيب أيضاً.
+ const phone=phonesOf(line).find(x=>x.mobile);if(!phone)return{total:0,strong:0};
+ const local=phone.intl.slice(3),tokens=cleanNameOf(line).split(/\s+/).filter(w=>w.length>2);
+ const need=Math.min(2,tokens.length);let total=0,strong=0;
+ for(const b of kashfBlocks(html,engine)){
+  const text=kashfText(b);
+  if(!hasExactPhone(text,local))continue;
+  const nameHit=tokens.filter(w=>text.includes(w)).length;
+  const med=KASHF_MED.test(text);
+  if(!med&&nameHit<need)continue;
+  const cite=(b.match(/<cite[^>]*>([\s\S]*?)<\/cite>/i)||[])[1]||"";
+  const href=(b.match(/uddg=([^&"]+)/)||b.match(/href="(https?:\/\/[^"]+)"/)||[])[1]||"";
+  let key=kashfText(cite).replace(/\s+/g,"")||String(href).slice(0,120)||text.slice(0,80);
+  try{key=decodeURIComponent(key)}catch{}
+  if(seen.has(key))continue;seen.add(key);total++;
+  const COMMON=/^(محمد|احمد|علي|حسن|حسين|خالد|سالم|عبدالله|عبد|ابراهيم|يوسف|عمر|طارق|سامي|نبيل|فؤاد|رشيد|وليد|ماجد|هاني|كريم|سعيد|ناصر|منصور|صالح|عادل|جمال|كمال|اشرف|ايمن|تامر|حاتم|رامي|زياد|فادي|ماهر|ريم|ساميه|هبه|منى|رنا|دينا|ساره|نور|امل|ريم)$/;
+  const distinctive=tokens.filter(w=>w.length>=4&&!COMMON.test(w)&&text.includes(w)).length;
+  if((nameHit>=need||(med&&distinctive>=1))&&(med||need>0))strong++;
+ }
+ return{total,strong};
 }
 async function verifyOnWeb(line){
- // «كشف» الرقم: بحث عام مشروع فقط عن الرقم بصيغه وعن الاسم+الرقم، وعدّ الأسماء/النتائج الطبية المستقلة.
+ // «كشف» الرقم في بحث عام مشروع. DuckDuckGo صار يرد بصفحة تحدّي للبوتات (202) من بيئة Worker فلا نتائج منه أبداً،
+ // فالأساس Brave (يعمل ويجد أطباء اليمن) وBing/DDG احتياط إن ردّا بنتائج حقيقية.
+ // اختبار حي 2026-12-25: أطباء حقيقيون من الدليل وجد الكشف لهم 1-2 نتيجة مستقلة فقط، فحد «أكثر من خمسة» مستحيل عملياً.
+ // العتبة: نتيجة واحدة تجمع الاسم+الرقم+سياقاً طبياً، أو نتيجتان طبيتان مستقلتان تذكران الرقم بالضبط.
  const phone=phonesOf(line).find(x=>x.mobile);const name=cleanNameOf(line);
- if(!phone)return{verified:false,count:0};
+ if(!phone)return{verified:false,count:0,strong:0};
  const local=phone.intl.slice(3);
- const queries=[`"${local}" دكتور OR طبيب OR عيادة`,`"${phone.intl}"`,`"${name}" "${local}"`];
- let best=0;
- for(const q0 of queries){
-  const html=await fetchTextSafe("https://html.duckduckgo.com/html/?q="+encodeURIComponent(q0));
-  if(html)best=Math.max(best,kashfCount(html,line));
-  if(best>5)break;
+ const proof=proofUrlOf(line);
+ if(proof){
+  const html=await fetchTextSafe(proof);
+  if(html&&pageMatches(html,line))return{verified:true,count:1,strong:1,how:"رابط الإثبات أكّد الاسم والرقم معاً"};
  }
- if(best>5)return{verified:true,count:best,how:`الكشف أكّد الرقم: وجدت ${best} أسماء/نتائج طبية مستقلة تذكر هذا الرقم باسم دكتور/طبيب/عيادة`};
- return{verified:false,count:best};
+ const queries=[`"${local}" دكتور OR طبيب OR عيادة`,`"${name}" "${local}"`,`"${name}" دكتور`,`"${local}"`];
+ const jobs=[];
+ for(const q0 of queries){
+  jobs.push(fetchTextSafe("https://search.brave.com/search?q="+encodeURIComponent(q0)).then(html=>["brave",html]));
+ }
+ jobs.push(fetchTextSafe("https://www.bing.com/search?q="+encodeURIComponent(queries[1])).then(html=>["bing",html]));
+ jobs.push(fetchTextSafe("https://html.duckduckgo.com/html/?q="+encodeURIComponent(queries[0])).then(html=>["ddg",html]));
+ const seen=new Set();let total=0,strong=0;
+ for(const [engine,html] of await Promise.all(jobs)){
+  if(!html||/bots use DuckDuckGo|complete the following challenge/i.test(html))continue;
+  const r=kashfScan(html,engine,line,seen);total+=r.total;strong+=r.strong;
+ }
+ if(strong>=1||total>=2)return{verified:true,count:total,strong,how:strong>=1?`الكشف أكّد الرقم: وجدت ${total} نتيجة تذكر الرقم بالضبط، منها ${strong} باسم الطبيب نفسه مع سياق طبي`:`الكشف أكّد الرقم: وجدت ${total} نتيجتين طبيتين مستقلتين تذكران الرقم بالضبط`};
+ return{verified:false,count:total,strong};
 }
 async function notifyAdmins(env,text,markup){
  const ids=new Set();const ownerId=await env.DOCTORS_KV.get("owner_id").catch(()=>null);
@@ -169,13 +200,13 @@ export default {async fetch(req,env){const url=new URL(req.url);
  if(url.pathname==="/setup"){const hook=await tg(env,"setWebhook",{url:url.origin+"/webhook",allowed_updates:["message","callback_query"]});
   const cmds=await tg(env,"setMyCommands",{commands:[{command:"start",description:"دليل الأطباء الخيري"},{command:"search",description:"ابحث عن طبيب"}]});
   const desc=await tg(env,"setMyDescription",{description:"🩺 دليل خيري لأرقام الأطباء والعيادات في اليمن: ابحث بالتخصص أو المنطقة أو الاسم."});
-  const me=await tg(env,"getMe",{});return Response.json({ok:!!hook.ok,bot:me.result?.username,hook:!!hook.ok,cmds:!!cmds.ok,desc:!!desc.ok,version:"doctors-charity-15",doctors:DOCTORS.length,owner_configured:!!env.OWNER_USERNAME})}
+  const me=await tg(env,"getMe",{});return Response.json({ok:!!hook.ok,bot:me.result?.username,hook:!!hook.ok,cmds:!!cmds.ok,desc:!!desc.ok,version:"doctors-charity-16",doctors:DOCTORS.length,owner_configured:!!env.OWNER_USERNAME})}
  if(req.method!=="POST")return new Response("🩺 دليل الأطباء الخيري يعمل");
  const u=await req.json().catch(()=>({})); if(u.update_id){if(SEEN.has(u.update_id))return new Response("ok");SEEN.add(u.update_id);if(SEEN.size>500)SEEN.delete(SEEN.values().next().value);const seen=await env.DOCTORS_KV.get("u"+u.update_id).catch(()=>null); if(seen)return new Response("ok"); await env.DOCTORS_KV.put("u"+u.update_id,"1",{expirationTtl:3600}).catch(()=>{})}
  if(u.callback_query){const cb=u.callback_query,id=cb.message.chat.id,r=await role(env,cb.from);await tg(env,"answerCallbackQuery",{callback_query_id:cb.id});
   if(cb.data==="search")return tg(env,"sendMessage",{chat_id:id,text:"🩺 اكتب اسم الطبيب أو التخصص أو المنطقة، مثل: أسنان ذمار:",reply_markup:{force_reply:true}});
   if(cb.data==="regions")return send(env,id,"📍 اختر المنطقة:",{inline_keyboard:[...Array.from({length:Math.ceil(REGIONS.length/3)},(_,i)=>REGIONS.slice(i*3,i*3+3).map(x=>btn(x,"doc:"+x))),[btn("🏠 القائمة","home")]]});
-  if(cb.data==="adddoc")return tg(env,"sendMessage",{chat_id:id,text:"➕ أضف رقم طبيب بسهولة:\n١) اكتب اسم الطبيب ورقمه وموقعه أو عيادته، والتخصص إن عرفته.\nمثال: د. أحمد محمد | أسنان | ذمار، شارع صنعاء | 7xxxxxxxx\n٢) اضغط إرسال، والبوت يعمل كشفاً للرقم في النت بنفسه.\nإذا وجد أكثر من خمسة أسماء طبية تذكر الرقم يعتمده وينشره فوراً، وإذا ما تأكد يروح لمراجعة الأدمن.\nصورة البطاقة أو لافتة العيادة اختيارية، بس تسرّع الاعتماد إن أرسلتها مع البيانات.",reply_markup:{force_reply:true}});
+  if(cb.data==="adddoc")return tg(env,"sendMessage",{chat_id:id,text:"➕ أضف رقم طبيب بسهولة:\n١) اكتب اسم الطبيب ورقمه وموقعه أو عيادته، والتخصص إن عرفته.\nمثال: د. أحمد محمد | أسنان | ذمار، شارع صنعاء | 7xxxxxxxx\n٢) اضغط إرسال، والبوت يعمل كشفاً للرقم في النت بنفسه.\nإذا وجد اسم الطبيب ورقمه معاً في نتيجة طبية، أو نتيجتين طبيتين تذكران الرقم، يعتمده وينشره فوراً، وإذا ما تأكد يروح لمراجعة الأدمن.\nصورة البطاقة أو لافتة العيادة اختيارية، بس تسرّع الاعتماد إن أرسلتها مع البيانات.",reply_markup:{force_reply:true}});
   if(cb.data==="admin"){if(!r.isAdmin)return send(env,id,"🛠 ذا الخيار للأدمنية بس.",menu(r));return tg(env,"sendMessage",{chat_id:id,text:"🛠 إضافة أطباء (أدمن): الصق قائمة أطباء، كل طبيب في سطر: الاسم | التخصص | المنطقة والعنوان | الرقم",reply_markup:{force_reply:true}})}
   if(cb.data==="promote"){if(!r.isOwner)return send(env,id,"👑 رفع الأدمن للمالك بس.",menu(r));return tg(env,"sendMessage",{chat_id:id,text:"👑 رفع أدمن: اكتب يوزر الشخص مثل @username",reply_markup:{force_reply:true}})}
   if(cb.data==="admins"){if(!r.isOwner)return send(env,id,"👑 ذا الخيار للمالك بس.",menu(r));const list=r.admins.length?r.admins.map(a=>"• @"+a.username).join("\n"):"ما في أدمنية بعد.";return send(env,id,"👥 الأدمنية:\n"+list+"\n\nلرفع أدمن اضغط «👑 رفع أدمن» واكتب يوزره.\nلتنزيل أدمن اكتب: /demote @username",menu(r))}
@@ -259,7 +290,7 @@ export default {async fetch(req,env){const url=new URL(req.url);
     if(ver.verified){extra.unshift(clean);pool.unshift(clean);published++;notes.push("✅ "+ver.how)}
     else{
      const q={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),text:clean,proof:photoId?{type:"photo",file_id:photoId}:{type:proofUrlOf(raw)?"url":"none",url:proofUrlOf(raw)},by:r.name?"@"+r.name:String(r.id||""),chat_id:id,at:new Date().toISOString()};
-     pending.unshift(q);queued++;
+     pending.unshift(q);queued++;notes.push(`🔎 نتيجة الكشف: وجدت ${ver.count} نتيجة طبية تذكر الرقم بالضبط${ver.strong?`، منها ${ver.strong} باسم الطبيب`:"، ولا واحدة جمعت الاسم والرقم معاً"}، وهذا ما كفى للنشر الفوري (نحتاج الاسم والرقم معاً في نتيجة طبية، أو نتيجتين طبيتين للرقم).`);
      await notifyAdmins(env,`📥 طلب إضافة طبيب جديد قيد المراجعة\n${clean}\nالإثبات: ${q.proof.type==="photo"?"صورة بطاقة/لافتة":q.proof.url||"بدون إثبات"}\nمن: ${q.by}`,pendingButtons(q.id));
     }
    }
@@ -267,7 +298,7 @@ export default {async fetch(req,env){const url=new URL(req.url);
    if(queued)await savePending(env,pending).catch(()=>{});
    const out=[];
    if(published)out.push(`✅ تم اعتماد الرقم ونشره في الدليل، شكراً لك 🤲`,...notes);
-   if(queued)out.push("🙏 شكراً لك، وصل طلبك وهو الآن قيد مراجعة الأدمن. عملنا كشفاً للرقم في النت وما تأكد بما يكفي للنشر الفوري، فعذراً على التأخير. إذا معك صورة بطاقة الطبيب أو لافتة العيادة أرسلها مع البيانات وبتسرّع الاعتماد.");
+   if(queued)out.push("🙏 شكراً لك، وصل طلبك وهو الآن قيد مراجعة الأدمن، فعذراً على التأخير. إذا معك صورة بطاقة الطبيب أو لافتة العيادة أرسلها مع البيانات وبتسرّع الاعتماد.",...notes.filter(n=>n.startsWith("🔎")));
    if(rejected)out.push("🙏 عذراً، ما قدرنا نضيف هذا الطلب. الدليل للأطباء والعيادات الحقيقية فقط. إذا الطبيب حقيقي اكتب ببساطة: اسمه | تخصصه إن عرفته | موقعه أو عيادته | رقمه، وبنعمل كشفاً للرقم ونراجعه بكل سرور.");
    if(dupCount)out.push("🙏 شكراً لتعبك، الرقم موجود مسبقاً بنفس الاسم، فما كررت الإضافة.");
    await send(env,id,out.join("\n\n")||"⚠️ ما وصلني طلب واضح، اكتب ببساطة: اسم الطبيب | التخصص إن عرفته | الموقع أو العيادة | الرقم",menu(r));
