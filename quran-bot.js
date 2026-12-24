@@ -1,6 +1,6 @@
 // بوت نشر الآيات والتحفيز والجبر — بوت مستقل يصنع منشوراته بنفسه من مخزونه الأصلي
 // لا يعيد توجيه محتوى من أي قناة. إعادة توجيه رسالة من قناة المستخدم للتعريف بالقناة فقط عند الربط.
-const VERSION="quran-poster-2";
+const VERSION="quran-poster-3";
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 async function tg(env,method,body){const r=await fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/${method}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});return r.json().catch(()=>({ok:false}))}
 async function send(env,chat_id,text,keyboard){
@@ -55,6 +55,8 @@ const MOTIV_OPEN=["ابدأ بخطوة صغيرة اليوم","لا تنتظر �
 const MOTIV_CORE=["وركّز على ما تستطيع فعله الآن لا على ما فات","فالتقدم البطيء تقدم ما دمت لا تقف","واستعن بالله ثم خذ بالأسباب","فالأبواب تفتح لمن يطرقها بصبر","ولا تقارن بدايتك بمواسم حصاد غيرك","واجعل لك ورداً من الذكر يثبت قلبك","فرب خطوة خفية غيّرت العمر كله","وتذكّر أن الله يرى سعيك ولو لم يره الناس","واكتب هدفك واعمل له كل يوم قليلاً","فالعادة الصغيرة تصنع أثراً كبيراً","ولا تدع كلام المحبطين يسرق همتك","واختم يومك بشكر الله على ما أتممت"];
 const JABR_OPEN=["يا صاحب القلب المتعب","لمن ضاق صدره اليوم","رسالة لقلبك قبل عينك","لا تحزن وربك قريب","مهما طال الليل","جبر الله قلبك","طمئن قلبك قليلاً","لمن ينتظر فرجاً","أنت لست وحدك","صبرك لم يضع","دمعتك عند الله غالية","سيأتيك العوض أجمل مما تتوقع"];
 const JABR_CORE=["فالله يعلم ما في صدرك وسيجبرك جبراً يليق بكرمه","فما أغلق باب إلا وفتح الله أبواباً أرحم","واستودع الله همّك فهو أرحم بك من نفسك","فالفرج قد يكون أقرب مما تظن","واذكر الله يطمئن قلبك وتهون عليك الدنيا","فربك لا ينسى عبداً رفع يديه بصدق","وما كسرك اليوم قد يكون بداية قوتك غداً","فاصبر صبراً جميلاً وانتظر لطف الله","فالله مع الصابرين وهو نعم المولى ونعم النصير","وسيعوضك الله عن كل ألم رضاً وسكينة","فلا تيأس من روح الله ورحمته واسعة","واجعل دعاءك سلاحك وثقتك بالله زادك"];
+const SALAWAT_OPEN=["صلّوا على من أنار الكون ﷺ","صلّوا على من سيتباهى بنا يوم القيامة ﷺ","صلّوا على خير من وطئ الثرى ﷺ","صلّوا على نبي الرحمة والهدى ﷺ","صلّوا على من أخرجنا من الظلمات إلى النور ﷺ","صلّوا على الشفيع المشفّع ﷺ","صلّوا على صاحب الخلق العظيم ﷺ","صلّوا على من بكى شوقاً لرؤيتنا ﷺ","صلّوا على سيد الأولين والآخرين ﷺ","صلّوا على من علّمنا الحب والرحمة ﷺ","صلّوا على إمام المرسلين ﷺ","صلّوا على من جعله الله رحمة للعالمين ﷺ"];
+const SALAWAT_CORE=["اللهم صلِّ وسلّم وبارك عليه وعلى آله وصحبه أجمعين","فمن صلّى عليه صلاة صلّى الله عليه بها عشراً","واجعلها نوراً لقلبك وسبباً لقربك منه يوم القيامة","اللهم ارزقنا شفاعته ومرافقته في الفردوس الأعلى","وعطّروا ألسنتكم بالصلاة والسلام عليه","اللهم اجمعنا به في جنات النعيم","فالصلاة عليه حياة للقلوب وطمأنينة للأرواح","اللهم صلِّ عليه عدد ما ذكره الذاكرون وغفل عن ذكره الغافلون","واجعل لنا بها فرجاً وشفاءً وجبراً","اللهم اسقنا من حوضه شربة لا نظمأ بعدها أبداً","فأكثروا من الصلاة عليه في كل حين","اللهم صلِّ وسلّم عليه في الأولين والآخرين"];
 const Q_TEMPLATES=[
  (e,t,b)=>`${e} <b>${t}</b>\n\n<blockquote>${b}</blockquote>`,
  (e,t,b)=>`${e} <b>${t}</b>\n\n${b}\n\n🌿 شاركها لعلها تجبر قلباً.`,
@@ -62,12 +64,13 @@ const Q_TEMPLATES=[
  (e,t,b)=>`${e} <b>${t}</b>\n➖➖➖\n${b}`,
  (e,t,b)=>`🌙 ${e} <b>${t}</b>\n\n${b}\n\n🤲 اللهم اجعلها نوراً لقلوبنا.`,
  (e,t,b)=>`${e} <b>${t}</b>\n\n<blockquote>${b}</blockquote>\n\n💚 تذكير لطيف لليوم.`];
-const Q_TYPES={verse:["📖","آية"],motiv:["🔥","تحفيز"],jabr:["💚","جبر خاطر"]};
+const Q_TYPES={verse:["📖","آية"],motiv:["🔥","تحفيز"],jabr:["💚","جبر خاطر"],salawat:["🤍","صلاة على النبي"]};
 function qStock(type){
  const out=[];
  if(type==="verse")VERSES.forEach((v,i)=>Q_TEMPLATES.forEach((t,j)=>out.push({id:`v${i}-${j}`,text:t("📖","آية من القرآن",`﴿${v[0]}﴾\n— سورة ${v[1]}، الآية ${v[2]}`)})));
  if(type==="motiv")MOTIV_OPEN.forEach((a,i)=>MOTIV_CORE.forEach((b,j)=>{const k=(i*MOTIV_CORE.length+j)%Q_TEMPLATES.length;out.push({id:`m${i}-${j}`,text:Q_TEMPLATES[k]("🔥","تحفيز",`${a}، ${b}.`)})}));
  if(type==="jabr")JABR_OPEN.forEach((a,i)=>JABR_CORE.forEach((b,j)=>{const k=(i*JABR_CORE.length+j)%Q_TEMPLATES.length;out.push({id:`j${i}-${j}`,text:Q_TEMPLATES[k]("💚","جبر خاطر",`${a}، ${b}.`)})}));
+ if(type==="salawat")SALAWAT_OPEN.forEach((a,i)=>SALAWAT_CORE.forEach((b,j)=>{const k=(i*SALAWAT_CORE.length+j)%Q_TEMPLATES.length;out.push({id:`s${i}-${j}`,text:Q_TEMPLATES[k]("🤍","صلاة على النبي ﷺ",`${a}، ${b}.`)})}));
  return out;
 }
 const qMem=new Map();
@@ -100,11 +103,12 @@ async function qRegisterUser(env,userId,chatId){
 async function qChannels(env){return qGet(env,"quran:channels",[])}
 async function qChannel(env,id){return qGet(env,`quran:channel:${id}`,null)}
 async function qSaveChannel(env,c){await qPut(env,`quran:channel:${c.id}`,c);const ids=await qChannels(env);if(!ids.includes(c.id)){ids.push(c.id);await qPut(env,"quran:channels",ids)}}
-async function qUserChannel(env,userId){for(const id of await qChannels(env)){const c=await qChannel(env,id);if(c&&c.owner===userId)return c}return null}
+async function qUserChannel(env,userId){for(const id of await qChannels(env)){const c=await qChannel(env,id);if(c&&c.owner===userId){if(c.types&&c.types.salawat===undefined){c.types.salawat=true;await qSaveChannel(env,c)}return c}}return null}
 const Q_HOME_KB=[[{text:"📖 آية الآن",callback_data:"q:now:verse"},{text:"🔥 تحفيز الآن",callback_data:"q:now:motiv"}],
-[{text:"💚 جبر الآن",callback_data:"q:now:jabr"},{text:"📢 قناتي",callback_data:"q:channel"}],
-[{text:"⚙️ إعدادات النشر",callback_data:"q:settings"},{text:"❓ مساعدة",callback_data:"q:help"}],...BACK];
-async function qHome(env,chat){modes.set(chat,"quran");return send(env,chat,"🌿 <b>نشر الآيات والجبر</b>\n\nآيات بمرجعها وتحفيز وجبر خاطر بنصوص أصلية. أرسل لك منشوراً جديداً تلقائياً كل 3 ساعات هنا دون قناة ودون توقف، وتتجدد المنشورات عندك. ربط قناة اختياري.",Q_HOME_KB)}
+[{text:"💚 جبر الآن",callback_data:"q:now:jabr"},{text:"🤍 صلاة على النبي الآن",callback_data:"q:now:salawat"}],
+[{text:"📢 قناتي",callback_data:"q:channel"},{text:"⚙️ إعدادات النشر",callback_data:"q:settings"}],
+[{text:"❓ مساعدة",callback_data:"q:help"}],...BACK];
+async function qHome(env,chat){modes.set(chat,"quran");return send(env,chat,"🌿 <b>نشر الآيات والجبر</b>\n\nآيات بمرجعها وتحفيز وجبر خاطر وصلاة على النبي ﷺ بنصوص أصلية. أرسل لك منشوراً جديداً تلقائياً كل 3 ساعات هنا دون قناة ودون توقف، وتتجدد المنشورات عندك. ربط قناة اختياري.",Q_HOME_KB)}
 async function qNow(env,chat,type){
  const item=await qPick(env,`chat${chat}`,type);
  if(!item)return send(env,chat,"🌿 جرّب مرة أخرى بعد قليل.",Q_HOME_KB);
@@ -126,7 +130,7 @@ async function qSettings(env,chat,userId){
   Object.keys(Q_TYPES).map(t=>({text:`${c.types[t]?"✅":"⬜"} ${Q_TYPES[t][1]}`,callback_data:`q:type:${t}`})));
  }
  kb.push(...BACK);
- return send(env,chat,`⚙️ <b>إعدادات النشر</b>\n\nرسائلك هنا: ${u.enabled?"مفعّلة ✅ منشور جديد كل 3 ساعات (آية/تحفيز/جبر بالتناوب) دون توقف":"موقوفة ⏸"}\nلا تحتاج قناة، والمنشورات تتجدد عند نفاد أي نوع بدل التكرار أو التوقف.${c?`\n\nالقناة الاختيارية: <b>${esc(c.title||c.id)}</b> — ${c.enabled?"مفعّلة":"موقوفة"} كل ${c.interval} ساعة.`:""}`,kb);
+ return send(env,chat,`⚙️ <b>إعدادات النشر</b>\n\nرسائلك هنا: ${u.enabled?"مفعّلة ✅ منشور جديد كل 3 ساعات (آية/تحفيز/جبر/صلاة على النبي بالتناوب) دون توقف":"موقوفة ⏸"}\nلا تحتاج قناة، والمنشورات تتجدد عند نفاد أي نوع بدل التكرار أو التوقف.${c?`\n\nالقناة الاختيارية: <b>${esc(c.title||c.id)}</b> — ${c.enabled?"مفعّلة":"موقوفة"} كل ${c.interval} ساعة.`:""}`,kb);
 }
 async function qLink(env,msg){
  const chat=msg.chat.id,fc=msg.forward_from_chat;
@@ -141,10 +145,10 @@ async function qLink(env,msg){
  const bst=bm&&bm.result&&bm.result.status;
  if(!["creator","administrator"].includes(bst))return send(env,chat,"⛔ البوت ليس مشرفاً في قناتك بعد. اجعله مشرفاً بصلاحية نشر الرسائل، ثم أعد توجيه رسالة من القناة.",Q_HOME_KB);
  let c=await qChannel(env,fc.id);
- if(!c)c={id:fc.id,title:fc.title||"",owner:userId,enabled:true,interval:3,types:{verse:true,motiv:true,jabr:true},last:0,rot:0,exhaustedNotified:false};
+ if(!c)c={id:fc.id,title:fc.title||"",owner:userId,enabled:true,interval:3,types:{verse:true,motiv:true,jabr:true,salawat:true},last:0,rot:0,exhaustedNotified:false};
  c.title=fc.title||c.title;c.owner=userId;
  await qSaveChannel(env,c);
- return send(env,chat,`✅ ربطت قناتك <b>${esc(c.title)}</b>.\nالنشر مفعّل كل ${c.interval} ساعة (آية/تحفيز/جبر بالتناوب) ودون تكرار أبداً. عدّل من إعدادات النشر.`,Q_HOME_KB);
+ return send(env,chat,`✅ ربطت قناتك <b>${esc(c.title)}</b>.\nالنشر مفعّل كل ${c.interval} ساعة (آية/تحفيز/جبر/صلاة على النبي بالتناوب) ودون تكرار أبداً. عدّل من إعدادات النشر.`,Q_HOME_KB);
 }
 async function qPublishDue(env,nowMs=Date.now()){
  const out=[];
@@ -158,7 +162,7 @@ async function qPublishDue(env,nowMs=Date.now()){
   else out.push({user:uid,skipped:"send-failed"});
  }
  for(const id of await qChannels(env)){
-  const c=await qChannel(env,id);if(!c||!c.enabled)continue;
+  const c=await qChannel(env,id);if(!c||!c.enabled)continue;if(c.types&&c.types.salawat===undefined)c.types.salawat=true;
   if(nowMs-(c.last||0)<c.interval*3600*1000){out.push({id,skipped:"not-due"});continue}
   const types=Object.keys(Q_TYPES).filter(t=>c.types[t]);
   let sent=null;
@@ -212,7 +216,7 @@ async function handleCallback(env,q){
   if(parts[1]==="channel"){modes.set(chat,"quran_link");const v=await qChannelView(env,chat,userId);
    await send(env,chat,"لربط قناة: اجعل البوت مشرفاً فيها بصلاحية النشر، ثم أعد توجيه رسالة منها إلى هنا للتعريف بها فقط، أو اكتب يوزرها مثل @mychannel. المحتوى يصنعه البوت بنفسه، لا يأخذه من أي قناة.",Q_HOME_KB);return v}
   if(parts[1]==="settings")return qSettings(env,chat,userId);
-  if(parts[1]==="help")return send(env,chat,"❓ <b>مساعدة</b>\n\n• آية/تحفيز/جبر الآن: رسالة فورية يصنعها البوت بنفسه دون تكرار لك.\n• رسائلك: منشور جديد تلقائياً كل 3 ساعات هنا دون قناة ودون توقف، وتتجدد المنشورات عند نفاد أي نوع.\n• إعدادات النشر: إيقاف/تشغيل رسائلك، وربط قناة اختياري بفاصل وأنواع تختارها.",Q_HOME_KB);
+  if(parts[1]==="help")return send(env,chat,"❓ <b>مساعدة</b>\n\n• آية/تحفيز/جبر/صلاة على النبي الآن: رسالة فورية يصنعها البوت بنفسه دون تكرار لك.\n• رسائلك: منشور جديد تلقائياً كل 3 ساعات هنا دون قناة ودون توقف، وتتجدد المنشورات عند نفاد أي نوع.\n• إعدادات النشر: إيقاف/تشغيل رسائلك، وربط قناة اختياري بفاصل وأنواع تختارها.",Q_HOME_KB);
   if(parts[1]==="utoggle"){const u=await qRegisterUser(env,userId,chat);u.enabled=!u.enabled;await qSaveUser(env,u);return qSettings(env,chat,userId)}
   const c=await qUserChannel(env,userId);
   if(!c)return qSettings(env,chat,userId);
@@ -232,10 +236,10 @@ export default{
   if(url.pathname==="/setup"){
    const hook=await tg(env,"setWebhook",{url:`${url.origin}/webhook`,drop_pending_updates:true});
    const cmds=await tg(env,"setMyCommands",{commands:[{command:"start",description:"الرئيسية"}]});
-   const desc=await tg(env,"setMyDescription",{description:"منشور جديد كل 3 ساعات: آيات وتحفيز وجبر خاطر يصنعه البوت بنفسه دون قناة ودون توقف 🌿 ابدأ بـ /start"});
-   const short=await tg(env,"setMyShortDescription",{short_description:"آيات وتحفيز وجبر كل 3 ساعات دون توقف 🌿"});
+   const desc=await tg(env,"setMyDescription",{description:"منشور جديد كل 3 ساعات: آيات وتحفيز وجبر وصلاة على النبي ﷺ يصنعها البوت بنفسه دون قناة ودون توقف 🌿 ابدأ بـ /start"});
+   const short=await tg(env,"setMyShortDescription",{short_description:"آيات وجبر وصلاة على النبي كل 3 ساعات دون توقف 🌿"});
    const me=await tg(env,"getMe",{});
-   return Response.json({ok:true,bot:me.result?.username,hook:hook.ok,cmds:cmds.ok,desc:desc.ok,short:short.ok,version:VERSION,kv:!!qKv(env),cron:"hourly-check",stock:{verse:qStock("verse").length,motiv:qStock("motiv").length,jabr:qStock("jabr").length}});
+   return Response.json({ok:true,bot:me.result?.username,hook:hook.ok,cmds:cmds.ok,desc:desc.ok,short:short.ok,version:VERSION,kv:!!qKv(env),cron:"hourly-check",stock:{verse:qStock("verse").length,motiv:qStock("motiv").length,jabr:qStock("jabr").length,salawat:qStock("salawat").length}});
   }
   if(url.pathname!=="/webhook"||req.method!=="POST")return new Response("بوت نشر الآيات والجبر يعمل 🌿");
   const update=await req.json().catch(()=>({}));
