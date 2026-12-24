@@ -148,7 +148,7 @@ export default {
           if (v.length > 3 && v.length < 160) visual = v;
         } catch {}
         const img = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {
-          prompt: "Clean beautiful educational scientific illustration of " + visual + ", bright colors, clear diagram, textbook quality, absolutely no text, no letters, no words, no watermark",
+          prompt: "Single beautiful educational illustration of " + visual + " only, centered on a clean plain background, bright colors, textbook quality, no labels, no captions, no text, no letters, no words, no watermark",
           steps: 6,
         });
         const b64 = img && img.image;
