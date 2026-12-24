@@ -72,7 +72,7 @@ async function tryOpenRouter(env, prompt) {
           model,
           messages: [{ role: "user", content: prompt }],
           temperature: 0.4,
-          max_tokens: 6000,
+          max_tokens: 11000,
         }),
       });
       const d = await r.json().catch(() => ({}));
@@ -107,7 +107,7 @@ async function tryOpenAICompat(env, prompt, keyName, url, models) {
       const r = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-        body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }], temperature: 0.4, max_tokens: 6000 }),
+        body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }], temperature: 0.4, max_tokens: 11000 }),
       });
       const d = await r.json().catch(() => ({}));
       const text = d.choices?.[0]?.message?.content?.trim() || "";
@@ -141,15 +141,15 @@ export default {
         let visual = topic;
         try {
           const tr = await env.AI.run("@cf/meta/llama-3.1-8b-instruct-fp8-fast", {
-            messages: [{ role: "user", content: "Translate this study topic into a short English visual description for an educational illustration, 12 words max, reply with the description only: " + topic }],
-            max_tokens: 60,
+            messages: [{ role: "user", content: "Write a precise English visual brief (max 35 words) for one scientifically accurate educational illustration of this study topic. Name the exact main subject, its key visible structures or parts, and the best view (for anatomy: correct organ shape and internal structures in cross-section; for physics: the exact objects and motion). No text or labels in the image. Reply with the brief only: " + topic }],
+            max_tokens: 110,
           });
           const v = String(tr.response || "").trim();
-          if (v.length > 3 && v.length < 160) visual = v;
+          if (v.length > 3 && v.length < 320) visual = v;
         } catch {}
         const img = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {
-          prompt: "Single beautiful educational illustration of " + visual + " only, centered on a clean plain background, bright colors, textbook quality, no labels, no captions, no text, no letters, no words, no watermark",
-          steps: 6,
+          prompt: "One single scientifically accurate educational illustration: " + visual + ". Exactly one main subject, anatomically and physically correct shapes and proportions, clear textbook diagram style, centered, clean plain white background, bright natural colors, sharp details. No extra organs, no extra objects, no people, no hands, no labels, no captions, no text, no letters, no numbers, no watermark, no collage, no distorted or duplicated parts",
+          steps: 8,
         });
         const b64 = img && img.image;
         if (!b64) throw new Error("no image");

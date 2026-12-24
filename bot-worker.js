@@ -453,24 +453,35 @@ function normalizeAr(s) {
   return cleanText(s).replace(/[ً-ٰٟ]/g, "").replace(/[إأآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase();
 }
 
-function fallbackTopicQuiz(env, chat_id, page) {
+function clozeQuestions(page, count = 5) {
   const sentences = cleanText(page.extract).split(/(?<=[.!؟])\s+/).filter((x) => x.length >= 45 && x.length <= 260);
-  const sentence = sentences.find((x) => /\d/.test(x)) || sentences[0] || firstSentences(page.extract, 220);
-  const words = sentence.match(/[\u0600-\u06FF]{5,}/g) || [];
-  const answer = words.sort((a, b) => b.length - a.length)[0] || page.title.split(" ")[0];
-  const distractors = [...new Map((cleanText(page.extract).match(/[\u0600-\u06FF]{5,}/g) || []).filter((w) => normalizeAr(w) !== normalizeAr(answer)).map(w=>[normalizeAr(w),w])).values()].slice(0, 3);
-  while (distractors.length < 3) distractors.push(["الماء", "الطاقة", "الخلية"][distractors.length]);
-  const options = [answer, ...distractors].sort(() => 0.5 - Math.random());
-  const blanked = sentence.replace(answer, "_____");
-  return tg(env, "sendPoll", {
-    chat_id,
-    question: `✏️ من نص «${page.title}» نفسه: أكمل الفراغ\n${blanked}`.slice(0, 290),
-    options: options.map((o) => String(o).slice(0, 95)),
-    type: "quiz",
-    correct_option_id: options.indexOf(answer),
-    explanation: `الدليل من الدرس: ${sentence}`.slice(0, 190),
-    is_anonymous: false,
-  });
+  const pool = [...new Map((cleanText(page.extract).match(/[\u0600-\u06FF]{5,}/g) || []).map(w=>[normalizeAr(w),w])).values()];
+  const out = []; const usedAns = new Set();
+  const ordered = [...sentences.filter(x=>/\d/.test(x)), ...sentences.filter(x=>!/\d/.test(x))];
+  for (const sentence of ordered) {
+    if (out.length >= count) break;
+    const words = [...new Set(sentence.match(/[\u0600-\u06FF]{5,}/g) || [])].sort((a,b)=>b.length-a.length);
+    const answer = words.find(w=>!usedAns.has(normalizeAr(w)));
+    if (!answer) continue;
+    const distractors = pool.filter(w=>normalizeAr(w)!==normalizeAr(answer) && !usedAns.has(normalizeAr(w))).slice(out.length*3, out.length*3+3);
+    while (distractors.length < 3) distractors.push(["الماء","الطاقة","الخلية","الحركة"].find(x=>x!==answer && !distractors.includes(x)));
+    const options=[answer,...distractors].sort(()=>0.5-Math.random());
+    if (new Set(options.map(normalizeAr)).size!==4) continue;
+    usedAns.add(normalizeAr(answer));
+    out.push({q:`أكمل الفراغ من نص الدرس:\n${sentence.replace(answer,"_____")}`,options,correct:options.indexOf(answer),evidence:sentence});
+  }
+  return out;
+}
+
+async function sendQuizPolls(env, chat_id, page, questions) {
+  await send(env, chat_id, `✏️ اختبار «${page.title}» — ${questions.length} أسئلة من الدرس نفسه، وكل سؤال بدليله الحرفي بعد الإجابة.`, backMenu());
+  let sent = 0;
+  for (let i=0;i<questions.length;i++) {
+    const q=questions[i];
+    const r=await tg(env,"sendPoll",{chat_id,question:`✏️ سؤال ${i+1}/${questions.length} من «${page.title}»: ${q.q}`.slice(0,290),options:q.options.map(o=>String(o).slice(0,95)),type:"quiz",correct_option_id:q.correct,explanation:`الدليل من الدرس: ${q.evidence}`.slice(0,190),is_anonymous:false}).catch(()=>null);
+    if (r && r.ok) sent++;
+  }
+  return sent;
 }
 
 async function topicQuiz(env, chat_id, lang, host, pageid) {
@@ -478,30 +489,32 @@ async function topicQuiz(env, chat_id, lang, host, pageid) {
   const page = await getPage(lang, host, pageid);
   if (!page || !page.extract) return send(env, chat_id, "تعذر تجهيز الاختبار الآن.", backMenu());
   const raw = await ai(env,
-    `اصنع سؤال اختيار من متعدد واحداً من النص المصدري التالي فقط، لا من معرفتك العامة. أعد JSON فقط: {"q":"السؤال","options":["أ","ب","ج","د"],"correct":0,"evidence":"اقتباس حرفي قصير من النص يثبت الإجابة"}. يجب أن يكون evidence منسوخاً حرفياً من النص، وأن تكون الإجابة الصحيحة مذكورة أو مستنتجة مباشرة منه. إن لم تجد حقيقة واضحة أعد {}.\nالعنوان: ${page.title}\nالنص: ${page.extract.slice(0, 7000)}`,
-    25000
+    `اصنع 5 أسئلة اختيار من متعدد مختلفة من النص المصدري التالي فقط، لا من معرفتك العامة. أعد JSON فقط: {"questions":[{"q":"السؤال","options":["أ","ب","ج","د"],"correct":0,"evidence":"اقتباس حرفي قصير من النص يثبت الإجابة"}]}. كل سؤال عن حقيقة مختلفة، خياراته الأربعة مختلفة تماماً بلا تكرار، وإجابته الصحيحة مذكورة في evidence المنسوخ حرفياً من النص. إن نقصت الحقائق أعد ما وجدته فقط.\nالعنوان: ${page.title}\nالنص: ${page.extract.slice(0, 7000)}`,
+    40000
   ).catch(() => "");
+  let questions=[];
   try {
     const json = raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1);
-    const q = JSON.parse(json);
-    const options = Array.isArray(q.options) ? q.options.slice(0, 4).map(String) : [];
-    const correct = Number(q.correct);
-    const evidence = cleanText(q.evidence || "");
-    const evidenceOk = evidence.length >= 20 && normalizeAr(page.extract).includes(normalizeAr(evidence));
-    const answerOk = options[correct] && normalizeAr(evidence).includes(normalizeAr(options[correct]).split(" ")[0]);
-    if (!q.q || options.length < 3 || !evidenceOk || !answerOk) throw new Error("ungrounded quiz");
-    return tg(env, "sendPoll", {
-      chat_id,
-      question: `✏️ من «${page.title}»: ${q.q}`.slice(0, 290),
-      options: options.map((o) => o.slice(0, 95)),
-      type: "quiz",
-      correct_option_id: correct,
-      explanation: `الدليل من الدرس: ${evidence}`.slice(0, 190),
-      is_anonymous: false,
-    });
-  } catch {
-    return fallbackTopicQuiz(env, chat_id, page);
+    const parsed = JSON.parse(json);
+    const seenQ=new Set();
+    for (const q of (Array.isArray(parsed.questions)?parsed.questions:[])) {
+      const options=Array.isArray(q.options)?q.options.slice(0,4).map(String):[];
+      const correct=Number(q.correct); const evidence=cleanText(q.evidence||"");
+      const evidenceOk=evidence.length>=20 && normalizeAr(page.extract).includes(normalizeAr(evidence));
+      const answerOk=options[correct] && normalizeAr(evidence).includes(normalizeAr(options[correct]).split(" ")[0]);
+      const unique=options.length===4 && new Set(options.map(normalizeAr)).size===4;
+      const qkey=normalizeAr(q.q||"").slice(0,80);
+      if (!q.q||!unique||!evidenceOk||!answerOk||seenQ.has(qkey)) continue;
+      seenQ.add(qkey); questions.push({q:String(q.q),options,correct,evidence});
+      if (questions.length>=5) break;
+    }
+  } catch {}
+  if (questions.length < 5) {
+    const extra=clozeQuestions(page,5).filter(c=>!questions.some(q=>normalizeAr(q.evidence)===normalizeAr(c.evidence)));
+    questions=[...questions,...extra].slice(0,5);
   }
+  if (!questions.length) return send(env, chat_id, "تعذر تجهيز أسئلة موثقة من الدرس الآن.", backMenu());
+  return sendQuizPolls(env, chat_id, page, questions);
 }
 
 function quizMessage(index, score = 0, game = false) {
@@ -1050,7 +1063,7 @@ export default {
         cmds: cmds.ok,
         desc: desc.ok,
         short: short.ok,
-        version: "sikandar-natural-21",
+        version: "sikandar-quiz5-image-22",
       });
     }
 
