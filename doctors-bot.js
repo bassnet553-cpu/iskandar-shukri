@@ -80,7 +80,7 @@ export default {async fetch(req,env){const url=new URL(req.url);
  if(url.pathname==="/setup"){const hook=await tg(env,"setWebhook",{url:url.origin+"/webhook",allowed_updates:["message","callback_query"]});
   const cmds=await tg(env,"setMyCommands",{commands:[{command:"start",description:"دليل الأطباء الخيري"},{command:"search",description:"ابحث عن طبيب"}]});
   const desc=await tg(env,"setMyDescription",{description:"🩺 دليل خيري لأرقام الأطباء والعيادات في اليمن: ابحث بالتخصص أو المنطقة أو الاسم."});
-  const me=await tg(env,"getMe",{});return Response.json({ok:!!hook.ok,bot:me.result?.username,hook:!!hook.ok,cmds:!!cmds.ok,desc:!!desc.ok,version:"doctors-charity-12",doctors:DOCTORS.length,owner_configured:!!env.OWNER_USERNAME})}
+  const me=await tg(env,"getMe",{});return Response.json({ok:!!hook.ok,bot:me.result?.username,hook:!!hook.ok,cmds:!!cmds.ok,desc:!!desc.ok,version:"doctors-charity-13",doctors:DOCTORS.length,owner_configured:!!env.OWNER_USERNAME})}
  if(req.method!=="POST")return new Response("🩺 دليل الأطباء الخيري يعمل");
  const u=await req.json().catch(()=>({})); if(u.update_id){if(SEEN.has(u.update_id))return new Response("ok");SEEN.add(u.update_id);if(SEEN.size>500)SEEN.delete(SEEN.values().next().value);const seen=await env.DOCTORS_KV.get("u"+u.update_id).catch(()=>null); if(seen)return new Response("ok"); await env.DOCTORS_KV.put("u"+u.update_id,"1",{expirationTtl:3600}).catch(()=>{})}
  if(u.callback_query){const cb=u.callback_query,id=cb.message.chat.id,r=await role(env,cb.from);await tg(env,"answerCallbackQuery",{callback_query_id:cb.id});
@@ -119,17 +119,24 @@ export default {async fetch(req,env){const url=new URL(req.url);
    const EDITS=await getEdits(env);const EXTRA=await extraDoctors(env);
    const pool=[...EXTRA,...DOCTORS].flatMap(expandDoc).map(d=>applyEdits(d,EDITS)).filter(Boolean);
    const dup=pool.some(d=>docKey(d)!==k&&norm(String(d).split("\n")[0]).includes(newName)&&phonesOf(d).some(x=>newPhones.includes(x.intl)));
-   if(dup){await send(env,id,"⚠️ يوجد طبيب بنفس الاسم والرقم أصلاً، ما حفظت التعديل منعاً للتكرار.",menu(r));return new Response("ok")}
+   if(dup){await send(env,id,"🙏 شكراً لتعبك، الرقم موجود مسبقاً بنفس الاسم، فما كررت الحفظ.",menu(r));return new Response("ok")}
    EDITS[k]={text:newText,by:r.name||r.id,at:new Date().toISOString()};
    await env.DOCTORS_KV.put("edits",JSON.stringify(EDITS));await env.DOCTORS_KV.put("cand:"+k,newText,{expirationTtl:604800}).catch(()=>{});
    await send(env,id,"✅ تم تعديل بيانات الطبيب وحفظها:\n"+newText,menu(r));return new Response("ok")}
  const bulk=msg.reply_to_message?.text?.startsWith("🛠 إضافة أطباء")||msg.reply_to_message?.text?.startsWith("🛠 رفع أدمن");
  if(msg.reply_to_message?.text?.startsWith("➕ أضف طبيباً")||bulk){
    if(bulk&&!r.isAdmin){await send(env,id,"🛠 ذا الخيار للأدمنية بس.",menu(r));return new Response("ok")}
-   const lines=text.split("\n").map(x=>x.trim()).filter(x=>/7\d{8}/.test(x));
-   if(!lines.length){await send(env,id,"⚠️ لم أجد رقماً صحيحاً. اكتب: الاسم | التخصص | المنطقة | 7xxxxxxxx",menu(r));return new Response("ok")}
-   const extra=await extraDoctors(env);extra.unshift(...lines);
-   try{await env.DOCTORS_KV.put("extra",JSON.stringify(extra.slice(0,2000)));await send(env,id,`✅ تمت إضافة ${lines.length} طبيب إلى الدليل، شكراً لك 🤲`,menu(r))}catch{await send(env,id,"⚠️ تعذر الحفظ الآن، جرّب بعد قليل.",menu(r))}
+    const lines=text.split("\n").map(x=>x.trim()).filter(x=>/7\d{8}/.test(x));
+    if(!lines.length){await send(env,id,"⚠️ لم أجد رقماً صحيحاً. اكتب: الاسم | التخصص | المنطقة | 7xxxxxxxx",menu(r));return new Response("ok")}
+    const extra=await extraDoctors(env);const EDITS=await getEdits(env);
+    const pool=[...extra,...DOCTORS].filter(d=>!/نظرًا للتحديثات|في تحديث لاماكن/.test(d)).flatMap(expandDoc).map(d=>applyEdits(d,EDITS)).filter(Boolean);
+    const cleanName=t=>norm(String(t||"").split("|")[0].split("\n")[0]).replace(/[^\u0600-\u06FFa-zA-Z ]/g," ").replace(/\b(د|دكتور|دكتوره|الدكتور|الدكتوره)\b/g," ").replace(/\s+/g," ").trim();
+    const isDup=line=>{const nm=cleanName(line),ph=phonesOf(line).map(x=>x.intl);return !!nm&&pool.some(d=>{const dn=cleanName(d);return (dn===nm||dn.includes(nm)||nm.includes(dn))&&phonesOf(d).some(x=>ph.includes(x.intl))})};
+    const fresh=[];let dupCount=0;
+    for(const line of lines){if(isDup(line)){dupCount++}else{fresh.push(line);pool.unshift(line)}}
+    if(!fresh.length){await send(env,id,"🙏 شكراً لتعبك، الرقم موجود مسبقاً بنفس الاسم، فما كررت الإضافة.",menu(r));return new Response("ok")}
+    extra.unshift(...fresh);
+    try{await env.DOCTORS_KV.put("extra",JSON.stringify(extra.slice(0,2000)));await send(env,id,`✅ تمت إضافة ${fresh.length} طبيب إلى الدليل، شكراً لك 🤲`+(dupCount?`\n🙏 وشكراً لتعبك، ${dupCount} رقم موجود مسبقاً بنفس الاسم فما كررته.`:""),menu(r))}catch{await send(env,id,"⚠️ تعذر الحفظ الآن، جرّب بعد قليل.",menu(r))}
    return new Response("ok")}
   if(msg.reply_to_message?.text?.startsWith("🩺 اكتب اسم الطبيب")){await search(env,id,text,menu(r));return new Response("ok")}
  if(/^\/(start|menu)/.test(text))await send(env,id,`🩺 أهلاً بك في دليل الأطباء الخيري\n\n${DOCTORS.length} منشور طبيب وعيادة في اليمن.\nاختر تخصصاً أو منطقة، أو اكتب مثل: أسنان ذمار`,menu(r));
