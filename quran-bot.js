@@ -1,15 +1,16 @@
 // بوت نشر الآيات والتحفيز والجبر — بوت مستقل يصنع منشوراته بنفسه من مخزونه الأصلي
 // لا يعيد توجيه محتوى من أي قناة. إعادة توجيه رسالة من قناة المستخدم للتعريف بالقناة فقط عند الربط.
-const VERSION="quran-poster-6";
+const VERSION="quran-poster-7";
 const BOT_USERNAME="IskandarNoorBot";
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 async function tg(env,method,body){const r=await fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/${method}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});return r.json().catch(()=>({ok:false}))}
 async function send(env,chat_id,text,keyboard){
  const r=await tg(env,"sendMessage",{chat_id,text,parse_mode:"HTML",disable_web_page_preview:true,...(keyboard?{reply_markup:{inline_keyboard:keyboard}}:{})});
  if(r&&r.ok)return r;
+ if(keyboard){const plain=keyboard.map(row=>row.map(({style,...b})=>b));const r2=await tg(env,"sendMessage",{chat_id,text,parse_mode:"HTML",disable_web_page_preview:true,reply_markup:{inline_keyboard:plain}});if(r2&&r2.ok)return r2}
  return tg(env,"sendMessage",{chat_id,text:text.replace(/<[^>]+>/g,""),disable_web_page_preview:true});
 }
-const BACK=[[{text:"🏠 الرئيسية",callback_data:"home"}]];
+const BACK=[[{text:"🏠 الرئيسية",callback_data:"home",style:"primary"}]];
 const modes=new Map();
 // ===== نشر الآيات والتحفيز والجبر — نصوص أصلية وآيات بمرجعها، دون تكرار لكل قناة =====
 const VERSES=[
@@ -112,11 +113,11 @@ async function qRegisterDestination(env,chat,owner){
  await qSaveChannel(env,c);return c;
 }
 async function qUserChannel(env,userId){for(const id of await qChannels(env)){const c=await qChannel(env,id);if(c&&c.owner===userId){if(c.types&&c.types.salawat===undefined){c.types.salawat=true;await qSaveChannel(env,c)}return c}}return null}
-const Q_HOME_KB=[[{text:"📖 آية الآن",callback_data:"q:now:verse"},{text:"🔥 تحفيز الآن",callback_data:"q:now:motiv"}],
-[{text:"💚 جبر الآن",callback_data:"q:now:jabr"},{text:"🤍 صلاة على النبي الآن",callback_data:"q:now:salawat"}],
-[{text:"📢 قناتي",callback_data:"q:channel"},{text:"⚙️ إعدادات النشر",callback_data:"q:settings"}],
-[{text:"➕ أضفني لقناة",url:`https://t.me/${BOT_USERNAME}?startchannel=true`},{text:"➕ أضفني لمجموعة",url:`https://t.me/${BOT_USERNAME}?startgroup=true`}],
-[{text:"❓ مساعدة",callback_data:"q:help"}],...BACK];
+const Q_HOME_KB=[[{text:"📖 آية الآن",callback_data:"q:now:verse",style:"success"},{text:"🔥 تحفيز الآن",callback_data:"q:now:motiv",style:"primary"}],
+[{text:"💚 جبر الآن",callback_data:"q:now:jabr",style:"success"},{text:"🤍 صلاة على النبي الآن",callback_data:"q:now:salawat",style:"primary"}],
+[{text:"📢 قناتي",callback_data:"q:channel",style:"primary"},{text:"⚙️ إعدادات النشر",callback_data:"q:settings",style:"success"}],
+[{text:"➕ أضفني لقناة",url:`https://t.me/${BOT_USERNAME}?startchannel=true`,style:"success"},{text:"➕ أضفني لمجموعة",url:`https://t.me/${BOT_USERNAME}?startgroup=true`,style:"primary"}],
+[{text:"❓ مساعدة",callback_data:"q:help",style:"primary"}],...BACK];
 async function qHome(env,chat){modes.set(chat,"quran");return send(env,chat,"🌿 <b>نشر الآيات والجبر</b>\n\nآيات بمرجعها وتحفيز وجبر خاطر وصلاة على النبي ﷺ بنصوص أصلية. أرسل لك منشوراً جديداً تلقائياً كل 3 ساعات هنا دون قناة ودون توقف، وتتجدد المنشورات عندك. ربط قناة اختياري.",Q_HOME_KB)}
 async function qNow(env,chat,type){
  const item=await qPick(env,`chat${chat}`,type);
@@ -131,12 +132,12 @@ async function qChannelView(env,chat,userId){
 async function qSettings(env,chat,userId){
  const u=await qRegisterUser(env,userId,chat);
  const c=await qUserChannel(env,userId);
- const kb=[[{text:u.enabled?"⏸ إيقاف رسائلي كل 3 ساعات":"▶️ تشغيل رسائلي كل 3 ساعات",callback_data:"q:utoggle"}]];
+ const kb=[[{text:u.enabled?"⏸ إيقاف رسائلي كل 3 ساعات":"▶️ تشغيل رسائلي كل 3 ساعات",callback_data:"q:utoggle",style:u.enabled?"danger":"success"}]];
  if(c){
-  kb.push([{text:c.enabled?"⏸ إيقاف نشر القناة":"▶️ تشغيل نشر القناة",callback_data:"q:toggle"}],
-  [1,3,6,12,24].map(h=>({text:`${c.interval===h?"✅ ":""}كل ${h} ساعة`,callback_data:`q:int:${h}`})),
-  [{text:"✏️ عدد ساعات مخصص للقناة",callback_data:"q:int:custom"}],
-  Object.keys(Q_TYPES).map(t=>({text:`${c.types[t]?"✅":"⬜"} ${Q_TYPES[t][1]}`,callback_data:`q:type:${t}`})));
+  kb.push([{text:c.enabled?"⏸ إيقاف نشر القناة":"▶️ تشغيل نشر القناة",callback_data:"q:toggle",style:c.enabled?"danger":"success"}],
+  [1,3,6,12,24].map(h=>({text:`${c.interval===h?"✅ ":""}كل ${h} ساعة`,callback_data:`q:int:${h}`,style:c.interval===h?"success":"primary"})),
+  [{text:"✏️ عدد ساعات مخصص للقناة",callback_data:"q:int:custom",style:"primary"}],
+  Object.keys(Q_TYPES).map(t=>({text:`${c.types[t]?"✅":"⬜"} ${Q_TYPES[t][1]}`,callback_data:`q:type:${t}`,style:c.types[t]?"success":"danger"})));
  }
  kb.push(...BACK);
  return send(env,chat,`⚙️ <b>إعدادات النشر</b>\n\nرسائلك هنا: ${u.enabled?"مفعّلة ✅ منشور جديد كل 3 ساعات (آية/تحفيز/جبر/صلاة على النبي بالتناوب) دون توقف":"موقوفة ⏸"}\nلا تحتاج قناة، والمنشورات تتجدد عند نفاد أي نوع بدل التكرار أو التوقف.${c?`\n\nالقناة الاختيارية: <b>${esc(c.title||c.id)}</b> — ${c.enabled?"مفعّلة":"موقوفة"} كل ${c.interval} ساعة.`:""}`,kb);
