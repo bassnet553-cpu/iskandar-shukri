@@ -2,3 +2,10 @@ name = "iskandar-world"
 main = "world-bot.js"
 compatibility_date = "2024-11-01"
 workers_dev = true
+
+[[kv_namespaces]]
+binding = "WORLD_KV"
+id = "c362c57b13c647e0a9d1ce06ac18fbc9"
+
+[triggers]
+crons = ["0 * * * *"]
