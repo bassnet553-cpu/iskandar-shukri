@@ -6028,3 +6028,97 @@ renderLessonResult=function(){
  var host=document.createElement("div");host.id="skBook";
  box.appendChild(host);skbRender();
 };
+
+/* ===== 20261228d: مجسمات متنوعة من نموذج اسكندر 2 داخل نسختنا =====
+   مكعب/منشور وهرم وأسطوانة وكرة بمنزلقات الأضلاع والحجم والسرعة،
+   مع إيقاف حلقة الرسم عند مغادرة الصفحة. نص الدرس والأسئلة يُهرَّب
+   بـ esc() قبل العرض كما هو في كل مواضع الكتاب. بلا صوت وبلا مكتبات. */
+SKB.shape=SKB.shape||"prism";SKB.sides=SKB.sides||6;SKB.size=SKB.size||70;SKB.speed=SKB.speed==null?30:SKB.speed;
+function skdCss(){if(SKB.cssD)return;SKB.cssD=1;var s=document.createElement("style");s.textContent=
+".skd-shapes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}"+
+".skd-shapes .btn{flex:1;min-width:70px;padding:11px 6px;font-weight:800}"+
+".skd-shapes .btn[aria-pressed=true]{outline:3px solid var(--amber)}"+
+".skd-sliders{display:grid;gap:8px;margin-top:10px}"+
+".skd-sliders .skb-row{margin-top:0}.skd-sliders label{min-width:118px}";
+document.head.appendChild(s)}
+function skdControls(){
+ skdCss();
+ var cv=$("skbCanvas");if(!cv)return;
+ var old=$("skbShapeBox");if(old)old.remove();
+ var box=document.createElement("div");box.id="skbShapeBox";
+ var shapes=[["prism","🧊 مكعب/منشور"],["pyramid","🔺 هرم"],["cylinder","🛢️ أسطوانة"],["sphere","🌐 كرة"]];
+ box.innerHTML='<div class="skd-shapes" role="group" aria-label="'+esc(L("اختر المجسّم","Choose the object"))+'">'+
+  shapes.map(function(sh){return '<button class="btn btn-ghost btn-sm" type="button" data-skd-shape="'+sh[0]+'" aria-pressed="'+(SKB.shape===sh[0])+'">'+esc(sh[1])+"</button>"}).join("")+"</div>"+
+  '<div class="skd-sliders">'+
+  '<div class="skb-row"><label for="skdSides"><b>'+esc(L("عدد الأضلاع","Sides"))+'</b></label><input type="range" id="skdSides" min="3" max="12" step="1" value="'+SKB.sides+'"><span class="hint" id="skdSidesVal">'+SKB.sides+"</span></div>"+
+  '<div class="skb-row"><label for="skdSize"><b>'+esc(L("حجم المجسّم","Object size"))+'</b></label><input type="range" id="skdSize" min="30" max="120" step="1" value="'+SKB.size+'"><span class="hint" id="skdSizeVal">'+SKB.size+"%</span></div>"+
+  '<div class="skb-row"><label for="skdSpeed"><b>'+esc(L("سرعة الدوران","Spin speed"))+'</b></label><input type="range" id="skdSpeed" min="0" max="100" step="1" value="'+SKB.speed+'"><span class="hint" id="skdSpeedVal">'+SKB.speed+"%</span></div>"+
+  "</div>";
+ var anchor=cv.closest(".skb2-popout")||cv;
+ anchor.parentNode.insertBefore(box,anchor.nextSibling);
+ box.querySelectorAll("[data-skd-shape]").forEach(function(b){b.onclick=function(){
+  SKB.shape=b.getAttribute("data-skd-shape");
+  box.querySelectorAll("[data-skd-shape]").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+  skbDrawLoop()}});
+ [["skdSides","sides","skdSidesVal",""],["skdSize","size","skdSizeVal","%"],["skdSpeed","speed","skdSpeedVal","%"]].forEach(function(cfg){
+  var el=$(cfg[0]);if(!el)return;
+  el.oninput=function(){SKB[cfg[1]]=+this.value;var v=$(cfg[2]);if(v)v.textContent=SKB[cfg[1]]+cfg[3]}});
+}
+var skdRenderOld=skbRender;
+skbRender=function(){skdRenderOld();skdControls()};
+function skdStopLoop(){if(SKB.raf)cancelAnimationFrame(SKB.raf);SKB.raf=0;SKB.loopGen=(SKB.loopGen||0)+1}
+skbDrawLoop=function(){
+ skdStopLoop();
+ if(!$("skbCanvas"))return;
+ var gen=SKB.loopGen;
+ var draw=function(now){
+  if(gen!==SKB.loopGen)return;
+  var cv=$("skbCanvas");
+  if(!cv||!SKB.open||SKB.page<0||SKB.page>=skbPages().length){SKB.raf=0;return}
+  var dpr=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth||320,h=cv.clientHeight||230;
+  if(cv.width!==Math.round(w*dpr)){cv.width=w*dpr;cv.height=h*dpr}
+  var c=cv.getContext("2d");if(!c){SKB.raf=0;return}
+  c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  if(!SKB.drag)SKB.rotY+=SKB.speed*.00045;
+  var sc=skbPages()[SKB.page],ents=sc?(sc.entities||[]).slice(0,6):[];
+  var R=(34+SKB.slider*.85)*(SKB.size/70),cx=w/2,cy=h/2;
+  var proj=function(x,y,z){
+   var cy1=Math.cos(SKB.rotY),sy1=Math.sin(SKB.rotY),cx1=Math.cos(SKB.rotX),sx1=Math.sin(SKB.rotX);
+   var x1=x*cy1+z*sy1,z1=-x*sy1+z*cy1,y1=y*cx1-z1*sx1,z2=y*sx1+z1*cx1;
+   var k=340/(340+z2);return{x:cx+x1*k,y:cy+y1*k,z:z2,k:k}};
+  var line=function(a,b,col){c.strokeStyle=col||"rgba(47,196,168,.9)";c.lineWidth=2;
+   c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke()};
+  var ring=function(y,r,n){var pts=[];for(var i=0;i<n;i++){var a=i/n*6.283;
+   pts.push(proj(Math.cos(a)*r,y,Math.sin(a)*r))}return pts};
+  var n=Math.max(3,Math.min(12,SKB.sides|0)),r=R*.62,hh=R*.62,i,j;
+  if(SKB.shape==="pyramid"){
+   var base=ring(hh,r,n),apex=proj(0,-hh*1.25,0);
+   for(i=0;i<n;i++){line(base[i],base[(i+1)%n]);line(base[i],apex,"rgba(240,180,74,.9)")}
+  }else if(SKB.shape==="cylinder"){
+   var top=ring(-hh,r,Math.max(12,n*2)),bot=ring(hh,r,Math.max(12,n*2));
+   for(i=0;i<top.length;i++){line(top[i],top[(i+1)%top.length]);
+    line(bot[i],bot[(i+1)%bot.length],"rgba(240,180,74,.75)");
+    if(i%3===0)line(top[i],bot[i],"rgba(47,196,168,.45)")}
+  }else if(SKB.shape==="sphere"){
+   for(j=0;j<5;j++){var lat=-1.2+j*.6,rr=Math.cos(lat)*r,yy=Math.sin(lat)*r;
+    var pts=ring(yy,rr,28);for(i=0;i<pts.length;i++)line(pts[i],pts[(i+1)%pts.length],j===2?"rgba(240,180,74,.9)":"rgba(47,196,168,.55)")}
+   for(j=0;j<6;j++){var lon=j/6*3.142,prev=null;
+    for(i=0;i<=20;i++){var t=i/20*6.283;
+     var p=proj(Math.cos(t)*r*Math.cos(lon),Math.sin(t)*r,Math.cos(t)*r*Math.sin(lon));
+     if(prev)line(prev,p,"rgba(47,196,168,.45)");prev=p}}
+  }else{
+   var t2=ring(-hh,r,n),b2=ring(hh,r,n);
+   for(i=0;i<n;i++){line(t2[i],t2[(i+1)%n]);line(b2[i],b2[(i+1)%n],"rgba(240,180,74,.85)");line(t2[i],b2[i])}
+  }
+  var balls=ents.map(function(e,i2){
+   var a=i2/Math.max(1,ents.length)*6.283+(now||0)*.0004;
+   var p=proj(Math.cos(a)*R*1.55,Math.sin(a*2)*R*.34,Math.sin(a)*R*1.55);
+   return{p:p,e:e}}).sort(function(a,b){return b.p.z-a.p.z});
+  balls.forEach(function(b){
+   c.fillStyle=LL_COLORS[b.e.color]||"#f0b44a";c.beginPath();
+   c.arc(b.p.x,b.p.y,13*b.p.k,0,6.284);c.fill();
+   c.fillStyle="#eafff8";c.font="700 12px system-ui";c.textAlign="center";
+   c.fillText(String(b.e.label).slice(0,18),b.p.x,b.p.y-17*b.p.k)});
+  SKB.raf=requestAnimationFrame(draw)};
+ SKB.raf=requestAnimationFrame(draw);
+};

@@ -1,5 +1,5 @@
 /* سكندر — service worker خفيف: الصفحة أولاً من الشبكة، والنسخة المحفوظة عند انقطاع النت */
-const CACHE = "sikandar-20261228c";
+const CACHE = "sikandar-20261228d";
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "./manifest.webmanifest", "./icon.svg"])).then(() => self.skipWaiting()));
 });
