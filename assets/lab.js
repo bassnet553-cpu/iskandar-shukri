@@ -5676,3 +5676,201 @@ llDraw=function(s,p,t){
  c.restore()};
 
 renderLab();SK_LOADED.lab=1;
+
+/* ===== الكتاب التفاعلي داخل مختبر 3D (20261228a) =====
+   خط البناء على فكرة Papermorph (DozenTwelve/Papermorph، رخصة MIT):
+   درس PDF/نص ← خطة كتاب ← صفحات/مشاهد ← أشكال متحركة وأسئلة ←
+   كتاب ويب ثابت خفيف يعمل دون نت. بلا صوت بطلب صاحب المنصة.
+   لم يُنسخ أي كود من Papermorph؛ الفكرة وخط المراحل فقط، والتنفيذ هنا
+   على جهاز الطالب من نص درسه حرفياً، بلا مكتبات خارجية. */
+var SKB={sig:"",page:0,steps:{},answers:{},quiz:{},slider:50,rotX:.5,rotY:-.6,raf:0,open:!0,drag:null};
+function skbPages(){return (LL.plan&&LL.plan.scenes)||[]}
+function skbCss(){if(SKB.css)return;SKB.css=1;var s=document.createElement("style");s.textContent=
+".skb{border:2px solid var(--amber);border-radius:24px;background:var(--card);padding:20px;margin:0 0 26px}"+
+".skb-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.skb-head h3{font-size:1.3rem;font-weight:800;margin:0}"+
+".skb-page{border:1.5px solid var(--line);border-radius:18px;padding:18px;margin-top:14px;background:var(--card2);overflow:hidden}"+
+".skb-page h4{font-size:1.15rem;margin:0 0 8px}.skb-explain{line-height:1.9}"+
+".skb-evidence{background:var(--amber-soft);border-radius:14px;padding:12px 15px;line-height:1.85;margin:12px 0}"+
+".skb-evidence b{display:block;font-size:.85rem;margin-bottom:3px}"+
+".skb-diagram{width:100%;height:auto;display:block;background:#0a2422;border-radius:14px}"+
+".skb-node{transition:opacity .5s}.skb-link{stroke-dasharray:6 5;animation:skbdash 1.2s linear infinite}"+
+"@keyframes skbdash{to{stroke-dashoffset:-11}}"+
+".skb-canvas{width:100%;height:230px;display:block;background:#0a2422;border-radius:14px;touch-action:none;cursor:grab;margin-top:12px}"+
+".skb-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}"+
+".skb-row input[type=range]{flex:1;min-width:140px}"+
+".skb-nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}"+
+".skb-nav .hint{margin-inline:auto}"+
+".skb .opts{display:grid;gap:8px;margin-top:10px}.skb .opt{text-align:start}"+
+"@media(max-width:640px){.skb{padding:14px}.skb-page{padding:14px}}";
+document.head.appendChild(s)}
+function skbShort(t){t=String(t||"").replace(/\s+/g," ").trim();
+ var parts=t.split(/(?<=[.!؟?])\s+/);var out=parts.slice(0,2).join(" ");
+ return out.length>420?out.slice(0,420)+"…":out}
+function skbDiagram(sc,step){
+ var ents=(sc.entities||[]).slice(0,6);if(!ents.length)ents=[{label:sc.title,color:"teal"}];
+ var W=640,H=210,cx=W/2,cy=H/2,pts=ents.map(function(e,i){
+  if(i===0)return{x:cx,y:cy};
+  var a=(i-1)/Math.max(1,ents.length-1)*6.283-1.57;
+  return{x:cx+Math.cos(a)*225,y:cy+Math.sin(a)*72}});
+ var links="",nodes="";
+ pts.forEach(function(p,i){if(i===0)return;
+  links+='<line class="skb-link" x1="'+pts[0].x+'" y1="'+pts[0].y+'" x2="'+p.x+'" y2="'+p.y+
+   '" stroke="#2fc4a8" stroke-width="2" opacity="'+(i<step?0.9:0.12)+'"/>'});
+ ents.forEach(function(e,i){var p=pts[i],on=i<step;
+  nodes+='<g class="skb-node" opacity="'+(on?1:0.18)+'"><circle cx="'+p.x+'" cy="'+p.y+'" r="'+(i===0?34:27)+
+   '" fill="'+(LL_COLORS[e.color]||"#2fc4a8")+'"/><text x="'+p.x+'" y="'+(p.y+4)+
+   '" text-anchor="middle" font-size="13" font-weight="700" fill="#06231f">'+esc(String(e.label).slice(0,16))+"</text></g>"});
+ return '<svg class="skb-diagram" viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+esc(sc.title)+'">'+links+nodes+"</svg>"}
+function skbQuestion(q,store,key){
+ var done=store[key];
+ return '<b style="display:block;margin-top:16px">'+esc(L("سؤال من هذه الصفحة","A question from this page"))+"</b>"+
+ '<p class="q-text" style="margin:8px 0 0">'+esc(q.prompt)+'</p><div class="opts">'+
+ q.choices.map(function(c,i){var cls=done?(i===q.answer?" right":i===done.choice?" wrong":""):"";
+  return '<button class="opt'+cls+'" type="button" data-skb-q="'+key+'" data-i="'+i+'"'+(done?" disabled":"")+">"+esc(c)+"</button>"}).join("")+"</div>"+
+ (done?'<div class="feedback"><b class="'+(done.ok?"ok":"no")+'">'+esc(done.ok?L("صح يا بطل. ","Right, champion. "):L("قريب — انظر الدليل. ","Close — see the evidence. "))+"</b>"+esc(q.why)+"</div>":"")}
+function skbQuizQs(){return skbPages().slice(0,5).map(function(s){return s.question}).filter(Boolean)}
+function skbRender(){
+ var host=$("skBook");if(!host)return;skbCss();
+ var pages=skbPages();if(!pages.length){host.innerHTML="";return}
+ var sig=(LL.plan.title||"")+"|"+pages.length+"|"+(pages[0].title||"");
+ if(sig!==SKB.sig){SKB.sig=sig;SKB.page=0;SKB.steps={};SKB.answers={};SKB.quiz={}}
+ var total=pages.length+1,pg=clamp(SKB.page,0,total-1);SKB.page=pg;
+ var head='<div class="skb-head"><h3>📖 '+esc(L("الكتاب التفاعلي من درسك","The interactive book from your lesson"))+'</h3>'+
+  '<button class="btn btn-ghost btn-sm" type="button" id="skbToggle">'+esc(SKB.open?L("إخفاء","Hide"):L("فتح الكتاب","Open the book"))+"</button>"+
+  '<button class="btn btn-amber btn-sm" type="button" id="skbDownload">'+esc(L("نزّل الكتاب دون نت","Download the book offline"))+"</button></div>"+
+  '<p class="hint" style="margin-top:8px">'+esc(L("صفحات من درسك نفسه: شرح مكتوب، شكل يتحرك خطوة خطوة، مجسّم تديره بيدك، وأسئلة بدليل حرفي من نصك. بلا صوت.","Pages from your own lesson: written explanation, a shape that moves step by step, an object you turn by hand, and questions with literal evidence from your text. No voice."))+"</p>";
+ if(!SKB.open){host.innerHTML='<section class="skb">'+head+"</section>";skbWire(pages);return}
+ var body="";
+ if(pg<pages.length){
+  var sc=pages[pg],ents=(sc.entities||[]).slice(0,6),step=SKB.steps[pg]||1;
+  body='<div class="skb-page" id="skbPage"><h4>'+esc(L("صفحة ","Page ")+(pg+1))+" · "+esc(sc.title)+"</h4>"+
+   '<p class="skb-explain">'+esc(skbShort(sc.explanation))+"</p>"+
+   '<div class="skb-evidence"><b>'+esc(L("من نصك حرفياً","From your text, word for word"))+"</b>"+esc(sc.evidence||"")+"</div>"+
+   skbDiagram(sc,step)+
+   '<div class="skb-row"><button class="btn btn-teal btn-sm" type="button" id="skbStep"'+(step>=Math.max(1,ents.length)?" disabled":"")+">"+
+   esc(L("الخطوة التالية في الشكل","Next step in the shape"))+'</button><span class="hint">'+
+   esc(L("خطوة ","Step ")+Math.min(step,Math.max(1,ents.length))+" / "+Math.max(1,ents.length))+"</span></div>"+
+   '<canvas class="skb-canvas" id="skbCanvas" aria-label="'+esc(L("مجسّم ثلاثي الأبعاد، اسحب لتدويره","A 3D object, drag to turn it"))+'"></canvas>'+
+   '<div class="skb-row"><label for="skbSlider"><b>'+esc(L("اتساع المجسّم","Object spread"))+'</b></label>'+
+   '<input type="range" id="skbSlider" min="10" max="100" value="'+SKB.slider+'"><span class="hint" id="skbSliderVal">'+SKB.slider+"%</span></div>"+
+   '<p class="hint">'+esc(L("اسحب المجسّم لتدويره، وحرّك المنزلق لترى عناصر الصفحة تتباعد وتتقارب حوله.","Drag the object to turn it, and move the slider to see this page's elements spread out and come closer around it."))+"</p>"+
+   (sc.question?skbQuestion(sc.question,SKB.answers,pg):"")+"</div>";
+ }else{
+  var qs=skbQuizQs(),answered=Object.keys(SKB.quiz).length,
+      score=qs.filter(function(q,i){return SKB.quiz[i]&&SKB.quiz[i].ok}).length;
+  body='<div class="skb-page" id="skbPage"><h4>'+esc(L("الاختبار الأخير","The final quiz"))+"</h4>"+
+   '<p class="hint">'+esc(L("كل سؤال من مادة درسك وبدليله الحرفي.","Every question is from your lesson material, with its literal evidence."))+"</p>"+
+   qs.map(function(q,i){return skbQuestion(q,SKB.quiz,i)}).join("")+
+   (answered>=qs.length&&qs.length?'<div class="feedback" style="margin-top:14px"><b>'+esc(L("نتيجتك: ","Your score: "))+score+" / "+qs.length+"</b> "+
+    esc(score===qs.length?L("كاملة يا بطل.","Perfect, champion."):L("راجع الصفحات التي أخطأت فيها وجرّب من جديد.","Review the pages you missed and try again."))+"</div>":"")+"</div>";
+ }
+ var nav='<div class="skb-nav"><button class="btn btn-ghost" type="button" id="skbPrev"'+(pg===0?" disabled":"")+">"+esc(L("الصفحة السابقة","Previous page"))+"</button>"+
+  '<span class="hint">'+esc(L("صفحة ","Page ")+(pg+1)+" / "+total)+"</span>"+
+  '<button class="btn btn-teal" type="button" id="skbNext"'+(pg>=total-1?" disabled":"")+">"+
+  esc(pg===pages.length-1?L("إلى الاختبار الأخير","To the final quiz"):L("الصفحة التالية","Next page"))+"</button></div>";
+ host.innerHTML='<section class="skb" aria-label="'+esc(L("الكتاب التفاعلي","Interactive book"))+'">'+head+body+nav+"</section>";
+ skbWire(pages);skbDrawLoop();
+}
+function skbWire(pages){
+ var t=$("skbToggle");if(t)t.onclick=function(){SKB.open=!SKB.open;skbRender()};
+ var d=$("skbDownload");if(d)d.onclick=skbDownload;
+ var pv=$("skbPrev");if(pv)pv.onclick=function(){SKB.page--;skbRender()};
+ var nx=$("skbNext");if(nx)nx.onclick=function(){SKB.page++;skbRender()};
+ var st=$("skbStep");if(st)st.onclick=function(){SKB.steps[SKB.page]=(SKB.steps[SKB.page]||1)+1;skbRender()};
+ var sl=$("skbSlider");if(sl)sl.oninput=function(){SKB.slider=+this.value;
+  var v=$("skbSliderVal");if(v)v.textContent=SKB.slider+"%"};
+ document.querySelectorAll("[data-skb-q]").forEach(function(b){b.onclick=function(){
+  var key=+b.getAttribute("data-skb-q"),i=+b.getAttribute("data-i"),isQuiz=SKB.page>=pages.length;
+  var q=isQuiz?skbQuizQs()[key]:(pages[SKB.page]&&pages[SKB.page].question);
+  if(!q)return;var ok=i===q.answer;
+  (isQuiz?SKB.quiz:SKB.answers)[key]={choice:i,ok:ok};markAnswer(ok);skbRender()}});
+ var page=$("skbPage");
+ if(page){var sx=null;
+  page.addEventListener("touchstart",function(e){
+   if(e.target.closest("button,input,canvas"))return;sx=e.touches[0].clientX},{passive:!0});
+  page.addEventListener("touchend",function(e){
+   if(sx==null)return;var dx=e.changedTouches[0].clientX-sx;sx=null;
+   if(Math.abs(dx)<55)return;
+   if(dx<0&&SKB.page<pages.length)SKB.page++;else if(dx>0&&SKB.page>0)SKB.page--;else return;
+   skbRender()},{passive:!0})}
+ var cv=$("skbCanvas");
+ if(cv){
+  cv.addEventListener("pointerdown",function(e){SKB.drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener("pointermove",function(e){if(!SKB.drag)return;
+   SKB.rotY+=(e.clientX-SKB.drag.x)*.012;SKB.rotX+=(e.clientY-SKB.drag.y)*.012;
+   SKB.rotX=clamp(SKB.rotX,-1.4,1.4);SKB.drag={x:e.clientX,y:e.clientY}});
+  ["pointerup","pointercancel"].forEach(function(ev){cv.addEventListener(ev,function(){SKB.drag=null})});
+ }
+}
+function skbDrawLoop(){
+ if(SKB.raf)cancelAnimationFrame(SKB.raf);
+ var draw=function(now){
+  var cv=$("skbCanvas");if(!cv||!SKB.open){SKB.raf=0;return}
+  var dpr=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;
+  if(w&&cv.width!==w*dpr){cv.width=w*dpr;cv.height=h*dpr}
+  var c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  if(!SKB.drag)SKB.rotY+=.006;
+  var sc=skbPages()[SKB.page],ents=sc?(sc.entities||[]).slice(0,6):[];
+  var R=34+SKB.slider*.85,cx=w/2,cy=h/2;
+  var proj=function(x,y,z){
+   var cy1=Math.cos(SKB.rotY),sy1=Math.sin(SKB.rotY),cx1=Math.cos(SKB.rotX),sx1=Math.sin(SKB.rotX);
+   var x1=x*cy1+z*sy1,z1=-x*sy1+z*cy1,y1=y*cx1-z1*sx1,z2=y*sx1+z1*cx1;
+   var k=340/(340+z2);return{x:cx+x1*k,y:cy+y1*k,z:z2,k:k}};
+  var V=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]]
+   .map(function(v){return proj(v[0]*R*.62,v[1]*R*.62,v[2]*R*.62)});
+  c.strokeStyle="rgba(47,196,168,.85)";c.lineWidth=2;
+  [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(function(e){
+   c.beginPath();c.moveTo(V[e[0]].x,V[e[0]].y);c.lineTo(V[e[1]].x,V[e[1]].y);c.stroke()});
+  var balls=ents.map(function(e,i){
+   var a=i/Math.max(1,ents.length)*6.283+(now||0)*.0004;
+   var p=proj(Math.cos(a)*R*1.55,Math.sin(a*2)*R*.34,Math.sin(a)*R*1.55);
+   return{p:p,e:e}}).sort(function(a,b){return b.p.z-a.p.z});
+  balls.forEach(function(b){
+   c.fillStyle=LL_COLORS[b.e.color]||"#f0b44a";c.beginPath();
+   c.arc(b.p.x,b.p.y,13*b.p.k,0,6.284);c.fill();
+   c.fillStyle="#eafff8";c.font="700 12px system-ui";c.textAlign="center";
+   c.fillText(String(b.e.label).slice(0,18),b.p.x,b.p.y-17*b.p.k)});
+  SKB.raf=requestAnimationFrame(draw)};
+ SKB.raf=requestAnimationFrame(draw);
+}
+function skbDownload(){
+ var pages=skbPages();if(!pages.length)return;
+ var data={title:LL.plan.title||L("كتابي التفاعلي","My interactive book"),
+  pages:pages.map(function(s){return{title:s.title,explain:skbShort(s.explanation),
+   evidence:s.evidence||"",terms:(s.entities||[]).map(function(e){return e.label}),
+   q:s.question||null}})};
+ var json=JSON.stringify(data).replace(/</g,"\\u003c");
+ var html="<!DOCTYPE html><html lang=\""+(lang==="en"?"en":"ar")+"\" dir=\""+(lang==="en"?"ltr":"rtl")+"\"><head><meta charset=\"utf-8\">"+
+ "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>"+esc(data.title)+"</title><style>"+
+ "body{font-family:system-ui,Tahoma,sans-serif;background:#0a2422;color:#eafff8;margin:0;padding:18px}"+
+ ".card{max-width:680px;margin:auto;background:#10332f;border-radius:20px;padding:20px}"+
+ ".ev{background:#3a2f10;border-radius:14px;padding:12px;line-height:1.85}"+
+ "button{background:#2fc4a8;border:0;border-radius:12px;padding:12px 18px;font-weight:800;cursor:pointer;margin:6px}"+
+ ".opt{display:block;width:100%;text-align:start;background:#17453f;color:#eafff8}"+
+ ".right{background:#1d7a4d}.wrong{background:#8a3030}.term{display:inline-block;background:#17453f;border-radius:999px;padding:5px 12px;margin:3px}"+
+ "</style></head><body><div class=\"card\" id=\"app\"></div><script>var D="+json+";"+
+ "var pg=0,ans={},quiz={},total=D.pages.length+1;"+
+ "function esc(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]})}"+
+ "function qHtml(q,store,key){var d=store[key];return '<b>سؤال</b><p>'+esc(q.prompt)+'</p>'+q.choices.map(function(c,i){var cl=d?(i===q.answer?' right':i===d.choice?' wrong':''):'';return '<button class=\"opt'+cl+'\" '+(d?'disabled':'')+' onclick=\"answer('+key+','+i+')\">'+esc(c)+'</button>'}).join('')+(d?'<p>'+(d.ok?'صح يا بطل. ':'قريب — الدليل: ')+esc(q.why)+'</p>':'')}"+
+ "function render(){var h='<h2>📖 '+esc(D.title)+'</h2>';"+
+ "if(pg<D.pages.length){var s=D.pages[pg];h+='<h3>صفحة '+(pg+1)+' · '+esc(s.title)+'</h3><p style=\"line-height:1.9\">'+esc(s.explain)+'</p><div class=\"ev\"><b>من نصك حرفياً</b><br>'+esc(s.evidence)+'</div><p>'+s.terms.map(function(t){return '<span class=\"term\">'+esc(t)+'</span>'}).join('')+'</p>'+(s.q?qHtml(s.q,ans,pg):'')}"+
+ "else{var qs=D.pages.slice(0,5).map(function(s){return s.q}).filter(Boolean);h+='<h3>الاختبار الأخير</h3>'+qs.map(function(q,i){return qHtml(q,quiz,i)}).join('');"+
+ "var done=Object.keys(quiz).length;if(done>=qs.length&&qs.length){var sc=qs.filter(function(q,i){return quiz[i]&&quiz[i].ok}).length;h+='<p><b>نتيجتك: '+sc+' / '+qs.length+'</b></p>'}}"+
+ "h+='<p><button '+(pg===0?'disabled':'')+' onclick=\"pg--;render()\">الصفحة السابقة</button> صفحة '+(pg+1)+' / '+total+' <button '+(pg>=total-1?'disabled':'')+' onclick=\"pg++;render()\">الصفحة التالية</button></p>';"+
+ "document.getElementById('app').innerHTML=h}"+
+ "function answer(key,i){var isQ=pg>=D.pages.length;var q=isQ?D.pages.slice(0,5).map(function(s){return s.q}).filter(Boolean)[key]:D.pages[pg].q;"+
+ "(isQ?quiz:ans)[key]={choice:i,ok:i===q.answer};render()}render();<\/script></body></html>";
+ var blob=new Blob([html],{type:"text/html;charset=utf-8"});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download=(data.title||"interactive-book").replace(/[\\/:*?\"<>|]+/g," ").trim().slice(0,60)+".html";
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+ toast(L("نزّلت كتابك — يفتح دون نت","Your book is downloaded — it opens offline"));
+}
+var skbRenderLessonResultOld=renderLessonResult;
+renderLessonResult=function(){
+ skbRenderLessonResultOld();
+ var box=$("labGenerated");if(!box||!LL.plan)return;
+ var host=document.createElement("div");host.id="skBook";
+ box.appendChild(host);skbRender();
+};
